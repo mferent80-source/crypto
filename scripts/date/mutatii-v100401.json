@@ -1,0 +1,29 @@
+{
+ "_nota": "v100.401 (01.12.2026, „radar se încarcă foarte greu” ⇒ „fa”): greșeli plantate dinadins în regula cojii din public/sw.js (cine primește cod din coajă, cine scrie în ea, ce rămâne doar rețea) și în garda versiunii paginii; fiecare trebuie PRINSĂ de probă (ieșire ≠ 0).",
+ "proba": "scripts/proba-v100401-coaja.mjs",
+ "mutatii": [
+  {"nume":"coaja: și pagina cu ALTĂ versiune primește cod din coajă (HTML nou peste JS vechi)","fisier":"public/sw.js","cauta":"if(await stiuta!==VERSIUNE_SW)return dinRetea(null);","pune":"if(false)return dinRetea(null);"},
+  {"nume":"coaja: pagina cu altă versiune SCRIE în coajă (coaja amestecată)","fisier":"public/sw.js","cauta":"if(await stiuta!==VERSIUNE_SW)return dinRetea(null);","pune":"if(await stiuta!==VERSIUNE_SW)return dinRetea(cheieCoaja(url.pathname));"},
+  {"nume":"coaja: clientul necunoscut scrie în coajă","fisier":"public/sw.js","cauta":"if(!stiuta){event.respondWith(dinRetea(null));return}","pune":"if(!stiuta){event.respondWith(dinRetea(cheieCoaja(url.pathname)));return}"},
+  {"nume":"coaja: folosită și pe 127.0.0.1 / localhost (unde se lucrează)","fisier":"public/sw.js","cauta":"const LOCAL=/^(localhost|127\\.0\\.0\\.1|\\[::1\\])$/.test(self.location.hostname||\"\");","pune":"const LOCAL=false;"},
+  {"nume":"coaja: versiunea paginii nu se mai ține minte la navigare","fisier":"public/sw.js","cauta":"if(!LOCAL&&res&&res.ok&&event.resultingClientId)tineMinte(","pune":"if(false)tineMinte("},
+  {"nume":"coaja: orice pagină e socotită la zi (versiunea nu se mai citește din HTML)","fisier":"public/sw.js","cauta":"return c?c[1]:\"\"}","pune":"return VERSIUNE_SW}"},
+  {"nume":"coaja: instalarea nu mai pune codul în coajă","fisier":"public/sw.js","cauta":"if(!LOCAL&&eCod(url))await cache.put(cheieCoaja(url),r.clone()).catch(()=>{});","pune":""},
+  {"nume":"coaja: și datele (.json) vin din coajă","fisier":"public/sw.js","cauta":"function eCod(cale){return /\\.(js|css)$/.test(cale)}","pune":"function eCod(cale){return /\\.(js|css|json)$/.test(cale)}"},
+  {"nume":"coaja: plafonul paginilor ținute minte scos","fisier":"public/sw.js","cauta":"while(pagini.size>PAGINI_MAX)pagini.delete(pagini.keys().next().value)","pune":""},
+  {"nume":"coaja: fișierul lipsă din coajă dă eroare în loc de rețea","fisier":"public/sw.js","cauta":"return dinCoaja||dinRetea(cheie)","pune":"return dinCoaja||Response.error()"},
+  {"nume":"coaja: fișierul adus din rețea pentru pagina la zi nu mai intră în coajă","fisier":"public/sw.js","cauta":"if(res&&res.ok){tine(res,req);if(cheieInPlus)tine(res,cheieInPlus)}","pune":"if(res&&res.ok){tine(res,req)}"},
+  {"nume":"rețeaua întâi nu mai împrospătează copia obișnuită","fisier":"public/sw.js","cauta":"if(res&&res.ok){tine(res,req);if(cheieInPlus)tine(res,cheieInPlus)}","pune":"if(res&&res.ok){if(cheieInPlus)tine(res,cheieInPlus)}"},
+  {"nume":"/api/ nu mai e doar rețea","fisier":"public/sw.js","cauta":"if(url.origin===self.location.origin && url.pathname.startsWith(\"/api/\")){","pune":"if(false){"},
+  {"nume":"garda versiunii: nu mai vede niciun fișier de cod","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"const E_COD = /^public\\/(?!sw\\.js$).+\\.(js|css)$/;","pune":"const E_COD = /^public\\/nimic-de-vazut$/;"},
+  {"nume":"garda versiunii: trece și la aceeași versiune","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"if (c === 0) return { ok: false,","pune":"if (c === 0) return { ok: true,"},
+  {"nume":"garda versiunii: versiunea necitită trece","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"if (!a) return { ok: false,","pune":"if (!a) return { ok: true,"},
+  {"nume":"garda versiunii: versiunea dată ÎNAPOI trece mereu (ca la o copie rămasă în urmă)","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"if (!laZi) return { ok: true, sarit: true,","pune":"if (true) return { ok: true, sarit: true,"},
+  {"nume":"garda versiunii: versiunile comparate ca text (v100.1000 ar fi sub v100.999)","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"const c = (a[0] - r[0]) || (a[1] - r[1]);","pune":"const c = versiuneAcum > versiuneRef ? 1 : versiuneAcum === versiuneRef ? 0 : -1;"},
+  {"nume":"garda versiunii: un capăt de interval care nu există trece în tăcere","fisier":"scripts/garda-versiune-pagina.mjs","cauta":"if (!exista(git, vechi) || !exista(git, nou)) return { ok: false,","pune":"if (!exista(git, vechi) || !exista(git, nou)) return { ok: true,"},
+  {"nume":"garda versiunii: scoasă din hook-ul de dinaintea împingerii","fisier":"scripts/inainte-de-push.mjs","cauta":"const r = G.verificaIntervalul(RAD, iv);","pune":"const r = { ok: true };"},
+  {"nume":"coaja: și scriptul unui worker vine din coajă (worker vechi cu biblioteci noi)","fisier":"public/sw.js","cauta":"const stiuta=!LOCAL&&!eWorker&&eCod(url.pathname)","pune":"const stiuta=!LOCAL&&eCod(url.pathname)"},
+  {"nume":"repornirea de noapte: nu mai întreabă GitHub (ar livra singură)","fisier":"scripts/vps/repornire-noapte.ps1","cauta":"if (-not $aici -or -not $acolo -or $aici -ne $acolo) {","pune":"if ($false) {"},
+  {"nume":"repornirea de noapte: baza KV stricată nu mai e anunțată","fisier":"scripts/vps/repornire-noapte.ps1","cauta":"if ($kvStare -ne 'ok') { anunta 'kv' $kvStare; exit 3 }","pune":"if ($kvStare -ne 'ok') { exit 3 }"}
+ ]
+}

@@ -61,9 +61,20 @@ export async function servesteAcestDepozit(rad, url, aduce) {
 }
 async function main() {
   const RAD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const intrare = fs.readFileSync(0, "utf8");
+  // v100.401: garda „codul paginii schimbat ⇒ versiunea urcată” și la împingerea directă, nu doar în npm test din „livreaza” (de la
+  // v100.401 codul vine din coaja service worker-ului la aceeași versiune: un fișier schimbat sub aceeași versiune ar rămâne vechi în
+  // browsere). Stă înaintea ieșirilor timpurii ale probelor de ecran, ca să nu fie sărită odată cu ele.
+  if (process.env.SARI_GARDA_VERSIUNE === "1") console.log("[pre-push] garda versiunii paginii: sărită (SARI_GARDA_VERSIUNE=1)");
+  else {
+    const G = await import("./garda-versiune-pagina.mjs");
+    for (const iv of deVerificat(intrare)) {
+      const r = G.verificaIntervalul(RAD, iv);
+      if (!r.ok) { console.log(`[pre-push] garda versiunii paginii: ${r.mesaj} - push oprit. (ocolire, doar dacă știi de ce: SARI_GARDA_VERSIUNE=1)`); process.exit(1); }
+    }
+  }
   const probe = probeDeEcran(process.env);
   if (probe.every((p) => p.sari)) { console.log("[pre-push] probele de ecran: sărite (" + probe.map((p) => p.ocolire + "=1").join(", ") + ")"); return 0; }
-  const intrare = fs.readFileSync(0, "utf8");
   const fisiere = new Set();
   for (const iv of deVerificat(intrare)) {
     const r = spawnSync("git", ["diff", "--name-only", iv], { cwd: RAD, encoding: "utf8" });

@@ -81,7 +81,8 @@ await test("M  motorul probelor (scripts/lib/motor-pagina.mjs) vede funcțiile d
 
 await test("G  nicio probă nu mai citește app.js fără modulele Tabloului (pasul 4 a picat v10039: „Stop-loss sus” stă acum în modul)", () => {
   /* excepții: proba de ecran (browserul ia pagina întreagă) și audit19-srv (pomenește "public/app.js" doar ca nume de fișier, într-o listă) */
-  const EXCEPTII = ["proba-ecran-tablou.mjs", "proba-audit19-srv.mjs"];
+  /* v100.401: proba-v100401-coaja numește "/app.js" doar ca ADRESĂ cerută service worker-ului (rețea și cache false); nu citește fișierul */
+  const EXCEPTII = ["proba-ecran-tablou.mjs", "proba-audit19-srv.mjs", "proba-v100401-coaja.mjs"];
   const fara = fs.readdirSync(path.join(RAD, "scripts")).filter((f) => /^proba-.*\.mjs$/.test(f) && !EXCEPTII.includes(f)).filter((f) => {
     const s = citeste("scripts", f); return /["'(/]app\.js["')]|"public", "app\.js"|public\/app\.js/.test(s) && !s.includes("cuTablou");
   });

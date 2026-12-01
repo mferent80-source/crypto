@@ -420,13 +420,14 @@ await test("J3. lansatoarele o cheamă înaintea serverului (VPS: înainte de wr
 // ── K. I-952: livrarea fără F5 ──
 const swInstal = async (rau) => {
   const h = {}, puse = [], cereri = [], ctx = { self: { addEventListener: (k, f) => { h[k] = f; }, location: { origin: "https://x" }, clients: {}, registration: {} }, caches: { open: async () => ({ put: async (u) => { puse.push(u); } }), keys: async () => [], match: async () => null }, URL, Response, Error, Promise, String, JSON, console,
-    fetch: async (u, o) => { cereri.push(o && o.cache); return { ok: !rau.includes(u), status: rau.includes(u) ? 404 : 200 }; } };
+    fetch: async (u, o) => { cereri.push(o && o.cache); return { ok: !rau.includes(u), status: rau.includes(u) ? 404 : 200, clone() { return this; } }; } };   /* v100.401: un răspuns adevărat are clone() - instalarea ține codul și în coajă */
   vm.createContext(ctx); vm.runInContext(citeste("public", "sw.js"), ctx);
   let p = null; h.install({ waitUntil: (x) => { p = x; } });
   try { await p; return { ok: true, puse, cereri, n: vm.runInContext("APP_SHELL.length", ctx) }; } catch (e) { return { ok: false, err: e.message, puse, cereri }; }
 };
 await test("K1. SW-ul se instalează cu revalidare (no-cache ⇒ 304 la fișierele neschimbate) și strict: un fișier lipsă ⇒ instalarea pică, SW-ul vechi rămâne", async () => {
-  const bun = await swInstal([]); assert.equal(bun.ok, true); assert.equal(bun.puse.length, bun.n); assert.ok(bun.cereri.every((c) => c === "no-cache"), JSON.stringify([...new Set(bun.cereri)]));
+  /* v100.401: codul se pune de două ori (cheia obișnuită + ?coaja=<versiune>), dar tot cu UN singur drum la server pe fișier */
+  const bun = await swInstal([]); assert.equal(bun.ok, true); assert.equal(bun.puse.filter((u) => !String(u).includes("?coaja=")).length, bun.n); assert.equal(bun.cereri.length, bun.n); assert.ok(bun.cereri.every((c) => c === "no-cache"), JSON.stringify([...new Set(bun.cereri)]));
   const rau = await swInstal(["/lib/acasa.js"]); assert.equal(rau.ok, false); assert.match(rau.err, /PWA shell incomplet \(1 din \d+\): \/lib\/acasa\.js 404/);
 });
 const { cuTablou } = await import(pathToFileURL(path.join(RAD, "scripts", "lib", "sursa-app.mjs")).href);
