@@ -1,0 +1,32 @@
+{
+ "_nota": "v100.402 (01.12.2026, „fa idei”): greșeli plantate dinadins în regula staticelor din coajă (public/sw.js: cine primește fonturi fără drum la server) și în judecata pazei cojii (scripts/lib/paza-coaja.mjs: ce abatere trece nevăzută); fiecare trebuie PRINSĂ de probă (ieșire ≠ 0).",
+ "proba": "scripts/proba-v100402-coaja-statice.mjs",
+ "mutatii": [
+  {"nume":"statice: pagina la zi nu mai primește fonturile din coajă (cererea din spate rămâne)","fisier":"public/sw.js","cauta":"const stiutaStatic=!LOCAL&&eStatic(url.pathname)&&event.clientId?pagini.get(event.clientId):null;","pune":"const stiutaStatic=null;"},
+  {"nume":"statice: și pagina cu ALTĂ versiune primește fonturi din coajă","fisier":"public/sw.js","cauta":"if(await stiutaStatic===VERSIUNE_SW){","pune":"if(true){"},
+  {"nume":"statice: orice cale e socotită statică (pagina și /offline ajung în coajă)","fisier":"public/sw.js","cauta":"function eStatic(cale){return /\\.(woff2|png|webmanifest)$/.test(cale)}","pune":"function eStatic(cale){return true}"},
+  {"nume":"statice: instalarea nu le mai pune în coajă","fisier":"public/sw.js","cauta":"if(!LOCAL&&(eCod(url)||eStatic(url)))await cache.put(","pune":"if(!LOCAL&&eCod(url))await cache.put("},
+  {"nume":"statice: lipsa din coajă dă eroare în loc de drumul vechi","fisier":"public/sw.js","cauta":"if(staticDinCoaja)return staticDinCoaja}\n      return caPanaAcum()","pune":"if(staticDinCoaja)return staticDinCoaja}\n      return Response.error()"},
+  {"nume":"paza cojii: codul care merge la server trece nevăzut","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.dinCoaja < r.cod) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: pagina care nu pornește trece nevăzută","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.navTo !== \"function\" || r.tablo === \"undefined\") pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: fonturile cerute de service worker la server trec nevăzute","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.swReteaStatice > 0) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: codul cerut de service worker la server trece nevăzut","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.swReteaCod > 0 && r.dinCoaja >= r.cod) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: ținta service worker-ului neurmărită trece drept verificare întreagă","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (!numarat) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: zero drumuri ale service worker-ului trec drept numărătoare bună","fisier":"scripts/lib/paza-coaja.mjs","cauta":"const numarat = r.swNumarat !== false && r.swRetea > 0;","pune":"const numarat = r.swNumarat !== false;"},
+  {"nume":"paza cojii: fonturile care nu ajung în pagină trec nevăzute","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.staticePicate > 0) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: abaterea repetată se recunoaște după text (cu cifre), nu după cheie","fisier":"scripts/lib/paza-coaja.mjs","cauta":"const k = new Set((prima || []).map((x) => x.cheie)); return (aDoua || []).filter((x) => k.has(x.cheie));","pune":"const k = new Set((prima || []).map((x) => x.text)); return (aDoua || []).filter((x) => k.has(x.text));"},
+  {"nume":"fluxul pazei: serverul oprit tot se măsoară (și sună „coaja nu merge”)","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (!(await sanatos())) {","pune":"if (false) {"},
+  {"nume":"fluxul pazei: o pățanie trecătoare sună din prima (fără a doua măsurătoare)","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (!oData) {","pune":"if (false) {"},
+  {"nume":"fluxul pazei: a doua măsurătoare bună tot dă alarmă","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (ultima.j && ultima.j.ok) { scrie(\"ok la a doua măsurătoare","pune":"if (false) { scrie(\"ok la a doua măsurătoare"},
+  {"nume":"fluxul pazei: stricăciunea văzută de două ori nu mai e anunțată","fisier":"scripts/lib/paza-coaja.mjs","cauta":"await anunta(mesajCoaja({ ok: false, abateri, rezumat: ultima.j.rezumat }, motiv));","pune":""},
+  {"nume":"fluxul pazei: măsurătoarea picată de două ori trece drept abatere obișnuită","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (ultima.eroare) {","pune":"if (false) {"},
+  {"nume":"unealta de măsurat: port de depanare fix (ciocnire cu alt Chrome)","fisier":"scripts/masoara-coaja-browser.mjs","cauta":"\"--remote-debugging-port=0\"","pune":"\"--remote-debugging-port=9333\""},
+  {"nume":"paza cojii: altă versiune servită trece nevăzută","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (dd.versiune && r.html !== dd.versiune) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: erorile JavaScript de la deschidere trec nevăzute","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.exceptii > 0) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: fișierele de cod cu eroare trec nevăzute","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.codPicat > 0) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: pagina cu prea puține fișiere de cod trece nevăzută","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (r.cod < MIN_COD) pune(","pune":"if (false) pune("},
+  {"nume":"paza cojii: nivelul cel mai grav nu mai urcă la «critic»","fisier":"scripts/lib/paza-coaja.mjs","cauta":"((GREU[a.nivel] || 0) > (GREU[n] || 0) ? a.nivel : n)","pune":"(n)"},
+  {"nume":"paza cojii: mesaj și când nu e nicio abatere","fisier":"scripts/lib/paza-coaja.mjs","cauta":"if (!j || j.ok || !j.abateri || !j.abateri.length) return null;","pune":"if (!j) return null;"},
+  {"nume":"garda versiunii: nu mai cuprinde fonturile și pictogramele","fisier":"scripts/garda-versiune-pagina.mjs","cauta":".+\\.(js|css|woff2|png|webmanifest)$/;","pune":".+\\.(js|css)$/;"}
+ ]
+}

@@ -12,7 +12,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const E_COD = /^public\/(?!sw\.js$).+\.(js|css)$/;
+// v100.402: și fonturile, pictogramele și manifestul vin din coajă (sw.js eStatic) ⇒ și ele cer versiune nouă când se schimbă
+const E_COD = /^public\/(?!sw\.js$).+\.(js|css|woff2|png|webmanifest)$/;
 const cate = (n) => (n === 1 ? "un fișier" : n < 20 ? n + " fișiere" : n + " de fișiere");
 const numere = (v) => { const m = /^v(\d+)\.(\d+)$/.exec(String(v || "")); return m ? [+m[1], +m[2]] : null; };
 

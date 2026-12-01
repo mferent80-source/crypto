@@ -86,12 +86,14 @@ await test("A2. index.html adevărat își spune versiunea în primul KB, aceea�
   assert.equal(f(index.slice(0, 1024)), VERS);
 });
 
-await test("B1. la instalare, fiecare fișier de cod (.js / .css) din APP_SHELL e ținut și în coajă; restul (pagina, fonturi, json, poze) nu", async () => {
+/* v100.402: în coajă intră și fonturile, pictogramele și manifestul (proba-v100402); pagina, /offline și .json rămân în afara ei */
+await test("B1. la instalare, fiecare fișier de cod (.js / .css) din APP_SHELL e ținut și în coajă; pagina și .json nu", async () => {
   const L = lume(); await L.instaleaza();
   const lista = shell(), cod = lista.filter((u) => /\.(js|css)$/.test(u)), restul = lista.filter((u) => !/\.(js|css)$/.test(u));
   assert.ok(cod.length >= 110 && restul.length >= 15, `cod ${cod.length}, restul ${restul.length}`);
   for (const u of cod) assert.equal(L.depozit.get(u + "?coaja=" + VERS), "INSTALARE " + u, "lipsește din coajă: " + u);
-  assert.equal(L.cheiCoaja().length, cod.length, "în coajă sunt și alte chei decât codul");
+  assert.equal(L.cheiCoaja().length, lista.filter((u) => /\.(js|css|woff2|png|webmanifest)$/.test(u)).length, "în coajă sunt și alte chei decât codul și staticele");
+  for (const u of ["/", "/offline", "/data/salt-univers.json", "/engine-contract.json"]) assert.equal(L.depozit.has(u + "?coaja=" + VERS), false, "nu trebuia în coajă: " + u);
   for (const u of lista) assert.ok(L.depozit.has(u), "lipsește copia obișnuită: " + u);
 });
 
