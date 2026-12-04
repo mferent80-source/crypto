@@ -43,7 +43,7 @@ const asteapta = (ms) => new Promise((r) => setTimeout(r, ms));
 // v100.312 (I-845): grupurile în probă (căderi, direcție, caietul, proba A) arătau „aștept tura” pe serverul de probă (KV gol) ⇒ garda de
 // convenții nu le citea niciodată textul. Acum proba le servește corpurile REALE salvate în scripts/date/proba-telefon/ (ora mutată la acum),
 // fără să scrie nimic în KV. PROBA_FARA_DATE=1 ⇒ ce dă serverul.
-const DATE_PROBA = (() => { const o = {}; if (process.env.PROBA_FARA_DATE) return o; try { const D = new URL("./date/proba-telefon/", import.meta.url); for (const f of ["caderi", "directie", "pareri", "probaA"]) { const x = JSON.parse(readFileSync(new URL(f + ".json", D), "utf8")); o[f] = x; } } catch {} return o; })();
+const DATE_PROBA = (() => { const o = {}; if (process.env.PROBA_FARA_DATE) return o; try { const D = new URL("./date/proba-telefon/", import.meta.url); for (const f of ["caderi", "directie", "pareri", "probaA", "trendPuternic"]) { const x = JSON.parse(readFileSync(new URL(f + ".json", D), "utf8")); o[f] = x; } } catch {} return o; })();
 function corpProba(act) {
   const x = DATE_PROBA[act]; if (!x) return null;
   const d = Date.now() - (Number(x._acum) || Date.now()), muta = (v) => { if (Array.isArray(v)) return v.map(muta); if (v && typeof v === "object") { const o = {}; for (const [k, w] of Object.entries(v)) o[k] = (k === "la" || k === "creat") && typeof w === "number" ? w + d : muta(w); return o; } return v; };

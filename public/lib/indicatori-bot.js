@@ -70,9 +70,10 @@ var IndicatoriBot = (function () {
     var s = nr(q.stochK), sr = nr(q.stochRsiK);   // v100.339 (I-870): Stochasticul prețului; Stoch RSI (netezit) pe rândul lui
     o.stochRsi = q.plat ? PLAT : sr === null ? LIPSA : { t: String(Math.round(sr)), c: sr >= 80 || sr <= 20 ? "tbWarn" : sr > 55 ? "good" : sr < 45 ? "bad" : "neutral", titlu: forta(sr, 80, 20, ["RSI-ul e în partea de sus a intervalului lui", "RSI-ul e în partea de jos a intervalului lui"]) };
     o.stoch = q.plat ? PLAT : s === null ? LIPSA : { t: String(Math.round(s)), c: s >= 80 || s <= 20 ? "tbWarn" : s > 50 ? "good" : s < 50 ? "bad" : "neutral", titlu: forta(s, 80, 20, ["în partea de sus a intervalului", "în partea de jos a intervalului"]) };
-    var b = nr(q.bbpos);
+    var b = nr(q.bbpos), bR = b === null ? null : Math.round(b);
     // v100.339 (auditul din 13.11): „lipit” de la 95% / 5% (de la 80% = 1,2σ era auriu în ~4 bare din 10)
-    o.bb = q.plat ? PLAT : b === null ? LIPSA : { t: Math.round(b) + "%", c: b >= 95 || b <= 5 ? "tbWarn" : b > 55 ? "good" : b < 45 ? "bad" : "neutral", titlu: b >= 95 ? "lipit de banda de sus" : b <= 5 ? "lipit de banda de jos" : b > 55 ? "în partea de sus a benzii" : b < 45 ? "în partea de jos a benzii" : "la mijlocul benzii" };
+    /* v100.403 (garda demo-ului, 04.12.2026): sub banda de jos poziția e negativă ⇒ minusul adevărat („−23%”, nu „-23%”); −0,4 ⇒ „0%”, nu „−0%” */
+    o.bb = q.plat ? PLAT : b === null ? LIPSA : { t: (bR < 0 ? "−" : "") + Math.abs(bR) + "%", c: b >= 95 || b <= 5 ? "tbWarn" : b > 55 ? "good" : b < 45 ? "bad" : "neutral", titlu: b >= 95 ? "lipit de banda de sus" : b <= 5 ? "lipit de banda de jos" : b > 55 ? "în partea de sus a benzii" : b < 45 ? "în partea de jos a benzii" : "la mijlocul benzii" };
     var m = nr(q.mfi);
     o.mfi = q.plat ? PLAT : m === null ? { t: "—", c: "lipsa", titlu: "fără volum pe fereastra lui" } : { t: String(Math.round(m)), c: m >= 80 || m <= 20 ? "tbWarn" : m > 50 ? "good" : m < 50 ? "bad" : "neutral", titlu: forta(m, 80, 20, ["intră bani", "ies bani"]) };
     return o;

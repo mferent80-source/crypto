@@ -155,7 +155,7 @@
   {
    "nume": "telefon: fără corpurile de probă",
    "fisier": "scripts/proba-ecran-telefon.mjs",
-   "cauta": "for (const f of [\"caderi\", \"directie\", \"pareri\", \"probaA\"])",
+   "cauta": "for (const f of [\"caderi\", \"directie\", \"pareri\", \"probaA\", \"trendPuternic\"])",
    "pune": "for (const f of [])"
   },
   {

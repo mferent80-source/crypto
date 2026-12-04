@@ -73,12 +73,12 @@ function sugSim(x) { return x.simbol || String(x.ticker || x.simbolTicker || "")
 // stă lângă titlu; cifrele auditului din 01.11 sunt scrise cu data lor. sugRanduri / sugGrupuri / sugFisa sunt fără DOM (proba le rulează în vm).
 // v100.308 (07.11, el: „ok fă așa dar fă și sugestie de coinuri”, după proba pre-înregistrată din 07.11 - A / B / C = n-am aflat): grupul „cad”,
 // căderile de ieri pe monedele Pionex, cu fapte și urmărirea înainte; ÎN PROBĂ - fără Poartă, fără sumă (colectorul: scripts/lib/tura-caderi.mjs)
-var SUG_GRUPURI = [["porn", "🤖 Boți · 💡 Pe ce aș porni un bot"], ["mbot", "🎯 Monede de bot · direcție, revenire, range (agitate, cu volum real)"],["cad", "📉 Monede Pionex · după o cădere mare (în probă)"], ["dir", "🎯 Monede Pionex · direcția pe 7 zile (în probă)"], ["osc", "🔁 Monede Pionex · Oscilo, canal de ±5–10% (în probă)"],["revUS", "📈 Acțiuni US · 🔁 Pe revenire"], ["revEU", "📈 Acțiuni EU (DAX, CAC, AEX + ale tale) · 🔁 Pe revenire"], ["sect", "🏆 Cele mai tari pe sectoare (acțiuni mari din SUA)"], ["trend", "📈 Trend 12 luni (în probă)"]];   /* titlurile vechilor secțiuni rămân în titlul grupului */
-var SUG_VERDICT = { porn: ["N-AM AFLAT", "v"], mbot: ["FILTRU · ÎN URMĂRIRE", "p"],cad: ["ÎN PROBĂ", "p"], dir: ["ÎN PROBĂ", "p"], osc: ["ÎN PROBĂ", "p"], revUS: ["N-AM AFLAT", "v"], revEU: ["N-AM AFLAT", "v"], sect: ["N-AM AFLAT", "v"], trend: ["ÎN PROBĂ", "p"] };
+var SUG_GRUPURI = [["porn", "🤖 Boți · 💡 Pe ce aș porni un bot"], ["mbot", "🎯 Monede de bot · direcție, revenire, range (agitate, cu volum real)"], ["trp", "🧭 Monede Pionex · trend puternic acum (scor 1–10)"],["cad", "📉 Monede Pionex · după o cădere mare (în probă)"], ["dir", "🎯 Monede Pionex · direcția pe 7 zile (în probă)"], ["osc", "🔁 Monede Pionex · Oscilo, canal de ±5–10% (în probă)"],["revUS", "📈 Acțiuni US · 🔁 Pe revenire"], ["revEU", "📈 Acțiuni EU (DAX, CAC, AEX + ale tale) · 🔁 Pe revenire"], ["sect", "🏆 Cele mai tari pe sectoare (acțiuni mari din SUA)"], ["trend", "📈 Trend 12 luni (în probă)"]];   /* titlurile vechilor secțiuni rămân în titlul grupului */
+var SUG_VERDICT = { porn: ["N-AM AFLAT", "v"], mbot: ["FILTRU · ÎN URMĂRIRE", "p"], trp: ["MĂSURĂTOARE", "n"],cad: ["ÎN PROBĂ", "p"], dir: ["ÎN PROBĂ", "p"], osc: ["ÎN PROBĂ", "p"], revUS: ["N-AM AFLAT", "v"], revEU: ["N-AM AFLAT", "v"], sect: ["N-AM AFLAT", "v"], trend: ["ÎN PROBĂ", "p"] };
 // v100.312 (el, 07.11: „pune tot ce am făcut azi pe o pagină separată” ⇒ pagina „Probe”, lib/probe-ecran.js): listele ÎN PROBĂ pe monede
 // (căderi, direcție) au plecat din Sugestii pe pagina lor, cu ACELAȘI motor (listă + fișă + grafic). O singură stare, două vederi: vederea
 // dă rădăcina și grupurile. Trend 12 luni rămâne în Sugestii (acolo e lista de acțiuni); pe Probe apare în „Unde e fiecare probă”.
-var SUG_VEDERI = { sugestii: { el: "sugPagina", grupuri: ["porn", "mbot", "revUS", "revEU", "sect", "trend"] }, probe: { el: "prPagina", grupuri: ["cad", "dir", "osc"] } };
+var SUG_VEDERI = { sugestii: { el: "sugPagina", grupuri: ["porn", "mbot", "trp", "revUS", "revEU", "sect", "trend"] }, probe: { el: "prPagina", grupuri: ["cad", "dir", "osc"] } };
 sugStare.vedere = sugStare.vedere || "sugestii";
 function sugVedere(v) { return Object.prototype.hasOwnProperty.call(SUG_VEDERI, v) ? v : "sugestii"; }
 function sugInVedere(grup, v) { return SUG_VEDERI[sugVedere(v)].grupuri.indexOf(grup) >= 0; }
@@ -236,6 +236,91 @@ function sugMbotRanduri(d, acum) {
   ["short", "long", "revenire", "range"].forEach(function (p) { (kv[p] || []).forEach(function (s, i) { var m = MonedeBot.gaseste(kv, s); if (m) l.push(sugMbotRand(d, m, p, i + 1, acum)); }); });
   return l;
 }
+/* v100.403 (el, 02.12: „primele 20 de monezi in trend puternic de pe pionex si directia lui”): lista colectorului (KV trend-puternic) */
+function sugTrpKv(d) { return d && d.trendPuternic && Array.isArray(d.trendPuternic.lista) ? d.trendPuternic : null; }
+/* revizia Sarcinii 7 (03.12): un rând e bun doar cu porțile rutei (functions/api/istoric-bot.js, POST trendPuternic) - simbolul, partea, scorul întreg 1–10,
+   câmpurile numerice număr finit sau lipsă (un preț „1.5” arunca în sugPandaPret și dărâma Sugestiile, „Azi:” și Probe; r14 true ieșea „+100,0%”) - plus
+   prețul > 0, volumul și mișcarea pe zi ≥ 0 (altfel „-5” pe rând); fiecare monedă o singură dată (primul rând); toate = fără plafonul de 20 (numărătoarea) */
+/* revizia ramurii (pagina-1): prețul între 1e-12 și 1e12 - un preț pozitiv minuscul (1e-98) cerea în sugPandaPret toFixed(101), care aruncă */
+function sugTrpBun(x) { return !!x && typeof x === "object" && /^[A-Z0-9]{1,20}$/.test(String(x.s)) && (x.parte === "long" || x.parte === "short") && x.scor === Math.round(x.scor) && x.scor >= 1 && x.scor <= 10
+  && ["er14", "er3", "r14", "r3", "amp", "vol", "pret", "f7"].every(function (k) { return x[k] == null || (typeof x[k] === "number" && isFinite(x[k])); }) && (x.pret == null || (x.pret >= 1e-12 && x.pret < 1e12)) && (x.vol == null || x.vol >= 0) && (x.amp == null || x.amp >= 0); }
+function sugTrpBune(kv, toate) { var vazut = {}, l = (kv && Array.isArray(kv.lista) ? kv.lista : []).filter(function (x) { if (!sugTrpBun(x) || vazut[x.s] === 1) return false; vazut[x.s] = 1; return true; }); return toate ? l : l.slice(0, 20); }
+/* o numărătoare din n ca la rută (întreg ≥ 0, altfel 0) și cel mult cât universul (primele 100 Pionex) */
+function sugTrpN(kv, k) { var x = kv && kv.n ? kv.n[k] : null; return typeof x === "number" && x === Math.round(x) && x >= 0 && x <= 100 ? x : 0; }
+/* punctul miilor pe partea întreagă a unei cifre scrise de sugPctZ / sugPr / sugMil („+1050,0%” ⇒ „+1.050,0%”, „3873,7 M USDT/zi” ⇒ „3.873,7 M USDT/zi”),
+   ca mii() din lib/trend-puternic.js; formatoarele vechi rămân cum sunt (le folosesc și celelalte grupuri) */
+function sugTrpMii(t) { return String(t).replace(/\d+(?=,)/, function (p) { return p.replace(/\B(?=(\d{3})+(?!\d))/g, "."); }); }
+function sugTrpSub(d, acum) {
+  var TP = typeof TrendPuternic !== "undefined" ? TrendPuternic : null, kv = sugTrpKv(d);
+  if (!TP || !kv) return "aștept lista (colectorul o face la fiecare bară de 4 h închisă, din barele Pionex de pe disc)";
+  /* revizia Sarcinii 7: cele puternice sunt cel puțin cât lista arătată; universul 0 cu rânduri pe ecran ⇒ „—”; o oră a listei la peste 10 minute în viitor nu trece drept proaspătă */
+  var v = TP.vechime(kv, acum), viitor = kv.la - (acum || Date.now()) > 10 * 60000, toate = sugTrpBune(kv, true), l = toate.slice(0, 20), nL = l.filter(function (x) { return x.parte === "long"; }).length, rau = kv.lista.length - toate.length;
+  /* revizia ramurii: cele puternice se spun din universul ≥ 1 M, nu din „primele 100” (banii-3: 4 din 35, nu 4 din 100), cu verbul la singular
+     pentru 1 (pagina-4); monedele noi (sub 85 de bare) nu sunt „bare vechi sau lipsă pe disc” și se spun separat (pagina-3). Revizia reparațiilor
+     (texte-1, texte-2): baza e ce a MĂSURAT tura (tura publică și cu o parte din univers rămasă în urmă), universul în paranteză; universul
+     necunoscut sau sub cele puternice (KV stricat) ⇒ forma fără cifră, nu „din cele 0” */
+  var pt = Math.max(sugTrpN(kv, "puternice"), l.length), un = sugTrpN(kv, "univers"), ms = sugTrpN(kv, "masurate"), nem = sugTrpN(kv, "inUrma") + sugTrpN(kv, "faraFisier") + sugTrpN(kv, "bareLipsa"), noi = sugTrpN(kv, "barePutine");
+  var din = un < Math.max(pt, 1) ? " din primele 100 Pionex cu ≥ 1 M USDT pe zi" : ms < un && ms >= Math.max(pt, 1) ? " din " + (ms === 1 ? "singura monedă măsurată" : "cele " + sugCate(ms, "monedă măsurată", "monede măsurate")) + " (din " + un + " cu ≥ 1 M USDT pe zi în primele 100 Pionex)"
+    : " din " + (un === 1 ? "singura monedă" : "cele " + sugCate(un, "monedă", "monede")) + " cu ≥ 1 M USDT pe zi (din primele 100 Pionex)";
+  return (viitor ? "LISTĂ VECHE: ora listei e în viitor (" + sugOra(kv.la, acum) + "; ceasul colectorului sau al tău greșește) - nu porni după ea · " : v.veche ? "LISTĂ VECHE: colectorul n-a mai trimis din " + sugOra(kv.la, acum) + " (" + TP.ore(v.min) + ") - nu porni după ea · " : "tura de la " + sugOra(kv.la, acum) + " · ")
+    + pt + din + (pt === 1 ? " are" : " au") + " trend puternic (scor ≥ 8)" + (l.length && pt > l.length ? " · arătate primele " + l.length : pt === l.length && pt > 0 && pt < 20 ? " · azi doar " + pt : "")
+    + (l.length ? " (" + nL + " Long ↑ · " + (l.length - nL) + " Short ↓)" : "") + (nem ? " · " + sugCate(nem, "monedă nemăsurată", "monede nemăsurate") + " (bare vechi sau lipsă pe disc)" : "")
+    + (noi ? " · " + sugCate(noi, "monedă nouă", "monede noi") + " (sub 85 de bare, " + (noi === 1 ? "nemăsurată" : "nemăsurate") + ")" : "")
+    + (rau ? " · " + sugCate(rau, "rând stricat sărit", "rânduri stricate sărite") : "") + " · scorul = cât de drept merge acum, nu șansa de câștig";
+}
+/* lista goală: „nicio monedă” doar când și tura numără 0 puternice (revizia Sarcinii 7); despre universul ≥ 1 M al ULTIMEI ture, nu „acum”: lista poate
+   fi VECHE, iar rândul de sub titlu spune de când (revizia ramurii, banii-3 și pagina-6). Revizia reparațiilor (texte-1, texte-2): „nicio monedă”
+   doar despre cele măsurate, iar fără univers (KV fără numărători) nu se spune nimic despre monede */
+function sugTrpGol(d) {
+  var kv = sugTrpKv(d), pt = sugTrpN(kv, "puternice"), un = sugTrpN(kv, "univers"), ms = sugTrpN(kv, "masurate"), U = " (din " + un + " cu ≥ 1 M USDT pe zi în primele 100 Pionex) nu era în trend puternic (scor ≥ 8, fără întoarcere pe 3 zile).";
+  return typeof TrendPuternic === "undefined" || !kv ? "aștept tura (la fiecare bară de 4 h închisă)" : kv.lista.length ? "Lista a venit stricată: " + sugCate(kv.lista.length, "rând sărit", "rânduri sărite") + "."
+    : pt ? "Lista a venit fără rânduri, deși tura numără " + sugCate(pt, "monedă", "monede") + " în trend puternic (scor ≥ 8)."
+    : !un ? "La ultima tură, lista a venit goală și fără numărătorile turei: nu știu câte monede a măsurat."
+    : ms > 0 && ms < un ? "La ultima tură, " + (ms === 1 ? "singura monedă măsurată" : "nicio monedă dintre cele " + ms + " măsurate") + U
+    : "La ultima tură, nicio monedă cu ≥ 1 M USDT pe zi din primele 100 Pionex nu era în trend puternic (scor ≥ 8, fără întoarcere pe 3 zile).";
+}
+/* rândul unei monede din listă; avertismentele au textele lor (nu cele de la mbot): părțile opuse din celelalte liste, botul tău pe monedă, funding-ul */
+function sugTrpRand(d, x, i, acum) {
+  var TP = TrendPuternic, M = typeof MonedeBot !== "undefined" ? MonedeBot : null, S = sugCurat(x.s), fp = TP.fundParte(x.f7, x.parte), av = [];
+  var Nume = function (p) { return p === "short" ? "Short" : "Long"; }, mb = M && M.gaseste ? M.gaseste(d.monedeBot, S) : null, fl = mb && M.fel ? M.fel(mb) : null;
+  (d.clasament && Array.isArray(d.clasament.monede) ? d.clasament.monede : []).forEach(function (c) { if (c && sugScurt(c.simbol) === S && (c.dir === "long" || c.dir === "short") && c.dir !== x.parte) av.push("Clasamentul Pionex (de unde vine „Pe ce aș porni”, direcția 4h + 1z) dă " + Nume(c.dir) + " pe " + S + ": cele două liste spun părți opuse - alege una, nu amândouă."); });
+  if ((fl === "long" || fl === "short") && fl !== x.parte) av.push("„Monede de bot” arată " + Nume(mb.parte) + " pe " + S + " (Binance Futures, pe 14 zile): părți opuse.");   /* nu la „revenire” (acolo partea e a trendului vechi) și nu la „range” */
+  (d.botiToti || d.boti || []).forEach(function (b) {
+    if (!b || (M && M.cheie ? M.cheie(b.s) !== M.cheie(S) : b.s !== S)) return;
+    if (b.dir !== "long" && b.dir !== "short") av.push("Ai deja un bot pe " + S + " (fără poziție acum): un al doilea pe aceeași monedă e același pariu.");
+    else av.push(b.dir === x.parte ? "Ai deja un bot " + Nume(b.dir) + " pe " + S + ": încă unul în aceeași parte e același pariu, nu diversificare." : "Botul tău pe " + S + " e " + Nume(b.dir) + ": contra trendului de acum.");
+  });
+  if (fp == null) av.push("Funding-ul n-a putut fi citit la tura asta: nu știi încă dacă pe partea asta plătești sau primești.");
+  else if (Math.abs(fp) > TP.PRAGURI.fundMare) av.push("Funding mare pe 7 zile pe partea ta: " + sugTrpMii(sugPctZ(fp)) + (fp < 0 ? " (plătești)" : " (primești)") + " - poate schimba câștigul.");
+  av.push("Scorul spune cât de drept a mers, nu că merge mai departe.");
+  return { k: "trp:" + S, grup: "trp", tip: "moneda", s: S, tk: S + "_USDT_PERP", nume: "", dir: TP.eticheta(x.parte) + " · " + TP.textScor(x.scor), dirC: x.parte, pret: sugPandaPret(x.pret), avert: av, x: x, parte: x.parte,
+    sub: "14 z " + sugTrpMii(sugPctZ(x.r14)) + " · 3 z " + sugTrpMii(sugPctZ(x.r3)) + " · " + (fp == null ? "funding necitit" : "funding 7 z " + sugTrpMii(sugPctZ(fp, Math.abs(fp * 100) >= 0.095 ? 1 : 2)) + (fp > 0 ? " (primești)" : fp < 0 ? " (plătești)" : "")) };
+}
+function sugTrpRanduri(d, acum) { var kv = sugTrpKv(d); return typeof TrendPuternic === "undefined" || !kv ? [] : sugTrpBune(kv).map(function (x, i) { return sugTrpRand(d, x, i, acum); }); }
+/* fișa rândului: faptele, de ce e în listă, regula, dovada (proba înghețată în modul, cum ține ea poziția, urmărirea pe viu, supraviețuirea, funding-ul, încercările) */
+function sugTrpFisa(f, r, d, acum, bz) {
+  var TP = TrendPuternic, x = r.x, kv = sugTrpKv(d) || {}, S = r.s, fp = TP.fundParte(x.f7, x.parte), Nume = x.parte === "short" ? "Short" : "Long";
+  var dfz = TP.PROBA ? sugPr(TP.PROBA.difFunding, Math.abs(TP.PROBA.difFunding * 100) >= 0.095 ? 1 : 2) : "";   /* mărime, fără semn; două zecimale sub 0,1% */
+  f.pretNota = "închiderea ultimei bare de 4 h pe Pionex (tura de la " + sugOra(kv.la, acum) + ")";
+  /* revizia ramurii (pagina-5): pe Short ER-ul e negativ - capătul scării și intervalul scorului se spun cu semn */
+  f.cele = [{ et: "14 zile", v: sugTrpMii(sugPctZ(x.r14)), sub: "ER " + TP.zec2(x.er14) + (x.parte === "short" ? " (0 = zig-zag, −1 = linie dreaptă în jos)" : " (0 = zig-zag, 1 = linie dreaptă în sus)") + ", pe 85 de închideri de 4 h" }, { et: "3 zile", v: sugTrpMii(sugPctZ(x.r3)), sub: "ER " + TP.zec2(x.er3) + " · în aceeași parte" },
+    { et: "Pe zi", v: sugTrpMii(sugPr(x.amp)), sub: "mișcarea medie (maxim − minim pe 24 h), 7 zile" }, { et: "Volum 24 h", v: sugTrpMii(sugMil(x.vol)), sub: "Pionex PERP" },
+    { et: "Funding 7 z", v: fp == null ? "—" : sugTrpMii(sugPctZ(fp, Math.abs(fp * 100) >= 0.095 ? 1 : 2)), sub: fp == null ? "cererea a picat sau rata e veche" : "pe partea ta (" + Nume + "): " + (fp > 0 ? "primești" : fp < 0 ? "plătești" : "nimic") },
+    { et: "Scorul", v: TP.textScor(x.scor), sub: TP.intervalScor(x.scor, undefined, x.parte) }];
+  f.motiv = TP.eticheta(x.parte) + " · " + TP.textScor(x.scor) + ": pe 14 zile " + sugTrpMii(sugPctZ(x.r14)) + " cu ER " + TP.zec2(x.er14) + ", pe 3 zile " + sugTrpMii(sugPctZ(x.r3)) + " în aceeași parte; între primele 100 de perpetue Pionex după volum, cu cel puțin 1 M USDT pe zi.";
+  f.regula = "Regula (fixată 02.12.2026, înainte de cifre): barele de 4 h ÎNCHISE ale Pionex; ER 14 z = (ultima − prima închidere) / suma pașilor, pe 85 de închideri; direcția = semnul lui (minus ⇒ Short ↓, plus ⇒ Long ↑); în trend = pe 3 zile (19 închideri) în aceeași parte; scorul = decila lui |ER 14 z| pe scara probei (praguri fixe); intră scorul 8, 9 sau 10; ordinea după |ER 14 z|; cel mult 20, din ambele părți. Refăcută la fiecare bară de 4 h.";
+  /* v100.403 (revizia 2.11): cum ține proba poziția. Sursa = jurnalul probei docs/cercetare/2026-12-02-trend-puternic.md, rândul din 03.12.2026 02:07:40
+     (revizia 2.11: 3 din 202 Short peste +100% pe închideri; peste +50%: Short 7, Long 30 pe extreme; AKE 12.11.2026 r_tot −320,4%, celula short:10 −3,6 pp;
+     877 din 934 sub 1% = 93,9%; la 10.000 USDT peste 10%: 38 din 493 + 19 din 441 = 57 din 934), refăcute de Claude cu un script separat. Cifrele sunt
+     ale probei cu amprenta a7208eca6a27e890: dacă PROBA se schimbă vreodată, textul dispare în loc să mintă */
+  var tine = TP.PROBA && TP.PROBA.amprenta === "a7208eca6a27e890" ? ["Cum ține proba poziția: intră și iese la închiderea barei de 4 h, fără impact, fără stop și fără lichidare (ca la 1x, cu marjă nelimitată); un bot real se poate lichida pe drum. În test, 3 Short au trecut pe drum de +100% contra (lichidare la 1x), iar la 2x ar fi fost lichidate cel puțin 7 Short și 30 Long; un singur Short de scor 10 (AKE, 12.11.2026, −320,4%, imposibil pentru un bot) trage media de la „scor 10 pe Short” cu −3,6 pp. La ~1.000 USDT pe monedă, ordinul e sub 1% din volumul barei de intrare în 94 din 100 de tranzacții ale listei; la 10.000 USDT, 6 din 100 trec de 10% din bară, iar acolo cifra probei e optimistă."] : [];
+  f.dovada = [TP.textDovada(x.scor, x.parte), TP.textVerdict(x.parte)].concat(tine, [TP.textUrmarire(kv.urmarire, x.parte),
+    "Doar monedele listate azi și cu perpetuă pe Binance (pentru funding" + (TP.PROBA && TP.PROBA.scoase ? "; " + sugCate(TP.PROBA.scoase.faraBinance, "monedă Pionex scoasă", "monede Pionex scoase") + " fiindcă perpetua lor pe Binance nu s-a găsit după nume, deși cel puțin 2 o au sub alt nume" : "") + "). Lipsesc monedele delistate (de regulă prăbușite): cifrele listei și cele ale pieței ies la Short mai proaste decât au fost, la Long mai bune; diferența față de piață poate fi strâmbată în orice parte.",
+    "Prețurile sunt ale Pionex; funding-ul din probă e al Binance (Pionex păstrează doar ~16 zile)" + (!TP.PROBA ? "." : TP.PROBA.avertFunding === true ? " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: " + dfz + ")." : TP.PROBA.avertFunding === false ? "; pe primele 30 de monede, diferența tipică a sumelor pe 7 zile e " + dfz + ", sub 0,13%." : "; verificarea funding-ului n-a avut date."),
+    "Încercările de până acum pe aceeași idee: 03.11 (6, nedovedit), 07.11 (4, n-am aflat), 26.11 (6, 43 din 100 au continuat la ER ≥ 0,25); acum 2 verdicte (Long, Short) și o verificare la +4 h, fără verdict."]);
+  f.actiuni = [{ et: "Fișa monedei", act: "gridDeschideMonedaDir('" + S + "','" + x.parte + "')", c: "sugBtnPlin" }].concat(bz ? [{ et: "🧭 Busola, 4h", c: "", href: bz }] : []);
+  f.actNota = "Lista nu e un semnal: fără Poartă, fără sumă. Alegi moneda și partea, apoi botul îl pui tu în Pionex.";
+}
 // grupurile paginii (titlul, verdictul, rândul de sub titlu) - sub „azi nu” titlul pornirii pierde tonul de sfat și spune de ce
 function sugGrupuri(d, acum, vedere) {   // v100.312: cu `vedere`, doar grupurile ei; fără, toate (probele vechi)
   d = d || {}; var an = sugAziNu(), porn = typeof Idei !== "undefined" && d.clasament ? Idei.ideiBoti(d.clasament, [], 5) : [], pi = typeof Idei !== "undefined" && Idei.ideiBotiInfo && d.clasament ? Idei.ideiBotiInfo(d.clasament, 5) : null;
@@ -255,6 +340,7 @@ function sugGrupuri(d, acum, vedere) {   // v100.312: cu `vedere`, doar grupuril
     osc: d.oscilo && d.oscilo.zi ? "În ziua UTC " + sugCadZi(d.oscilo.zi) + " nicio monedă din primele 100 Pionex n-a stat 14 zile într-un canal de ±5–10% cu cel puțin 6 treceri prin centru." : "aștept tura de după 00:30 UTC (02:30 iarna / 03:30 vara, ora României)",   // v100.353
     dir: d.directie && d.directie.zi ? (d.directie.pionexLipsa ? "Lista Pionex n-a venit la tura de azi: nu știu care monede sunt și pe Pionex." : "În ziua UTC " + sugCadZi(d.directie.zi) + " nicio monedă Pionex n-a avut toate datele (bare, volum, funding).") : "aștept tura de la 8:00" };   // v100.308; v100.311 dir
   sub.mbot = sugMbotSub(d, acum); gol.mbot = sugMbotGol(d, acum);   /* v100.395 */
+  sub.trp = sugTrpSub(d, acum); gol.trp = sugTrpGol(d);   /* v100.403 */
   return SUG_GRUPURI.filter(function (g) { return vedere == null || sugInVedere(g[0], vedere); }).map(function (g) { var V = sugVerdictEt(g[0], d); return { k: g[0], titlu: titlu[g[0]] || g[1], verdict: V[0], verdictC: "sugVerdict-" + V[1], sub: sub[g[0]], subHtml: g[0] === "trend" && trendV ? trendV + sugEsc(sub[g[0]]) : "", gol: gol[g[0]] || "" }; });
 }
 // v100.312: locul = poziția în lista robotului (ordonată), nu `rang` - acela e procentilul din ~600 (0,0017 ⇒ pagina scria „locul 1.0017064846416381 din 20”)
@@ -379,6 +465,7 @@ function sugRanduri(d, acum, vedere) {   // v100.312: cu `vedere`, doar rânduri
     l.push({ k: "trend:" + t.s, grup: "trend", tip: "actiune", s: t.s, tk: t.s + "_US_EQ", nume: String(t.nume || "").slice(0, 28) + " " + sugSectorRo(t.sector) + " · 12-1 " + sugPctZ(t.m12) + " · 60 z " + sugPctZ(t.r60) + (rap != null && rap >= 0 ? " · raportează " + sugRap(rap) : "") + (t.salt && t.salt.pct >= 0.5 ? " · salt " + sugPctZ(t.salt.pct) + " într-o zi" + (t.salt.d ? " (" + sugCadZi(t.salt.d) + ")" : "") + " — verifică seria" : ""), dir: "", dirC: "", pret: sugUsd(t.pret), avert: av, x: t,
       sub: "6 luni, fără ultima " + sugPctZ(t.m6, 0) + " · locul " + sugTrendLoc(T, t) });
   });
+  l = l.concat(sugTrpRanduri(d, acum));   /* v100.403: rândurile trp la coada lui sugRanduri (design §10); pe ecran se grupează după r.grup, iar rândul ales implicit (:522) rămâne cel de azi */
   return vedere == null ? l : l.filter(function (r) { return sugInVedere(r.grup, vedere); });
 }
 // fișa unui rând: celulele, de ce e în listă, regula, cum a mers (dovada paginii + urmărirea înainte, întregi), ce faci
@@ -494,6 +581,7 @@ function sugFisa(r, d, acum) {
       "Judecata: jurnalul verdictelor, sursa „Trend 12 luni”, la 20 și 60 de zile față de S&P 500 (SPY); fiecare zi se judecă întreagă, ca un coș. Cifrele robotului (Decision App) nu sunt verificate aici: e o aplicație separată."];
     f.actiuni = [{ et: "Poarta Trading 212", c: "sugBtnPlin", act: "sugLaPoarta('" + sugCurat(r.s) + "','trend12','" + probat + "')" }];
     f.actNota = "Apasă pe „Poarta Trading 212”: se deschide Poarta din Trading 212, cu planul și riscul tău.";
+  } else if (r.grup === "trp" && typeof TrendPuternic !== "undefined") { sugTrpFisa(f, r, d, acum, bz);   /* v100.403 */
   }
   return f;
 }
@@ -571,6 +659,7 @@ function sugVf(k, d) {
   return u && u.vf && u.vf.verdict ? u.vf : { ferestre: 0, nVerdict: 26, verdict: "prea devreme" };
 }
 function sugVerdictEt(k, d) {
+  if (k === "trp" && typeof TrendPuternic !== "undefined" && TrendPuternic.etichetaGrup) return TrendPuternic.etichetaGrup();   /* v100.403: din proba înghețată în modul, nu din KV */
   var vf = sugVf(k, d), V = SUG_VERDICT[k] || ["—", "n"];
   if (!vf) return V;
   if (vf.verdict === "mai bine") return ["MAI BINE " + SUG_REPER[k], "b"];
@@ -598,7 +687,7 @@ function sugVerdicteHtml(d) {
     + cel("Cele mai tari pe sectoare", "sect", sugSectIst(d.sectoare) + " · " + sugSectUrm(d.sectoare)) + cel("Trend 12 luni", "trend", T && T.top && T.top.length ? sugTrendProba(T) : "aștept clasamentul robotului") + '</div>';
 }
 // v100.344 (🟡 auditul 16.11): o listă goală spune DE CE - se încarcă, sursa a picat, sau chiar nimic azi (înainte: „nimic acum” și cât se încărca)
-var SUG_SURSA = { porn: "clasament", cad: "caderi", dir: "directie", osc: "oscilo", revUS: "idei", revEU: "sugActiuni", sect: "sectoare", trend: "trend12" };
+var SUG_SURSA = { porn: "clasament", trp: "trendPuternic", cad: "caderi", dir: "directie", osc: "oscilo", revUS: "idei", revEU: "sugActiuni", sect: "sectoare", trend: "trend12" };
 function sugGolText(gr, d) { var k = SUG_SURSA[gr.k], e = d && d.erori && d.erori[k]; if (e) return "n-am putut aduce lista: " + e; if (k && !(d && d[k]) && sugStare.inLucru) return "se încarcă…"; return gr.gol || "nimic acum"; }
 // v100.346 (el: „CONTINUA” - „aplicăm toate modificările din paginile refăcute”): mini-graficul de pe rând, ca pe Trading 212 - 30 de închideri
 // zilnice (colectorul le pune lângă rând, fără cereri în plus), verde dacă a urcat, roșu dacă a scăzut; decor (cifrele sunt pe rând). Trend 12 luni
@@ -942,6 +1031,7 @@ async function sugPorneste(fortat) {
       pas("cont", async function () { if (typeof contTotAsigura === "function") await contTotAsigura(); return true; }),   /* v100.306 (I-824): boții închiși, pentru frâna din regula „azi nu” */
       pas("clasament", async function () { var c = await getJSON("/api/istoric-bot?action=clasament"); return c && c.clasament || null; }),
       pas("monedeBot", function () { return getJSON("/api/istoric-bot?action=monedeBot").then(function (r) { return r && r.monedeBot || null; }); }),   /* v100.395: monedele de bot direcțional */
+      pas("trendPuternic", function () { return getJSON("/api/istoric-bot?action=trendPuternic").then(function (r) { return r && r.trendPuternic || null; }); }),   /* v100.403: trend puternic acum */
       pas("sugMonede", function () { return getJSON("/api/istoric-bot?action=sugestii&porn=1"); }),   /* v100.344: istoricul doar cu notările „Pe ce aș porni” din 14 zile */
       pas("idei", function () { return getJSON("/api/t212?action=idei"); }),
       pas("sugActiuni", function () { return getJSON("/api/t212?action=sugestii"); }),
