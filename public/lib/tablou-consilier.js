@@ -320,6 +320,7 @@ function tbDeseneazaSemafor(b){
   var vv=tbStare.verdictVechi,ind=$("tbIndicatoriRezumat");
   var cons=Consiliu.alcatuieste({sm:sm,concret:conc,busola:tbBusolaVerdict(b),regim:f&&f.regim?{miscare:!!f.regim.miscare}:null,sfaturi:tbStare.sfaturiLista||[],consilier:typeof consilierBot==="function"?consilierBot(b):[],socoteala:(tbAduSocoteala(),tbSoc.peCod),
     laJos:TabloExtra.totalCuGridLa(b,botiNr(b.gridJos)),jos:botiNr(b.gridJos),laSus:TabloExtra.totalCuGridLa(b,botiNr(b.gridSus)),sus:botiNr(b.gridSus),opritor:SemnaleBot.pretStopEcran(b),opritorProc:SemnaleBot.etichetaStopProc(b),opreste:vv&&vv.nivel==="OPRESTE"?{titlu:vv.titlu,ceFac:vv.ceFac}:null,perechi:tbPerechiPt(b),   /* v100.222 (I-721) */
+    perechiNecitit:typeof tbPerechi!=="undefined"&&tbPerechi.citit===false,   /* v100.404 (I-993): estimarea perechilor necitită ⇒ o propoziție în „Restul” */
     afaraContra:tbAfaraContra(b),total:botiNr(b.profitTotal),dovadaFaraStop:tbDovadaFaraStop(),sanseMargine:tbSanseMargine(b),   /* v100.374 (I-904, I-902) */
     indicatori:ind&&ind.textContent.trim()&&ind.textContent.trim()!=="—"?"Indicatorii: "+ind.textContent.trim():null,btc:ac&&ac.btc&&ac.btc.text?ac.btc.text:null,
     note:alte.filter(function(x){return !x.k}).map(function(x){return x.m})});

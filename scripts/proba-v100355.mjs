@@ -129,13 +129,16 @@ await test("🔑 I1 pagina: lista simbolurilor PERP o dată ⇒ formele de acți
 await test("I2 Acasă: ce s-a scos după formă se vede în legenda „top 100 futures” (escapat, cel mult 6 nume); fără nimic, nimic", () => {
   const E = lib("acasa-ecran.js"), s = E.slice(E.indexOf("function acNuCryptoTxt() {"), E.indexOf("function acasaDeseneaza() {"));
   const run = (l) => { const c = { nuCryptoNoi: l, escapeHtml: (x) => String(x).replace(/</g, "&lt;") }; vm.createContext(c); vm.runInContext(s + "; this.r = acNuCryptoTxt();", c); return c.r; };
-  assert.equal(run([]), ""); assert.equal(run(["AAX", "<B>X"]), " · scoase din listele crypto (par acțiuni: se termină în X, preț cu 2 zecimale): AAX, &lt;B>X");
+  /* v100.404: textul spune și de bază („numele sau baza Pionex”): ANT_USDT_PERP are baza ANTX */
+  assert.equal(run([]), ""); assert.equal(run(["AAX", "<B>X"]), " · scoase din listele crypto (par acțiuni: numele sau baza Pionex se termină în X, preț cu 2 zecimale): AAX, &lt;B>X");
   assert.match(run(["A1X", "A2X", "A3X", "A4X", "A5X", "A6X", "A7X", "A8X"]), /: A1X, A2X, A3X, A4X, A5X, A6X \+2$/);
   assert.match(E, /<span class="acMut">top 100 futures' \+ acNuCryptoTxt\(\) \+ '<\/span>/);
 });
 await test("I3 colectorul învață formele la PORNIRE (după linia „pornit”), cu rândul în jurnal; tura de clasament le învață în continuare", () => {
-  const c = citeste("scripts", "colector.mjs"), i = c.indexOf('jurnal("pornit, PID '), j = c.indexOf("simboluriPerpLista().then((l) => { const noi = GridCalcul.invataNuCrypto(GridCalcul.nuCryptoDupaForma(l));");
-  assert.ok(i > 0 && j > i && j - i < 400, "imediat după pornire"); assert.match(citeste("scripts", "lib", "tura-clasament.mjs"), /invataNuCrypto\(d\.GridCalcul\.nuCryptoDupaForma\(await d\.simboluriPerp\(\)\)\)/);
+  /* v100.404: forma numelui + baza Pionex (GridClasament.nuCryptoDupaBaza), în ambele locuri */
+  const c = citeste("scripts", "colector.mjs"), i = c.indexOf('jurnal("pornit, PID '), j = c.indexOf("simboluriPerpLista().then((l) => { const noi = GridCalcul.invataNuCrypto(GridCalcul.nuCryptoDupaForma(l).concat(GridClasament.nuCryptoDupaBaza(l)));");
+  /* v100.404 (I-996, 05.12): tura verifică întâi lista goală (⇒ lista de rezervă), apoi învață ca înainte */
+  assert.ok(i > 0 && j > i && j - i < 400, "imediat după pornire"); assert.match(citeste("scripts", "lib", "tura-clasament.mjs"), /const sp = await d\.simboluriPerp\(\); if \(!Array\.isArray\(sp\) \|\| !sp\.length\) throw new Error\("lista goală"\);\s*const noi = d\.GridCalcul\.invataNuCrypto\(d\.GridCalcul\.nuCryptoDupaForma\(sp\)\.concat\(/);
 });
 
 // ── (1) I-888 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

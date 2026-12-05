@@ -1,0 +1,137 @@
+{
+ "_nota": "Lista Pionex PERP (/api/v1/common/symbols?type=PERP, public), 04.12.2026 ~19:41 ora României: toate cele 17 simboluri cu numele ≠ baza + 5 martori (BTC, AVAX, TSLAX, ANTDX, GTLBX). Din 555 de perpetue. Proba v100.404 (P5–P7).",
+ "simboluri": [
+  {
+   "symbol": "0G_USDT_PERP",
+   "baseCurrency": "ZEROG",
+   "quotePrecision": 4,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "2Z_USDT_PERP",
+   "baseCurrency": "TWOZ",
+   "quotePrecision": 5,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "3SOXXX_USDT_PERP",
+   "baseCurrency": "SOXXX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "8SNDKX_USDT_PERP",
+   "baseCurrency": "SNDKX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "ANTDX_USDT_PERP",
+   "baseCurrency": "ANTDX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.02"
+  },
+  {
+   "symbol": "ANT_USDT_PERP",
+   "baseCurrency": "ANTX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "AVAX_USDT_PERP",
+   "baseCurrency": "AVAX",
+   "quotePrecision": 3,
+   "liquidationFeeRate": "0.014"
+  },
+  {
+   "symbol": "BTC_USDT_PERP",
+   "baseCurrency": "BTC",
+   "quotePrecision": 1,
+   "liquidationFeeRate": "0.0115"
+  },
+  {
+   "symbol": "DATA_USDT_PERP",
+   "baseCurrency": "DATASPOT",
+   "quotePrecision": 4,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "EDEN_USDT_PERP",
+   "baseCurrency": "OPENEDEN",
+   "quotePrecision": 5,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "GTLBX_USDT_PERP",
+   "baseCurrency": "GTLBX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "LIT_USDT_PERP",
+   "baseCurrency": "LIGHTER",
+   "quotePrecision": 3,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "PUMP_USDT_PERP",
+   "baseCurrency": "PUMPFUN",
+   "quotePrecision": 6,
+   "liquidationFeeRate": "0.02"
+  },
+  {
+   "symbol": "SNDKX_USDT_PERP",
+   "baseCurrency": "SNDKXV1",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "SOXXX_USDT_PERP",
+   "baseCurrency": "SOXXXV1",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "TSLAX_USDT_PERP",
+   "baseCurrency": "TSLAX",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "WTI_USDT_PERP",
+   "baseCurrency": "CL",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.02"
+  },
+  {
+   "symbol": "XYZX_USDT_PERP",
+   "baseCurrency": "XYZ",
+   "quotePrecision": 2,
+   "liquidationFeeRate": "0.015"
+  },
+  {
+   "symbol": "币安人生_USDT_PERP",
+   "baseCurrency": "CNBARS",
+   "quotePrecision": 5,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "我踏马来了_USDT_PERP",
+   "baseCurrency": "CNWTMLL",
+   "quotePrecision": 6,
+   "liquidationFeeRate": "0.025"
+  },
+  {
+   "symbol": "牛来_USDT_PERP",
+   "baseCurrency": "CNNL",
+   "quotePrecision": 5,
+   "liquidationFeeRate": "0.0625"
+  },
+  {
+   "symbol": "龙虾_USDT_PERP",
+   "baseCurrency": "CNLX",
+   "quotePrecision": 6,
+   "liquidationFeeRate": "0.02"
+  }
+ ]
+}

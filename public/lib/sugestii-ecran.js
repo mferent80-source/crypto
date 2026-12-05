@@ -297,6 +297,32 @@ function sugTrpRand(d, x, i, acum) {
     sub: "14 z " + sugTrpMii(sugPctZ(x.r14)) + " · 3 z " + sugTrpMii(sugPctZ(x.r3)) + " · " + (fp == null ? "funding necitit" : "funding 7 z " + sugTrpMii(sugPctZ(fp, Math.abs(fp * 100) >= 0.095 ? 1 : 2)) + (fp > 0 ? " (primești)" : fp < 0 ? " (plătești)" : "")) };
 }
 function sugTrpRanduri(d, acum) { var kv = sugTrpKv(d); return typeof TrendPuternic === "undefined" || !kv ? [] : sugTrpBune(kv).map(function (x, i) { return sugTrpRand(d, x, i, acum); }); }
+/* I-994 (05.12.2026, el: „fa tot” pe backlogul I-994, varianta (a)): pe Short, „merge” / „ajută, dar pierde” se țin doar cu t peste 3,1 la 26 de
+   ferestre - regula scrisă în jurnalul cercetării (docs/cercetare/2026-12-02-trend-puternic.md, rândul I-994) înainte de prima judecată pe viu
+   (12.12.2026); înlocuiește nota din v100.404 (36 de liste pe cele 40 de joi ale probei, scripts/cercetare-v100404-placebo-short.mjs). Verdictul brut
+   rămâne în urmărire (TP.textUrmarire), iar imediat sub el rândul de mai jos spune dacă regula îl ține, cu t-ul și pragul înghețate de tură lângă
+   verdict (scripts/lib/tura-trend-puternic.mjs, PRAG_CONFIRMARE). Înainte de verdict, regula se spune cu cifrele probei (42 și 12 din 1.000: placebo-ul
+   pe câte 26 de joi de test, scripts/cercetare-v100404-prag-short-26.mjs; pe blocurile din 2026 până la 28, „merge” singur cel mult 9) și doar cu
+   amprenta ei: altfel dispare în loc să mintă. După verdict, cifrele
+   vin din KV, deci rândul rămâne și cu altă amprentă. Proba v100.404 P10, P33–P35 */
+var SUG_TRP_PRAG_SHORT = 3.1, SUG_TRP_ZI_REGULA = "05.12.2026", SUG_TRP_VM = { merge: "MERGE", "ajuta-dar-pierde": "AJUTĂ, DAR PIERDE", "nu-ajuta": "NU AJUTĂ", "n-am-aflat": "N-AM AFLAT" };
+function sugTrpNr(x) { return (x < 0 ? "−" : "") + String(Math.abs(x)).replace(".", ","); }
+/* t cu O zecimală (regula lui, 03.10); doar când o zecimală l-ar arăta egal cu pragul fără să fie (3,08 ⇒ „3,1”), cu zecimalele care le despart */
+function sugTrpT(t, prag) {
+  for (var z = 1; z <= 6; z++) { var s = t.toFixed(z); if (t === prag || Number(s) !== prag) return (Number(s) < 0 ? "−" : "") + s.replace("-", "").replace(".", ","); }
+  return sugTrpNr(t);
+}
+function sugTrpNotaShort(u, cuProba) {
+  var s = u && typeof u === "object" && u.short && typeof u.short === "object" ? u.short : null, ve = s && s.verdict && typeof s.verdict === "object" ? s.verdict.v : null;
+  var V = typeof ve === "string" && Object.prototype.hasOwnProperty.call(SUG_TRP_VM, ve) ? SUG_TRP_VM[ve] : "", c = s ? s.confirmare : null, Z = SUG_TRP_ZI_REGULA, P0 = sugTrpNr(SUG_TRP_PRAG_SHORT);
+  var pragOk = !!c && typeof c === "object" && typeof c.prag === "number" && isFinite(c.prag) && c.prag > 0, tOk = pragOk && typeof c.t === "number" && isFinite(c.t), P = pragOk ? sugTrpNr(c.prag) : P0;
+  if (!V) return cuProba ? ["Regula de Short (scrisă pe " + Z + ", înainte de prima judecată pe viu): la 26 de ferestre, un „merge” sau un „ajută, dar pierde” pe Short se ține doar dacă câștigul față de piață e de peste " + P0 + " ori nesiguranța lui (t peste " + P0 + "; verdictul obișnuit cere 2,4). Altfel verdictul rămâne scris, dar pagina îl arată NECONFIRMAT PE SHORT și se ține drept „n-am aflat”. De ce: în proba cu 1.000 de liste alese la întâmplare (fără niciun avantaj), pe câte 26 de joi de test, pragul obișnuit ar fi dat un astfel de verdict pe Short, în medie, în 42 de liste din 1.000, de peste 3 ori mai des decât ar trebui (~13); cu " + P0 + ", în 12 (pe joile cele mai noi, până la 28, mai ales „ajută, dar pierde”; „merge” singur, cel mult 9)."] : [];
+  if (ve === "nu-ajuta" || ve === "n-am-aflat") return ["Regula de Short (t peste " + P + ", scrisă pe " + Z + ") privește doar „merge” și „ajută, dar pierde”; verdictul de Short e " + V + ", deci nu s-a aplicat."];
+  if (!tOk) return ["NECONFIRMAT PE SHORT: la verdictul " + V + " lipsește cifra regulii de Short (câștigul față de piață de peste " + P0 + " ori nesiguranța lui; scrisă pe " + Z + "), deci nu se poate spune că trece: pe Short ține-l drept „n-am aflat”."];
+  var T = sugTrpT(c.t, c.prag);
+  return [c.t > c.prag ? "Regula de Short (t peste " + P + ", scrisă pe " + Z + ", înainte de prima judecată pe viu) e trecută: la verdictul " + V + ", câștigul față de piață e de " + T + " ori nesiguranța lui."
+    : "NECONFIRMAT PE SHORT: la verdictul " + V + ", câștigul față de piață e de doar " + T + " ori nesiguranța lui, deci nu trece de pragul de " + P + " al regulii de Short (scrisă pe " + Z + ", înainte de prima judecată pe viu). Liste alese la întâmplare ies așa mai des decât promite eticheta, deci pe Short ține-l drept „n-am aflat”."];
+}
 /* fișa rândului: faptele, de ce e în listă, regula, dovada (proba înghețată în modul, cum ține ea poziția, urmărirea pe viu, supraviețuirea, funding-ul, încercările) */
 function sugTrpFisa(f, r, d, acum, bz) {
   var TP = TrendPuternic, x = r.x, kv = sugTrpKv(d) || {}, S = r.s, fp = TP.fundParte(x.f7, x.parte), Nume = x.parte === "short" ? "Short" : "Long";
@@ -314,7 +340,9 @@ function sugTrpFisa(f, r, d, acum, bz) {
      877 din 934 sub 1% = 93,9%; la 10.000 USDT peste 10%: 38 din 493 + 19 din 441 = 57 din 934), refăcute de Claude cu un script separat. Cifrele sunt
      ale probei cu amprenta a7208eca6a27e890: dacă PROBA se schimbă vreodată, textul dispare în loc să mintă */
   var tine = TP.PROBA && TP.PROBA.amprenta === "a7208eca6a27e890" ? ["Cum ține proba poziția: intră și iese la închiderea barei de 4 h, fără impact, fără stop și fără lichidare (ca la 1x, cu marjă nelimitată); un bot real se poate lichida pe drum. În test, 3 Short au trecut pe drum de +100% contra (lichidare la 1x), iar la 2x ar fi fost lichidate cel puțin 7 Short și 30 Long; un singur Short de scor 10 (AKE, 12.11.2026, −320,4%, imposibil pentru un bot) trage media de la „scor 10 pe Short” cu −3,6 pp. La ~1.000 USDT pe monedă, ordinul e sub 1% din volumul barei de intrare în 94 din 100 de tranzacții ale listei; la 10.000 USDT, 6 din 100 trec de 10% din bară, iar acolo cifra probei e optimistă."] : [];
-  f.dovada = [TP.textDovada(x.scor, x.parte), TP.textVerdict(x.parte)].concat(tine, [TP.textUrmarire(kv.urmarire, x.parte),
+  /* v100.404: regula de Short (I-994, vezi sugTrpNotaShort), imediat sub urmărirea pe viu; doar pe rândurile Short */
+  var notaShort = x.parte === "short" ? sugTrpNotaShort(kv.urmarire, !!(TP.PROBA && TP.PROBA.amprenta === "a7208eca6a27e890")) : [];
+  f.dovada = [TP.textDovada(x.scor, x.parte), TP.textVerdict(x.parte)].concat(tine, [TP.textUrmarire(kv.urmarire, x.parte)], notaShort, [
     "Doar monedele listate azi și cu perpetuă pe Binance (pentru funding" + (TP.PROBA && TP.PROBA.scoase ? "; " + sugCate(TP.PROBA.scoase.faraBinance, "monedă Pionex scoasă", "monede Pionex scoase") + " fiindcă perpetua lor pe Binance nu s-a găsit după nume, deși cel puțin 2 o au sub alt nume" : "") + "). Lipsesc monedele delistate (de regulă prăbușite): cifrele listei și cele ale pieței ies la Short mai proaste decât au fost, la Long mai bune; diferența față de piață poate fi strâmbată în orice parte.",
     "Prețurile sunt ale Pionex; funding-ul din probă e al Binance (Pionex păstrează doar ~16 zile)" + (!TP.PROBA ? "." : TP.PROBA.avertFunding === true ? " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: " + dfz + ")." : TP.PROBA.avertFunding === false ? "; pe primele 30 de monede, diferența tipică a sumelor pe 7 zile e " + dfz + ", sub 0,13%." : "; verificarea funding-ului n-a avut date."),
     "Încercările de până acum pe aceeași idee: 03.11 (6, nedovedit), 07.11 (4, n-am aflat), 26.11 (6, 43 din 100 au continuat la ER ≥ 0,25); acum 2 verdicte (Long, Short) și o verificare la +4 h, fără verdict."]);

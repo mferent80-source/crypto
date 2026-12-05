@@ -120,7 +120,10 @@ async function istoricGet(request,env){
   if(action==="semneActLista"){const t=[];let cursor=null;try{do{const l=await env.ISTORIC.list(cursor?{prefix:"semnale-act:",cursor}:{prefix:"semnale-act:"});for(const k of (l&&l.keys)||[])t.push(k.name.slice(12));cursor=l&&!l.list_complete&&l.cursor?l.cursor:null}while(cursor)}catch{}return json({tickere:t})}
   if(action==="socotealaAct"){let c=null;try{c=JSON.parse(await env.ISTORIC.get("socoteala-actiuni")||"null")}catch{c=null}return json({la:c&&c.la||null,peCod:c&&c.peCod||{}})}
   // v100.51 (I-477): estimarile de perechi pe bot (colectorul, o data pe bot) si corectia pe moneda (de la 10 boti)
-  if(action==="perechiEst"){let e={};try{e=JSON.parse(await env.ISTORIC.get("perechi-est")||"{}")}catch{e={}}return json({est:e&&typeof e==="object"?e:{}})}
+  /* v100.404 (I-993 (1), 05.12, el: „fa tot”): o eroare la citirea KV sau un JSON stricat dădeau tot {est:{}} ⇒ colectorul pornea de la zero și primul
+     POST ștergea estimările adunate în săptămâni. Acum, ca la botiInchisi (N1): necitit ⇒ citit:false; cheia lipsă sau pachetul gol ⇒ gol:true */
+  if(action==="perechiEst"){let t;try{t=await env.ISTORIC.get("perechi-est")}catch{return json({est:{},citit:false})}if(t===null||t===undefined)return json({est:{},citit:true,gol:true});
+    let e=null;try{e=JSON.parse(t)}catch{e=null}if(!e||typeof e!=="object"||Array.isArray(e))return json({est:{},citit:false});return json(Object.keys(e).length?{est:e,citit:true}:{est:{},citit:true,gol:true})}
   if(action==="perechiCorectie"){let c={};try{c=JSON.parse(await env.ISTORIC.get("perechi-corectie")||"{}")}catch{c={}}return json({corectie:c&&typeof c==="object"?c:{}})}
   if(action==="cons"){const bot=idBot(u.searchParams.get("bot"));if(!bot)return json({error:"Lipseste bot"},400);let c=null;try{c=JSON.parse(await env.ISTORIC.get("cons:"+bot)||"null")}catch{c=null}return json({bot,cons:c})}
   if(action==="prob"){const bot=idBot(u.searchParams.get("bot"));if(!bot)return json({error:"Lipseste bot"},400);let p=null;try{p=JSON.parse(await env.ISTORIC.get("prob:"+bot)||"null")}catch{p=null}return json({bot,prob:p})}

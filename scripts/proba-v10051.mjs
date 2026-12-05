@@ -177,7 +177,9 @@ await test("I2 + factorul: perechile notate la ultima vedere (urme), factorul pe
   assert.equal(f.CRV_USDT_PERP.n, 10, "activul si cel tinut sub 6 h nu intra"); assert.ok(Math.abs(f.CRV_USDT_PERP.factor - 2.75) < 1e-9, String(f.CRV_USDT_PERP.factor));
   const col = fs.readFileSync(path.join(RAD, "scripts", "colector.mjs"), "utf8");
   assert.ok(!/action=perechiEst"\)\.catch\(\(\) => null\); perechiEst = \(v && v\.est\) \|\| \{\}/.test(col), "o citire picata nu mai porneste de la {}");
-  assert.match(col, /if \(!v \|\| !v\.est \|\| typeof v\.est !== "object"\) throw new Error/); assert.match(col, /Perechi\.noteaza\(/); assert.match(col, /Perechi\.factori\(/);
+  /* v100.404 (I-993 (1)+(6)): garda trece prin Perechi.pornire (citit:false sau un pachet gol fără gol:true ⇒ necitit; KV gol + copia de pe disc ⇒ copia),
+     probată în proba-v100404 P14 / P15 / P19 */
+  assert.match(col, /p = Perechi\.pornire\(v, citesteCopiePerechi\(\)\); if \(!p\) throw new Error\("perechi-est necitit - nu pornesc de la zero"\)/); assert.match(col, /Perechi\.noteaza\(/); assert.match(col, /Perechi\.factori\(/);
 });
 await test("I3: regula propusa din autopsie - zile DISTINCTE (nu intrari), cel putin 10, si marginea de jos Wilson 99% a greselilor peste 50%", () => {
   const Z = 86400000, acum = 40 * Z, e = (zi, gresit, h) => ({ t: acum - zi * Z - (h || 0), cod: "muta", nivel: "atentie", motiv: "muta", total: 0, totalDupa: gresit ? 1 : -1, dreptate: !gresit, judecatLa: acum - zi * Z + 1, stare: "liniste-lateral" });

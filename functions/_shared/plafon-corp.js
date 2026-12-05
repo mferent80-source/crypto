@@ -9,6 +9,10 @@ const ISTORIC_BOT = {
   pareriJudecate: 786432,   /* v100.312 (I-843): până la 3.600 de judecăți × ~170 de semne */
   jtNote: 524288,   /* v100.358: notițele Jurnalului de trade - la prima urcare pleacă toate cele din browser */
   monedeBot: 262144,   /* v100.395: ~40-80 de monede × ~600 de semne (motivele de junk, PPST 1h); 26.11: 24 KB cu 43 */
+  perechiEst: 262144,   /* v100.404: ~170 de semne pe bot închis (ținut pentru factorul monedei) + urmele de 72 h ale celor activi (~2,2 KB pe bot); pe implicitul
+                           de 64 KB trimiterea a picat din 27.11 (04.12: 208 boți = 63,8 KB, din care 29,1 KB urme vechi). Colectorul taie la 70% (Perechi.taie) */
+  clasament: 131072,   /* v100.404 (I-993 (5), el: „fa tot”): 100 de monede; 04.12 = 47,4 KB, adică 74% din implicitul de 64 KB, chiar sub alerta de 75%
+                          (29.10: un câmp nou l-a dus peste 64 KB și pagina a rămas o zi fără clasament). La 128 KB: 37% */
 };
 export const PLAFON_IMPLICIT = 65536;
 export const PLAFON_T212 = 262144;

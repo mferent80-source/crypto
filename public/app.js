@@ -5350,12 +5350,20 @@ function grSimbPerp(){if(!grSimbPerpP)grSimbPerpP=getJSON("/api/market?type=pion
 // de rezervă), nu doar din clasamentul colectorului; GridCalcul.eCrypto le scoate de aici încolo. Ce s-a scos așa se spune pe Acasă (o monedă adevărată cu X ar
 // fi scoasă până e trecută în lista monedelor cu X - de aceea la vedere).
 var nuCryptoNoi=[];
+var nuCryptoDeVerificat=[];   /* I-996 (05.12): perpetuele de verificat (santinela pe contract), spuse separat pe Acasă */
 async function nuCryptoInvataPagina(){
   try{
     if(typeof GridCalcul==="undefined"||!GridCalcul.invataNuCrypto||!GridCalcul.nuCryptoDupaForma)return;
-    var d=await grSimbPerp(),a=d&&d.data&&Array.isArray(d.data.symbols)?d.data.symbols:[];
-    var noi=GridCalcul.invataNuCrypto(GridCalcul.nuCryptoDupaForma(a));
-    if(noi.length){nuCryptoNoi=nuCryptoNoi.concat(noi);if(typeof acasaDeseneaza==="function"&&typeof acasa!=="undefined"&&acasa.d&&acasa.d.tickers)acasaDeseneaza()}
+    var a=null;try{var d=await grSimbPerp();a=d&&d.data&&Array.isArray(d.data.symbols)&&d.data.symbols.length?d.data.symbols:null}catch(e){a=null}
+    /* v100.404: și numele ≠ baza Pionex (ANT_USDT_PERP, baza ANTX). I-996 (05.12): lista picată sau goală ⇒ lista de rezervă din GridClasament (înainte
+       rămânea doar lista scrisă de mână, cu ANT „crypto” pe pagină cât lipsea lista) */
+    var GCl=typeof GridClasament!=="undefined"?GridClasament:null;
+    var noi=GridCalcul.invataNuCrypto(a?GridCalcul.nuCryptoDupaForma(a).concat(GCl&&GCl.nuCryptoDupaBaza?GCl.nuCryptoDupaBaza(a):[]):GCl&&GCl.nuCryptoRezerva?GCl.nuCryptoRezerva():[]);
+    /* I-996 (05.12): santinela pe contract - perpetuele noi cu contract de acțiune, neprinse de nicio regulă: scoase și de pe pagină, spuse separat pe Acasă */
+    var dv=a&&GCl&&GCl.deVerificat?GridCalcul.invataNuCrypto(GCl.deVerificat(a)):[];
+    if(dv.length)nuCryptoDeVerificat=nuCryptoDeVerificat.concat(dv);
+    if(noi.length)nuCryptoNoi=nuCryptoNoi.concat(noi);
+    if((noi.length||dv.length)&&typeof acasaDeseneaza==="function"&&typeof acasa!=="undefined"&&acasa.d&&acasa.d.tickers)acasaDeseneaza()
   }catch(e){/* lista lipsește: rămâne lista scrisă de mână */}
 }
 if(typeof window!=="undefined")window.addEventListener("DOMContentLoaded",function(){setTimeout(nuCryptoInvataPagina,1500)});
@@ -7632,7 +7640,7 @@ var tbPerechi={la:0,est:{},cor:{},inLucru:false};
 function tbPerechiAdu(){
   if(tbPerechi.inLucru||Date.now()-tbPerechi.la<10*60000)return;tbPerechi.inLucru=true;
   Promise.all([getJSON("/api/istoric-bot?action=perechiEst").catch(function(){return null}),getJSON("/api/istoric-bot?action=perechiCorectie").catch(function(){return null})])
-    .then(function(r){tbPerechi.est=r[0]&&r[0].est||{};tbPerechi.cor=r[1]&&r[1].corectie||{}}).then(function(){tbPerechi.la=Date.now();tbPerechi.inLucru=false;if(typeof renderGrid==="function")renderGrid()})}
+    .then(function(r){tbPerechi.est=r[0]&&r[0].est||{};tbPerechi.cor=r[1]&&r[1].corectie||{};tbPerechi.citit=!!r[0]&&r[0].citit!==false}).then(function(){tbPerechi.la=Date.now();tbPerechi.inLucru=false;if(typeof renderGrid==="function")renderGrid()})}   /* v100.404 (I-993): citit = false ⇒ Consilierul spune „Verificarea perechilor n-a rulat” (cererea picată sau citit:false de la rută; ruta veche, fără câmp, trece drept citită) */
 function tbPerechiPt(b){tbPerechiAdu();if(!b||typeof Perechi==="undefined")return null;var e=tbPerechi.est[b.id]||null,s=TabloBot.simboluri(b.baza,b.quote,b.simbolPionex).pionex,c=tbPerechi.cor[s],p=botiNr(b.pretCurent);   // revizia 01.10 (I1): fereastra din urme, factorul monedei, pretul in grid
   return Perechi.raport(b.ordinePerechi,b.pornitLa,Date.now(),e,{urme:e&&e.urme,factor:c&&c.factor,inGrid:p!==null&&p>=botiNr(b.gridJos)&&p<=botiNr(b.gridSus)})}
 // fisa Grid: estimarea perechilor pe zi, corectata dupa botii tai pe moneda (de la 10)

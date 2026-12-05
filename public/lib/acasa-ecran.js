@@ -816,7 +816,10 @@ function acZileHtml(zile) {
 // v100.355 (I-889): perpetuele scoase din listele crypto după formă (acțiuni tokenizate noi, încă netrecute în lista scrisă de mână) - la vedere
 function acNuCryptoTxt() {
   var l = typeof nuCryptoNoi !== "undefined" && Array.isArray(nuCryptoNoi) ? nuCryptoNoi : [];
-  return l.length ? " · scoase din listele crypto (par acțiuni: se termină în X, preț cu 2 zecimale): " + escapeHtml(l.slice(0, 6).join(", ") + (l.length > 6 ? " +" + (l.length - 6) : "")) : "";   /* revizia (🔵): din toată lista PERP, nu doar din top 100 */
+  /* v100.404 (I-996, 05.12): santinela pe contract - perpetuele noi cu contract de acțiune, neprinse de nicio regulă, separat și cu „de verificat” la vedere */
+  var v = typeof nuCryptoDeVerificat !== "undefined" && Array.isArray(nuCryptoDeVerificat) ? nuCryptoDeVerificat : [], cap = function (x) { return escapeHtml(x.slice(0, 6).join(", ") + (x.length > 6 ? " +" + (x.length - 6) : "")); };
+  return (l.length ? " · scoase din listele crypto (par acțiuni: numele sau baza Pionex se termină în X, preț cu 2 zecimale): "   /* v100.404: ANT are baza ANTX */ + cap(l) : "")   /* revizia (🔵): din toată lista PERP, nu doar din top 100 */
+    + (v.length ? ' · <b class="bad">de verificat</b> (perpetue noi cu contract de acțiune, neprinse de nicio regulă; scoase din liste până le verifici): ' + cap(v) : "");
 }
 function acasaDeseneaza() {
   if (!$("acasa") || typeof Acasa === "undefined") return;

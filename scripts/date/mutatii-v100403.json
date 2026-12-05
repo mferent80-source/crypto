@@ -91,6 +91,7 @@
   {"nume":"87 · indicatori · poziția în banda Bollinger sub banda de jos iar cu cratimă („-23%”; garda demo-ului, perechea 4)","fisier":"public/lib/indicatori-bot.js","cauta":"t: (bR < 0 ? \"−\" : \"\") + Math.abs(bR) + \"%\"","pune":"t: bR + \"%\""},
   {"nume":"88 · indicatori · semnul luat din valoarea nerotunjită (−0,4 ⇒ „−0%”)","fisier":"public/lib/indicatori-bot.js","cauta":"(bR < 0 ? \"−\" : \"\")","pune":"(b < 0 ? \"−\" : \"\")"},
   {"nume":"89 · tura · poarta veche înapoi: semnul verdictului pe viu din EXPLORAREA probei (H12), nu din cele 26 de ferestre („fără poartă”, 04.12)","fisier":"scripts/lib/tura-trend-puternic.mjs","cauta":"TP.raport(cl(F26, \"sM\", \"nM\")), Et)","pune":"TP.raport(cl(F26, \"sM\", \"nM\")), pp && pp.expl && pp.expl.E)"},
-  {"nume":"90 · tura · poarta mereu închisă (verdictul pe viu fără semn ⇒ mereu „n-am-aflat”)","fisier":"scripts/lib/tura-trend-puternic.mjs","cauta":"TP.raport(cl(F26, \"sM\", \"nM\")), Et)","pune":"TP.raport(cl(F26, \"sM\", \"nM\")), null)"}
+  {"nume":"90 · tura · poarta mereu închisă (verdictul pe viu fără semn ⇒ mereu „n-am-aflat”)","fisier":"scripts/lib/tura-trend-puternic.mjs","cauta":"TP.raport(cl(F26, \"sM\", \"nM\")), Et)","pune":"TP.raport(cl(F26, \"sM\", \"nM\")), null)"},
+  {"nume":"91 · (v100.404, I-996) Trend puternic: lista picată de la pornire ⇒ fără lista de rezervă (ANT poate intra în univers)","fisier":"scripts/colector.mjs","cauta":"      if (rez.length) trendPuternicExcluse = new Set([...EXCLUSE, ...rez.map((n) => n + \"USDT\")]);\n","pune":""}
  ]
 }

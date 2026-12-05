@@ -1471,7 +1471,8 @@ await test("E1 importurile (tura, EXCLUSE din tura căderilor, spark) pe rândur
   const iM = L.findIndex((l) => l.startsWith("const MonedeBot = incarca(")); assert.ok(iM > 0, "MonedeBot nu e încărcat");
   assert.ok(L[iM + 1].startsWith('const TrendPuternic = incarca("trend-puternic.js", "TrendPuternic");'), "rândul de după MonedeBot: " + L[iM + 1]);
   assert.deepEqual(L.filter((l) => l.startsWith("if (process.env.COLECTOR_DOAR_INCARCA)")), ['if (process.env.COLECTOR_DOAR_INCARCA) { console.log("INCARCAT", [Alerte, IndicatoriBot, Acasa, Directie, Scan, TabloBot, GridCalcul, GridClasament, JurnalTrade, Contrafactual, SemnaleBot, TabloExtra, GridProba, GridLaborator, Obiceiuri, T212, ActiuniSemnale, Consilier, Idei, ProfilMoneda, Probabilitati, GraficBot, Dovada, Asemanatoare, Consiliu, Scenariu, Sfaturi, Valoare, Perechi, Retea, Busola].every(Boolean) && NDX.length > 90); process.exit(0); }']);
-  assert.match(colectorE(), /const VERSIUNE_COLECTOR = "v101\.219";/);
+  /* v100.404: de la v101.219 în sus (colectorul a urcat la v101.220), ca testul V de la capăt */
+  assert.ok(+(/const VERSIUNE_COLECTOR = "v101\.(\d+)";/.exec(colectorE()) || [])[1] >= 219, "colectorul de la v101.219");
 });
 
 await test("E2 învelișul turaTrendPuternicColector: oprit din mediu, o singură tură odată, sănătatea notată doar pe { facut }, eșecul în jurnal, cererile fără contorul prețurilor, ceasul și clasamentul citite la chemare; fără Discord; barele doar de pe disc; starea cu .bak", () => {
@@ -1524,7 +1525,7 @@ function invelisE(turaFalsa, lume = {}) {
     felieE("function scrieAtomic(", "\nvar discordEsecDe = 0") + "\n" + felieE("const TREND_PUTERNIC_F = ", "\nasync function turaProbeColector()")
       + "\nreturn { tura: turaTrendPuternicColector, mem: trendPuternicMem, F: TREND_PUTERNIC_F, uitaExcluse: () => { trendPuternicExcluseLa = 0; } };");
   const o = f({ env: W.env }, fs, path, DATA, async (d, mem) => { W.chemari.push({ d, mem }); return turaFalsa(d, mem, W); }, async () => ({ result: false }), async () => ({ ok: true }),
-    (...a) => W.jur.push(a.join(" ")), async () => [], {}, {}, {}, () => [], { STABILE: {} }, lume.EXCLUSE || new Set(), SR, () => ({}), false,
+    (...a) => W.jur.push(a.join(" ")), async () => [], {}, lume.GridClasament || {}, {}, () => [], { STABILE: {} }, lume.EXCLUSE || new Set(), SR, () => ({}), false,
     lume.simboluriPerpLista || (async () => []), excluseCuBazaE, GR().GridCalcul);
   return Object.assign(W, o);
 }
@@ -1600,9 +1601,14 @@ await test("E11 EXCLUSE-ul turei (F17), pe comportament: lista simbolurilor PERP
   pica = false; W.uitaExcluse(); await W.tura(); W.uitaExcluse(); await W.tura(); assert.equal(n, 7);
   assert.equal(W.jur.filter((l) => l.includes("lista simbolurilor PERP a revenit")).length, 1, W.jur.join(" | "));
   pica = true; W.uitaExcluse(); await W.tura(); assert.equal(W.jur.filter((l) => l.includes("lista simbolurilor PERP n-a venit")).length, 2, "o cădere nouă are rândul ei: " + W.jur.join(" | "));
-  const Z = invelisE(async () => null, { EXCLUSE: new Set(["BTCDOMUSDT"]), simboluriPerpLista: async () => { throw new Error("lista goală (Pionex a refuzat?)"); } });
-  await Z.tura(); assert.deepEqual(Array.from(Z.chemari[0].d.EXCLUSE || []), ["BTCDOMUSDT"], "picată de la pornire ⇒ doar EXCLUSE");
-  assert.equal(Z.jur.filter((l) => l.includes("lista simbolurilor PERP n-a venit - doar EXCLUSE")).length, 1, Z.jur.join(" | "));
+  /* v100.404 (I-996, 05.12): picată de la pornire ⇒ EXCLUSE + lista de rezervă din GridClasament (ANT, IONQX… ⇒ ANTUSDT, IONQXUSDT), nu doar
+     EXCLUSE (cu care ANT putea intra în univers); fără lista de rezervă (un GridClasament vechi), ca înainte */
+  const Z = invelisE(async () => null, { EXCLUSE: new Set(["BTCDOMUSDT"]), simboluriPerpLista: async () => { throw new Error("lista goală (Pionex a refuzat?)"); }, GridClasament: { nuCryptoRezerva: () => ["ANT", "IONQX"] } });
+  await Z.tura(); assert.deepEqual(Array.from(Z.chemari[0].d.EXCLUSE || []).sort(), ["ANTUSDT", "BTCDOMUSDT", "IONQXUSDT"], "picată de la pornire ⇒ EXCLUSE + lista de rezervă");
+  assert.equal(Z.jur.filter((l) => l.includes("lista simbolurilor PERP n-a venit - EXCLUSE + lista de rezervă (ANT IONQX)")).length, 1, Z.jur.join(" | "));
+  const V = invelisE(async () => null, { EXCLUSE: new Set(["BTCDOMUSDT"]), simboluriPerpLista: async () => { throw new Error("x"); } });
+  await V.tura(); assert.deepEqual(Array.from(V.chemari[0].d.EXCLUSE || []), ["BTCDOMUSDT"], "fără lista de rezervă ⇒ doar EXCLUSE");
+  assert.equal(V.jur.filter((l) => l.includes("lista simbolurilor PERP n-a venit - doar EXCLUSE")).length, 1, V.jur.join(" | "));
   await Z.tura(); assert.equal(Z.jur.filter((l) => l.includes("lista simbolurilor PERP")).length, 1, "sub 10 min: nicio cerere nouă, niciun rând nou");
   Z.uitaExcluse(); await Z.tura(); assert.equal(Z.jur.filter((l) => l.includes("lista simbolurilor PERP")).length, 1, "a doua încercare picată, după 10 min: niciun rând nou");
 });
@@ -1951,7 +1957,7 @@ await test("B7 funding (Review Focus 3): f7 null ⇒ „funding necitit” pe r�
   assert.deepEqual(fm(0.0051), ["Funding mare pe 7 zile pe partea ta: +0,5% (primești) - poate schimba câștigul."]); assert.deepEqual(fm(0.005), []); assert.deepEqual(fm(0.0049), []);
 });
 
-await test("B8 fișa, cu textele întregi: celulele, avertismentele în ordine (clasamentul opus, botul pe aceeași parte, fraza fixă la coadă), motivul, regula, dovada în 7 părți (cum ține proba poziția doar pe proba a7208eca6a27e890), acțiunea, eticheta", () => {
+await test("B8 fișa, cu textele întregi: celulele, avertismentele în ordine (clasamentul opus, botul pe aceeași parte, fraza fixă la coadă), motivul, regula, dovada în 7 părți - 8 pe Short din v100.404, cu regula de Short (I-994) - (cum ține proba poziția doar pe proba a7208eca6a27e890), acțiunea, eticheta", () => {
   const c = ecran(true), d = { trendPuternic: KVT, clasament: { monede: [{ simbol: "SOL_USDT_PERP", dir: "long", stare: "candidat", volum: 5e6 }] }, botiToti: [{ s: "SOL", dir: "short" }] }, f = plain(bFisa(c, d));
   /* revizia S7: celulele, avertismentele (în ordine), motivul, regula și dovada se fixează ÎNTREGI (cifrele, „primești / plătești”, partea) */
   /* revizia ramurii (pagina-5): pe Short, ER-ul și intervalul scorului au semnul minus, ca să se poată pune unul lângă altul */
@@ -1966,22 +1972,26 @@ await test("B8 fișa, cu textele întregi: celulele, avertismentele în ordine (
   assert.equal(f.pretNota, "închiderea ultimei bare de 4 h pe Pionex (tura de la " + c.sugOra(KVT.la, ACUM) + ")");
   assert.equal(f.motiv, "Short ↓ · scor 10/10: pe 14 zile −18,6% cu ER −0,31, pe 3 zile −4,2% în aceeași parte; între primele 100 de perpetue Pionex după volum, cu cel puțin 1 M USDT pe zi.");
   assert.equal(f.regula, "Regula (fixată 02.12.2026, înainte de cifre): barele de 4 h ÎNCHISE ale Pionex; ER 14 z = (ultima − prima închidere) / suma pașilor, pe 85 de închideri; direcția = semnul lui (minus ⇒ Short ↓, plus ⇒ Long ↑); în trend = pe 3 zile (19 închideri) în aceeași parte; scorul = decila lui |ER 14 z| pe scara probei (praguri fixe); intră scorul 8, 9 sau 10; ordinea după |ER 14 z|; cel mult 20, din ambele părți. Refăcută la fiecare bară de 4 h.");
-  assert.equal(f.dovada.length, 7, f.dovada.join(" | "));
+  /* v100.404: pe Short, imediat după urmărire, regula de Short (I-994; înainte de verdict, cu cifrele placebo-ului: 42 și 12 din 1.000) ⇒ 8 părți;
+     cu altă amprentă pleacă și ea (6). Textul întreg, cu toate stările de după verdict, îl ține proba v100.404 (P10, P34) */
+  assert.equal(f.dovada.length, 8, f.dovada.join(" | "));
   assert.equal(f.dovada[0], TP().textDovada(10, "short")); assert.equal(f.dovada[1], TP().textVerdict("short"));
   assert.equal(f.dovada[2], "Cum ține proba poziția: intră și iese la închiderea barei de 4 h, fără impact, fără stop și fără lichidare (ca la 1x, cu marjă nelimitată); un bot real se poate lichida pe drum. În test, 3 Short au trecut pe drum de +100% contra (lichidare la 1x), iar la 2x ar fi fost lichidate cel puțin 7 Short și 30 Long; un singur Short de scor 10 (AKE, 12.11.2026, −320,4%, imposibil pentru un bot) trage media de la „scor 10 pe Short” cu −3,6 pp. La ~1.000 USDT pe monedă, ordinul e sub 1% din volumul barei de intrare în 94 din 100 de tranzacții ale listei; la 10.000 USDT, 6 din 100 trec de 10% din bară, iar acolo cifra probei e optimistă.");
   assert.equal(f.dovada[3], TP().textUrmarire(KVT.urmarire, "short"));
   const u = plain(bFisa(c, { trendPuternic: bKv({ urmarire: { nVerdict: 26, faraPret: 2 } }) })).dovada[3]; assert.ok(u.includes("2 tranzacții fără preț de ieșire (scoase)"), "rezumatul din KV ajunge la modul: " + u);
   assert.equal(u, TP().textUrmarire({ nVerdict: 26, faraPret: 2 }, "short"), "urmărirea pe partea rândului (Short), nu pe Long");
-  assert.equal(f.dovada[4], "Doar monedele listate azi și cu perpetuă pe Binance (pentru funding; " + TextRo.cate(TP().PROBA.scoase.faraBinance, "monedă Pionex scoasă", "monede Pionex scoase") + " fiindcă perpetua lor pe Binance nu s-a găsit după nume, deși cel puțin 2 o au sub alt nume). Lipsesc monedele delistate (de regulă prăbușite): cifrele listei și cele ale pieței ies la Short mai proaste decât au fost, la Long mai bune; diferența față de piață poate fi strâmbată în orice parte.");
-  assert.ok(f.dovada[5].startsWith("Prețurile sunt ale Pionex; funding-ul din probă e al Binance (Pionex păstrează doar ~16 zile)"), f.dovada[5]);
-  assert.equal(f.dovada[6], "Încercările de până acum pe aceeași idee: 03.11 (6, nedovedit), 07.11 (4, n-am aflat), 26.11 (6, 43 din 100 au continuat la ER ≥ 0,25); acum 2 verdicte (Long, Short) și o verificare la +4 h, fără verdict.");
+  assert.ok(f.dovada[4].startsWith("Regula de Short (scrisă pe 05.12.2026, înainte de prima judecată pe viu): la 26 de ferestre,"), f.dovada[4]);
+  assert.equal(f.dovada[4], c.sugTrpNotaShort(null, true)[0], "urmărirea goală din KV ⇒ regula înainte de verdict");
+  assert.equal(f.dovada[5], "Doar monedele listate azi și cu perpetuă pe Binance (pentru funding; " + TextRo.cate(TP().PROBA.scoase.faraBinance, "monedă Pionex scoasă", "monede Pionex scoase") + " fiindcă perpetua lor pe Binance nu s-a găsit după nume, deși cel puțin 2 o au sub alt nume). Lipsesc monedele delistate (de regulă prăbușite): cifrele listei și cele ale pieței ies la Short mai proaste decât au fost, la Long mai bune; diferența față de piață poate fi strâmbată în orice parte.");
+  assert.ok(f.dovada[6].startsWith("Prețurile sunt ale Pionex; funding-ul din probă e al Binance (Pionex păstrează doar ~16 zile)"), f.dovada[6]);
+  assert.equal(f.dovada[7], "Încercările de până acum pe aceeași idee: 03.11 (6, nedovedit), 07.11 (4, n-am aflat), 26.11 (6, 43 din 100 au continuat la ER ≥ 0,25); acum 2 verdicte (Long, Short) și o verificare la +4 h, fără verdict.");
   /* PROBA înlocuită în vm-ul paginii (doar ce citește pagina din ea): funding-ul în cele trei stări (și pragul celor două zecimale, 0,12% ⇒ 0,1%); altă amprentă ⇒ fără „Cum ține proba poziția” (martorul pazei) */
   const cuProba = (o) => { const e = ecran(true); e.TrendPuternic.PROBA = Object.assign({}, e.TrendPuternic.PROBA, o); return plain(bFisa(e, { trendPuternic: KVT })).dovada; };
   const P5 = "Prețurile sunt ale Pionex; funding-ul din probă e al Binance (Pionex păstrează doar ~16 zile)";
-  assert.equal(cuProba({ avertFunding: true, difFunding: 0.002 })[5], P5 + " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: 0,2%).");
-  assert.equal(cuProba({ avertFunding: true, difFunding: 0.0012 })[5], P5 + " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: 0,1%).");
-  assert.equal(cuProba({ avertFunding: false, difFunding: 0.0005 })[5], P5 + "; pe primele 30 de monede, diferența tipică a sumelor pe 7 zile e 0,05%, sub 0,13%.");
-  assert.equal(cuProba({ avertFunding: null, difFunding: null })[5], P5 + "; verificarea funding-ului n-a avut date.");
+  assert.equal(cuProba({ avertFunding: true, difFunding: 0.002 })[6], P5 + " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: 0,2%).");
+  assert.equal(cuProba({ avertFunding: true, difFunding: 0.0012 })[6], P5 + " - ⚠ funding-ul Pionex diferă de cel din probă (diferența tipică pe 7 zile: 0,1%).");
+  assert.equal(cuProba({ avertFunding: false, difFunding: 0.0005 })[6], P5 + "; pe primele 30 de monede, diferența tipică a sumelor pe 7 zile e 0,05%, sub 0,13%.");
+  assert.equal(cuProba({ avertFunding: null, difFunding: null })[6], P5 + "; verificarea funding-ului n-a avut date.");
   const alta = cuProba({ amprenta: "0000000000000000" }); assert.equal(alta.length, 6, alta.join(" | ")); assert.ok(!alta.some((t) => t.startsWith("Cum ține proba poziția:")), "martorul pazei");
   assert.equal(f.actiuni[0].act, "gridDeschideMonedaDir('SOL','short')");
   assert.equal(f.actNota, "Lista nu e un semnal: fără Poartă, fără sumă. Alegi moneda și partea, apoi botul îl pui tu în Pionex.");
@@ -2015,11 +2025,11 @@ await test("B9 eticheta grupului din proba înghețată, nu din KV (Review Focus
   assert.ok(h.includes("trp:SOL"), "sugListaHtml n-are rândurile trp"); assert.ok(!h.includes("<script>"), "sugListaHtml conține <script>");
 });
 
-await test("B10 convențiile lui (garda telefonului): lista desfăcută și fișa SOL, cu cele 7 părți ale dovezii, fără abateri", () => {
+await test("B10 convențiile lui (garda telefonului): lista desfăcută și fișa SOL, cu cele 7 părți ale dovezii (8 pe Short din v100.404), fără abateri", () => {
   const c = ecran(true), d = { trendPuternic: KVT }; c.sugStare.desfacute.trp = true;
   const lista = textHtml(c.sugListaHtml(d, ACUM)); assert.ok(lista.includes("SOL") && lista.includes("X18"), "lista desfăcută: " + lista.slice(0, 200));
   assert.deepEqual(abateri(lista), [], JSON.stringify(abateri(lista)));
-  const r = bTrp(c, d)[0], f = c.sugFisa(r, d, ACUM); assert.equal(f.dovada.length, 7);
+  const r = bTrp(c, d)[0], f = c.sugFisa(r, d, ACUM); assert.equal(f.dovada.length, 8, "SOL e Short: + regula de Short (v100.404, I-994)");
   const fisa = textHtml(c.sugFisaHtml(f, r)); assert.ok(fisa.includes("Cum ține proba poziția:"), fisa.slice(0, 200));
   assert.deepEqual(abateri(fisa), [], JSON.stringify(abateri(fisa)));
 });

@@ -74,8 +74,12 @@ var Idei = (function () {
   // Fără f7 (funding necitit) ordinea e doar după scor pentru moneda aceea, marcat fNecitit. Verdictul listei rămâne N-AM AFLAT.
   var PRAG_VOL_BOT = 1e6, EXPUNERE_FUNDING = 0.5, MAX_PE_DIR = 2;
   function net7(x) { var s = x.dir === "long" ? 1 : x.dir === "short" ? -1 : 0, f = x.f7 != null && isFinite(x.f7) ? Number(x.f7) : null; return 7 * (Number(x.scor) || 0) - (f == null ? 0 : s * f * EXPUNERE_FUNDING); }
+  /* v100.404 (revizia, 04.12): o perpetuă pe care GridCalcul o știe drept acțiune (ANT, învățată după baza Pionex ANTX) nu intră în ideile de bot cât
+     clasamentul din KV o mai are (până la prima tură de clasament de după învățare, cel mult o oră). Pe pagină și în tura sugestiilor a colectorului
+     (notările „porn”). Fără GridCalcul sau cu numele neînvățat: ca înainte (nu se ghicește) */
+  function eCryptoSim(x) { return typeof GridCalcul === "undefined" || !GridCalcul || typeof GridCalcul.eCrypto !== "function" || GridCalcul.eCrypto(String(x && x.simbol || "")); }
   function ideiBotiInfo(cl, n) {
-    var m = cl && Array.isArray(cl.monede) ? cl.monede : [], cand = m.filter(function (x) { return x && x.stare === "candidat"; });
+    var m = cl && Array.isArray(cl.monede) ? cl.monede : [], cand = m.filter(function (x) { return x && x.stare === "candidat" && eCryptoSim(x); });
     var lichizi = cand.filter(function (x) { return Number(x.volum) >= PRAG_VOL_BOT; }).map(function (x) { return Object.assign({}, x, { net7: net7(x), fNecitit: x.f7 === null || (x.f7 !== undefined && !isFinite(x.f7)), fNecerut: x.f7 === undefined }); })   // null = cererea a picat; lipsă = necerut (colectorul vechi)
       .sort(function (a, b) { return b.net7 - a.net7; });
     var pe = {}, lista = [], sarite = 0;
@@ -90,11 +94,11 @@ var Idei = (function () {
   function cuIstoric(tr) { return function (x) { var mo = String(x.simbol || "").replace(/_USDT_PERP$/, "").replace(/_USDT$/, ""); return Object.assign({ moneda: mo, istoric: stat(tr.filter(function (t) { return t && t.moneda === mo; })) }, x); }; }
   function reveniriBoti(cl, trades, n) {
     var m = cl && Array.isArray(cl.monede) ? cl.monede : [], tr = Array.isArray(trades) ? trades : [];
-    return m.filter(function (x) { return x && x.revenire && x.revenire.revine === true; }).sort(function (a, b) { return (b.volum || 0) - (a.volum || 0); }).slice(0, n || 5).map(cuIstoric(tr));
+    return m.filter(function (x) { return x && x.revenire && x.revenire.revine === true && eCryptoSim(x); }).sort(function (a, b) { return (b.volum || 0) - (a.volum || 0); }).slice(0, n || 5).map(cuIstoric(tr));
   }
   function shortBoti(cl, trades, n) {
     var m = cl && Array.isArray(cl.monede) ? cl.monede : [], tr = Array.isArray(trades) ? trades : [];
-    return m.filter(function (x) { return x && x.stare === "candidat" && x.dir === "short"; }).sort(function (a, b) { return (b.scor || 0) - (a.scor || 0); }).slice(0, n || 5).map(cuIstoric(tr));
+    return m.filter(function (x) { return x && x.stare === "candidat" && x.dir === "short" && eCryptoSim(x); }).sort(function (a, b) { return (b.scor || 0) - (a.scor || 0); }).slice(0, n || 5).map(cuIstoric(tr));
   }
   // istoricul ideilor [{zi, ticker, pret}] + preturile de acum {ticker: pret}: cat au facut de la pretul ideii
   function urmarire(ist, preturi, acum) {

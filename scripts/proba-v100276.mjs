@@ -9,9 +9,10 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { plafonIstoricBot, plafonCale, PLAFON_IMPLICIT } from "../functions/_shared/plafon-corp.js";
-import { verificaCorp, deAnuntatAproape, mesajAproape, kb } from "./lib/marime-corp.mjs";
+import { verificaCorp, deAnuntatAproape, mesajAproape, kb, deAnuntatPrea, mesajPrea } from "./lib/marime-corp.mjs";
 import { pasClasament, stareDeUrcat, PRAG_ESECURI } from "./lib/stare-clasament.mjs";
 import { turaClasament } from "./lib/tura-clasament.mjs";
+import * as SRV from "./lib/sanatate-rute.mjs";   /* v100.404 (I-993 (4)): notarea scrierilor din trimite */
 
 const RAD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const citeste = (...p) => fs.readFileSync(path.join(RAD, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -31,26 +32,26 @@ const vechi = (action) => (action === "cazuri" ? 1048576 : action === "retea" ? 
 await test("(3) plafonul: același ca lanțul vechi pe fiecare acțiune a rutei; ruta îl citește din tabelul comun", () => {
   const actiuni = [...new Set([...api.matchAll(/action===?"([A-Za-z0-9]+)"/g)].map((m) => m[1]))].concat(["inventata", "constructor", "__proto__", "toString", ""]);
   assert.ok(actiuni.length > 30, "acțiunile rutei: " + actiuni.length);
-  const NOI = { comportament: 524288, caderi: 131072, directie: 131072, pareriJudecate: 786432, jtNote: 524288, monedeBot: 262144 };   /* v100.395: monedele de bot direcțional */   /* v100.358: notițele Jurnalului, la prima urcare toate */   /* v100.312: judecățile caietului de păreri */   /* v100.286: raportul paginii Comportament (evaluările cu textul lor); v100.311: direcția pe 7 zile (10 monede + urmărirea); v100.308: căderile de ieri + urmărirea (≤ 10 rânduri + statisticile) */
+  const NOI = { comportament: 524288, caderi: 131072, directie: 131072, pareriJudecate: 786432, jtNote: 524288, monedeBot: 262144, perechiEst: 262144, clasament: 131072 };   /* v100.404: estimările de perechi (pe 64 KB pica din 27.11; colectorul taie la 70%) */   /* v100.395: monedele de bot direcțional */   /* v100.358: notițele Jurnalului, la prima urcare toate */   /* v100.312: judecățile caietului de păreri */   /* v100.286: raportul paginii Comportament (evaluările cu textul lor); v100.311: direcția pe 7 zile (10 monede + urmărirea); v100.308: căderile de ieri + urmărirea (≤ 10 rânduri + statisticile) */
   for (const a of actiuni) assert.equal(plafonIstoricBot(a), Object.prototype.hasOwnProperty.call(NOI, a) ? NOI[a] : vechi(a), a);
   assert.equal(PLAFON_IMPLICIT, 65536);
   assert.doesNotMatch(api, /action==="cazuri"\?1048576/, "lanțul vechi a ieșit din rută");
   assert.match(api, /import \{plafonIstoricBot\} from "\.\.\/_shared\/plafon-corp\.js";/);
   assert.match(api, /citesteCorp\(request,plafonIstoricBot\(action\)\)/);
-  assert.deepEqual(plafonCale("/api/istoric-bot?action=clasament"), { actiune: "clasament", plafon: 65536 });
+  assert.deepEqual(plafonCale("/api/istoric-bot?action=clasament"), { actiune: "clasament", plafon: 131072 });   /* v100.404 (I-993 (5)): 128 KB */
   assert.deepEqual(plafonCale("/api/istoric-bot?x=1&action=cont"), { actiune: "cont", plafon: 1048576 });
   assert.equal(plafonCale("/api/t212?action=idei").plafon, 262144);
   assert.equal(plafonCale("/api/market?type=pionex_tickers"), null);
 });
 
 await test("(3) verificaCorp: peste plafon ⇒ prea, de la 75% ⇒ aproape, cifrele cu o zecimală; alerta o dată la 24 h, nu pe `alerte`", () => {
-  const p = verificaCorp("/api/istoric-bot?action=clasament", 84200);
-  assert.equal(p.prea, true); assert.equal(p.aproape, false); assert.equal(p.text, "82,2 KB din 64,0 KB (128%) pe action=clasament");
-  const a = verificaCorp("/api/istoric-bot?action=clasament", 50000);
+  const p = verificaCorp("/api/istoric-bot?action=raport", 84200);
+  assert.equal(p.prea, true); assert.equal(p.aproape, false); assert.equal(p.text, "82,2 KB din 64,0 KB (128%) pe action=raport");
+  const a = verificaCorp("/api/istoric-bot?action=raport", 50000);
   assert.equal(a.prea, false); assert.equal(a.aproape, true);
-  const j = verificaCorp("/api/istoric-bot?action=clasament", 42538);   // clasamentul real de după v100.275 (65%)
+  const j = verificaCorp("/api/istoric-bot?action=raport", 42538);   /* cât avea clasamentul real după v100.275 (65% din 64 KB); v100.404: exemplele pe „raport” (implicit 64 KB), clasamentul are acum 128 KB */
   assert.equal(j.prea, false); assert.equal(j.aproape, false);
-  assert.equal(verificaCorp("/api/istoric-bot?action=clasament", 65536).prea, false, "egal cu plafonul trece, ca la rută (text.length > max)");
+  assert.equal(verificaCorp("/api/istoric-bot?action=raport", 65536).prea, false, "egal cu plafonul trece, ca la rută (text.length > max)");
   assert.equal(verificaCorp("/api/market?type=x", 9e9), null);
   const T = Date.UTC(2026, 9, 30, 12);
   assert.equal(deAnuntatAproape(a, null, T), true);
@@ -59,7 +60,7 @@ await test("(3) verificaCorp: peste plafon ⇒ prea, de la 75% ⇒ aproape, cifr
   assert.equal(deAnuntatAproape(j, null, T), false);
   assert.equal(deAnuntatAproape(verificaCorp("/api/istoric-bot?action=alerte", 60000), null, T), false);
   const m = mesajAproape(a);
-  assert.equal(m.nivel, "atentie"); assert.match(m.mesaj, /48,8 KB din 64,0 KB \(76%\) pe action=clasament/);
+  assert.equal(m.nivel, "atentie"); assert.match(m.mesaj, /48,8 KB din 64,0 KB \(76%\) pe action=raport/);
   assert.equal(kb(1024), "1,0 KB");
 });
 
@@ -67,7 +68,8 @@ await test("(3) colectorul: trimite măsoară înainte, peste plafon nu pleacă 
   const f = col.slice(col.indexOf("function trimite(cale, corp) {"), col.indexOf("// v100.40 (audit 30.09): Discord refuzat"));
   assert.ok(f.length > 100, "trimite găsit");
   assert.match(f, /const body = JSON\.stringify\(corp\), v = verificaCorp\(cale, body\.length\);/);
-  assert.match(f, /if \(v && v\.prea\) return Promise\.reject\(Object\.assign\(new Error\("Corp prea mare: " \+ v\.text \+ ", netrimis"\)/);
+  /* v100.404 (I-993 (2)): peste plafon întâi alerta (o dată la 24 h pe acțiune, proba-v100404 P16 / P17), apoi același refuz */
+  assert.match(f, /if \(v && v\.prea\) \{ if \(deAnuntatPrea\([^\n]+\n\s+return Promise\.reject\(Object\.assign\(new Error\("Corp prea mare: " \+ v\.text \+ ", netrimis"\)/);
   assert.ok(f.indexOf("v.prea") < f.indexOf("return cere("), "verificarea înaintea cererii");
   assert.match(f, /deAnuntatAproape\(v, marimeVazuta\(\)\[v\.actiune\], Date\.now\(\)\)/);
   assert.match(col, /var MARIME_FIS = path\.join\(DATA, "marime-corp\.json"\), marimeAnuntata = null;/);
@@ -77,18 +79,25 @@ await test("(3) colectorul: trimite măsoară înainte, peste plafon nu pleacă 
   const cod = col.slice(col.indexOf("var MARIME_FIS"), col.indexOf("// v100.40 (audit 30.09): Discord refuzat"));
   const cereri = [], jurnalL = [], alerte = [], scrise = [];
   const fsFals = { readFileSync: () => { throw new Error("nu există"); } };
-  const fab = new Function("path", "DATA", "fs", "verificaCorp", "deAnuntatAproape", "mesajAproape", "cere", "BAZA", "jurnal", "anuntaMesaj", "scrieAtomic", cod + "; return trimite;");
-  const trimite = fab(path, "D", fsFals, verificaCorp, deAnuntatAproape, mesajAproape, async (c, o) => { cereri.push([c, o.body.length]); return { ok: true }; }, "http://x", (...a) => jurnalL.push(a.join(" ")), async (m) => { alerte.push(m); }, (f2, o) => scrise.push([f2, o]));
+  /* v100.404 (I-993 (4)): trimite notează și rezultatul fiecărei scrieri (SR.noteazaScriere în starea sănătății) - aici cu modulul real și o stare locală */
+  const stSan = {};
+  const fab = new Function("path", "DATA", "fs", "verificaCorp", "deAnuntatAproape", "mesajAproape", "deAnuntatPrea", "mesajPrea", "cere", "BAZA", "jurnal", "anuntaMesaj", "scrieAtomic", "SR", "sanatate", cod + "; return trimite;");
+  const trimite = fab(path, "D", fsFals, verificaCorp, deAnuntatAproape, mesajAproape, deAnuntatPrea, mesajPrea, async (c, o) => { cereri.push([c, o.body.length]); return { ok: true }; }, "http://x", (...a) => jurnalL.push(a.join(" ")), async (m) => { alerte.push(m); }, (f2, o) => scrise.push([f2, o]), SRV, () => stSan);
   return (async () => {
     const mare = { la: 1, monede: "x".repeat(70000) };
-    await assert.rejects(trimite("/api/istoric-bot?action=clasament", mare), /Corp prea mare: 68,4 KB din 64,0 KB \(107%\) pe action=clasament, netrimis/);
+    await assert.rejects(trimite("/api/istoric-bot?action=raport", mare), /Corp prea mare: 68,4 KB din 64,0 KB \(107%\) pe action=raport, netrimis/);
     assert.equal(cereri.length, 0, "nu a plecat");
-    await trimite("/api/istoric-bot?action=clasament", { m: "x".repeat(50000) });
-    await trimite("/api/istoric-bot?action=clasament", { m: "x".repeat(50000) });
-    assert.equal(cereri.length, 2); assert.equal(alerte.length, 1, "o singură alertă"); assert.equal(scrise.length, 1);
+    /* v100.404 (I-993 (2)): peste plafon pleacă și o alertă (ținută minte pe disc), iar a doua oară în aceeași zi nu */
+    assert.equal(alerte.length, 1, "peste plafon: o alertă"); assert.match(alerte[0].titlu, /peste plafon: nu mai pleacă/); assert.equal(scrise.length, 1);
+    await assert.rejects(trimite("/api/istoric-bot?action=raport", mare), /netrimis/); assert.equal(alerte.length, 1, "a doua oară, aceeași zi: tace");
+    await trimite("/api/istoric-bot?action=raport", { m: "x".repeat(50000) });
+    await trimite("/api/istoric-bot?action=raport", { m: "x".repeat(50000) });
+    assert.equal(cereri.length, 2); assert.equal(alerte.length, 2, "o singură alertă „aproape” (cheie separată de „peste”)"); assert.equal(scrise.length, 2);
     assert.match(jurnalL.join("\n"), /corp aproape de plafon: 48,8 KB din 64,0 KB/);
     await trimite("/api/market?type=x", { m: "x".repeat(900000) });
     assert.equal(cereri.length, 3, "rută fără plafon știut: pleacă");
+    /* refuzul local (peste plafon) nu se notează: are alerta lui; cele două trimiteri reușite pe raport și cea pe market, da */
+    assert.equal(stSan.scrieri.raport.ok.length, 2); assert.equal(stSan.scrieri.raport.de, null); assert.equal(stSan.scrieri["market·x"].ok.length, 1);
   })();
 });
 

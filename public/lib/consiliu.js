@@ -238,6 +238,9 @@ var Consiliu = (function () {
     (Array.isArray(x.consilier) ? x.consilier : []).forEach(function (k) { if (k && k.titlu) rest.push({ titlu: k.titlu, text: [k.text, k.ceAsFace ? "👉 " + k.ceAsFace : ""].filter(Boolean).join(" ") }); });
     if (x.indicatori) rest.push({ titlu: String(x.indicatori), text: "" });
     if (x.btc) rest.push({ titlu: String(x.btc), text: "" });
+    /* v100.404 (I-993, cerința din backlog „pagina arată eroarea”): estimarea perechilor nu s-a putut citi de pe server ⇒ verificarea „gridul încheie
+       sub jumătate din perechi” (pasul 3b) n-a rulat; se spune aici, fără să schimbe verdictul */
+    if (x.perechiNecitit) rest.push({ titlu: "Verificarea perechilor n-a rulat", text: "Estimarea perechilor nu s-a putut citi de pe server, deci nu pot spune dacă gridul încheie sub jumătate din perechile așteptate. Încerc iar peste 10 minute." });
     // v100.92 (I-522): Radarul (regimul fișei: v100.271 - pe 24 h peste percentila 90 a monedei) și Busola (găleata ATR pe 4h față de un an) pot spune altceva -
     // un rând DOAR când se contrazic, ca să nu aleagă el între două „adevăruri” fără explicație; verdictul nu se schimbă (rândul ≤ 110, garda)
     var bz = x.busola, rg = x.regim, bvr = null;

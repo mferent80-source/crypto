@@ -1,0 +1,1375 @@
+{
+ "_nota": "Lista Pionex PERP (/api/v1/common/symbols?type=PERP, publică), 05.12.2026, 07:26 ora României (05:26 UTC), prin serverul Radarului: 171 din cele 499 de perpetue *_USDT_PERP - doar cele care contează pentru regulile acțiunilor tokenizate (numele sau baza se termină în X, numele ≠ baza, „pas 0,01 + 2 zecimale”, maxImpactLimit ≤ 0,03) + martori crypto. Proba v100.404 (I-996: lista de rezervă, semnul de contract). numeToate = cele 495 de nume ASCII *_USDT_PERP ale aceleiași liste (toate TRADING; 4 nume chinezești lăsate afară, ca de reguli): santinela I-996 privește doar numele care NU sunt aici (perpetue listate după 05.12).",
+ "total": 499,
+ "numeToate": "0G 2Z 3SOXXX 8SNDKX A AAOIX AAPLX AAVE AAX ACE ACT ADA AERO AGT AIGENSYN AIN AIO AIXBT AKE AKT ALABX ALCH ALGO ALL ALLO ALT AMATX AMDX AMZNX ANT ANTDX ANTHROPIC ANTOX APE API3 APPX APR APT AR ARB ARC ARIA ARKM ARMX ARX ASMLX ASTER ASTR ASTSX ATH ATOM AUCTION AVAX AVGOX AVNT AWE AXL AXS AXTIX B BABAX BABY BAN BANK BARD BASED BAT BCH BEAMX BEAT BERA BEX BICO BILL BIO BIRB BLESS BLUAI BLUR BMNRX BNB BNCX BNOX BOME BONK BR BRENTOIL BRETT BREV BROCCOLI BSB BSPX BSV BTC BTR BTW BULLA CAKE CAP CASHCAT CATI CBRS CC CEGX CETUS CF CFG CFX CHIP CHZ CIFRX CKB CLANKER CLO COAI COHRX COINX COLLECT COMP COPPER COTI CPERX CRCLX CRDOX CRMX CRO CROSS CRV CRWVX CSCOX CT CTR CVX CVXX CXMTX CYS DASH DATA DELLX DNA DODO DOGE DOGS DOS DOT DRAMX DUSK EDEN EDGE EDU EGLD EIGEN ELSA ENA ENJ ENS ENSO ERA ETC ETH ETHFI EUL EVAA EWJX EWYX EWZX FARTCOIN FET FF FHE FIL FLNCX FLOKI FLUID FOGO FOLKS FUTUX GALA GAS GENIUS GEVX GIGGLE GLWX GMEX GMX GOAT GOOGLX GPS GRAM GRASS GRT GRVT GSGX GTLBX GWEI H HANA HBAR HEMI HIMSX HOLO HOODX HPEX HUMA HYPE HYUNDAI IBMX ICNT ICP IMX INIT INJ INTCX INX IO IONQX IOST IOTA IRENX JASMY JELLYJELLY JTO JUP KAIA KAITO KAS KAT KAVA KERNEL KGEN KII KITE KLACX KMNO KNC KORUX KSM LA LAB LAYER LDO LIGHT LINEA LINK LIT LITEX LLYX LMTX LNGX LPT LRCXX LSK LTC LUNA2 LUNC LYN MAGIC MAGMA MANA MANTA MARSCOIN MAV MEGA MEME MERL MET METAX METIS MEW MMT MNT MON MOODENG MOONSHOT MOSX MOVE MOVR MPX MRNAX MRVLX MSFTX MSTRX MUBARAK MUX MYX NAORIS NATGAS NBISX NEAR NEO NETX NFLXX NIGHT NIL NIOX NKEX NMR NOKX NOT NOWX NTRX NVDAX NVDLX O OGN OKB OKLOX ON ONDO ONDSX ONT ONX OP OPEN OPENAI OPG OPN ORCA ORCLX ORDI PANWX PARTI PAXG PAYPX PENDLE PENGU PENGX PEOPLE PEPE PHA PI PIEVERSE PIPPIN PLAY PLTRX PLUME PNUT POL POLYX PONS POPCAT PORTAL POWER POWR PROS PROVE PUMP PYTH Q QCOMX QNT QNTX QQQX QTUM RATS RAVE RAY RE RENDER REZ RGTIX RIVER RKLBX ROSE RSR RTXX RUNE S SAGA SAHARA SAND SEI SENT SFP SHAZX SHIB SIREN SITMX SKHX SKHY SKL SKR SKY SKYAI SLVX SLX SMCIX SMHX SMSN SNDKX SNX SOL SOLV SOON SOXLX SOXSX SOXXX SPACE SPCX SPK SPX SPYX STABLE STAR STRK STX STXX SUI SUN SUPER SUSHI SXT SYRUP TA TAC TAKE TAO THETA TIA TNSR TOSHI TQQQX TRADOOR TRB TRIA TRUMP TRUTH TRX TSLAX TSMX TST TTEX TTWOX TURBO TUT TWT TXNX UAI UB UNGX UNHX UNI UNITREEX UP URAX URNMX US USARX USD USDC USELESS USOX USTC USUAL VET VGKX VIRTUAL VSHX VVV W WAL WDCX WIF WLD WLFI WTI XAG XAN XAU XAUT XDP XLM XLPX XLVX XMR XPD XPIN XPL XPT XRP XTZ XVG XYZX YFI YGG ZAMA ZEC ZEN ZEST ZETA ZKC ZKP ZKSYNC ZRO ZRX",
+ "simboluri": [
+  {
+   "symbol": "0G_USDT_PERP",
+   "baseCurrency": "ZEROG",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "2Z_USDT_PERP",
+   "baseCurrency": "TWOZ",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "3SOXXX_USDT_PERP",
+   "baseCurrency": "SOXXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "8SNDKX_USDT_PERP",
+   "baseCurrency": "SNDKX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AAOIX_USDT_PERP",
+   "baseCurrency": "AAOIX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AAPLX_USDT_PERP",
+   "baseCurrency": "AAPLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AAVE_USDT_PERP",
+   "baseCurrency": "AAVE",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.06",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AAX_USDT_PERP",
+   "baseCurrency": "AAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ALABX_USDT_PERP",
+   "baseCurrency": "ALABX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AMATX_USDT_PERP",
+   "baseCurrency": "AMATX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AMDX_USDT_PERP",
+   "baseCurrency": "AMDX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AMZNX_USDT_PERP",
+   "baseCurrency": "AMZNX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ANTDX_USDT_PERP",
+   "baseCurrency": "ANTDX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ANTHROPIC_USDT_PERP",
+   "baseCurrency": "ANTHROPIC",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ANTOX_USDT_PERP",
+   "baseCurrency": "ANTOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ANT_USDT_PERP",
+   "baseCurrency": "ANTX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "APPX_USDT_PERP",
+   "baseCurrency": "APPX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ARMX_USDT_PERP",
+   "baseCurrency": "ARMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ARX_USDT_PERP",
+   "baseCurrency": "ARX",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ASMLX_USDT_PERP",
+   "baseCurrency": "ASMLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ASTSX_USDT_PERP",
+   "baseCurrency": "ASTSX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AVAX_USDT_PERP",
+   "baseCurrency": "AVAX",
+   "quotePrecision": 3,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AVGOX_USDT_PERP",
+   "baseCurrency": "AVGOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "AXTIX_USDT_PERP",
+   "baseCurrency": "AXTIX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BABAX_USDT_PERP",
+   "baseCurrency": "BABAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BEAMX_USDT_PERP",
+   "baseCurrency": "BEAMX",
+   "quotePrecision": 6,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BEX_USDT_PERP",
+   "baseCurrency": "BEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BMNRX_USDT_PERP",
+   "baseCurrency": "BMNRX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BNB_USDT_PERP",
+   "baseCurrency": "BNB",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BNCX_USDT_PERP",
+   "baseCurrency": "BNCX",
+   "quotePrecision": 3,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BNOX_USDT_PERP",
+   "baseCurrency": "BNOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BSPX_USDT_PERP",
+   "baseCurrency": "BSPX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "BTC_USDT_PERP",
+   "baseCurrency": "BTC",
+   "quotePrecision": 1,
+   "baseStep": "0.0001",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CBRS_USDT_PERP",
+   "baseCurrency": "CBRS",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CEGX_USDT_PERP",
+   "baseCurrency": "CEGX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CFX_USDT_PERP",
+   "baseCurrency": "CFX",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.08",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CF_USDT_PERP",
+   "baseCurrency": "CF",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CIFRX_USDT_PERP",
+   "baseCurrency": "CIFRX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CLANKER_USDT_PERP",
+   "baseCurrency": "CLANKER",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "COHRX_USDT_PERP",
+   "baseCurrency": "COHRX",
+   "quotePrecision": 1,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "COINX_USDT_PERP",
+   "baseCurrency": "COINX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "COPPER_USDT_PERP",
+   "baseCurrency": "COPPER",
+   "quotePrecision": 3,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CPERX_USDT_PERP",
+   "baseCurrency": "CPERX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CRCLX_USDT_PERP",
+   "baseCurrency": "CRCLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CRDOX_USDT_PERP",
+   "baseCurrency": "CRDOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CRMX_USDT_PERP",
+   "baseCurrency": "CRMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CRWVX_USDT_PERP",
+   "baseCurrency": "CRWVX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CSCOX_USDT_PERP",
+   "baseCurrency": "CSCOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CVXX_USDT_PERP",
+   "baseCurrency": "CVXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CVX_USDT_PERP",
+   "baseCurrency": "CVX",
+   "quotePrecision": 3,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.08",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "CXMTX_USDT_PERP",
+   "baseCurrency": "CXMTX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "DATA_USDT_PERP",
+   "baseCurrency": "DATASPOT",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "DELLX_USDT_PERP",
+   "baseCurrency": "DELLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "DOGE_USDT_PERP",
+   "baseCurrency": "DOGE",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "DRAMX_USDT_PERP",
+   "baseCurrency": "DRAMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "EDEN_USDT_PERP",
+   "baseCurrency": "OPENEDEN",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ETH_USDT_PERP",
+   "baseCurrency": "ETH",
+   "quotePrecision": 2,
+   "baseStep": "0.001",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "EWJX_USDT_PERP",
+   "baseCurrency": "EWJX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "EWYX_USDT_PERP",
+   "baseCurrency": "EWYX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "EWZX_USDT_PERP",
+   "baseCurrency": "EWZX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "FLNCX_USDT_PERP",
+   "baseCurrency": "FLNCX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "FUTUX_USDT_PERP",
+   "baseCurrency": "FUTUX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GEVX_USDT_PERP",
+   "baseCurrency": "GEVX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GIGGLE_USDT_PERP",
+   "baseCurrency": "GIGGLE",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GLWX_USDT_PERP",
+   "baseCurrency": "GLWX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GMEX_USDT_PERP",
+   "baseCurrency": "GMEX",
+   "quotePrecision": 2,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GMX_USDT_PERP",
+   "baseCurrency": "GMX",
+   "quotePrecision": 3,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.08",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GOOGLX_USDT_PERP",
+   "baseCurrency": "GOOGLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GSGX_USDT_PERP",
+   "baseCurrency": "GSGX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "GTLBX_USDT_PERP",
+   "baseCurrency": "GTLBX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "HIMSX_USDT_PERP",
+   "baseCurrency": "HIMSX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "HOODX_USDT_PERP",
+   "baseCurrency": "HOODX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "HPEX_USDT_PERP",
+   "baseCurrency": "HPEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "IBMX_USDT_PERP",
+   "baseCurrency": "IBMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "IMX_USDT_PERP",
+   "baseCurrency": "IMX",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.06",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "INTCX_USDT_PERP",
+   "baseCurrency": "INTCX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "INX_USDT_PERP",
+   "baseCurrency": "INX",
+   "quotePrecision": 6,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "IONQX_USDT_PERP",
+   "baseCurrency": "IONQX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "IRENX_USDT_PERP",
+   "baseCurrency": "IRENX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "KLACX_USDT_PERP",
+   "baseCurrency": "KLACX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "KORUX_USDT_PERP",
+   "baseCurrency": "KORUX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LITEX_USDT_PERP",
+   "baseCurrency": "LITEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LIT_USDT_PERP",
+   "baseCurrency": "LIGHTER",
+   "quotePrecision": 3,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LLYX_USDT_PERP",
+   "baseCurrency": "LLYX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LMTX_USDT_PERP",
+   "baseCurrency": "LMTX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LNGX_USDT_PERP",
+   "baseCurrency": "LNGX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "LRCXX_USDT_PERP",
+   "baseCurrency": "LRCXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "METAX_USDT_PERP",
+   "baseCurrency": "METAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MOONSHOT_USDT_PERP",
+   "baseCurrency": "MOONSHOT",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MOSX_USDT_PERP",
+   "baseCurrency": "MOSX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MPX_USDT_PERP",
+   "baseCurrency": "MPX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MRNAX_USDT_PERP",
+   "baseCurrency": "MRNAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MRVLX_USDT_PERP",
+   "baseCurrency": "MRVLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MSFTX_USDT_PERP",
+   "baseCurrency": "MSFTX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MSTRX_USDT_PERP",
+   "baseCurrency": "MSTRX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MUX_USDT_PERP",
+   "baseCurrency": "MUX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "MYX_USDT_PERP",
+   "baseCurrency": "MYX",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NBISX_USDT_PERP",
+   "baseCurrency": "NBISX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NETX_USDT_PERP",
+   "baseCurrency": "NETX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NFLXX_USDT_PERP",
+   "baseCurrency": "NFLXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NIOX_USDT_PERP",
+   "baseCurrency": "NIOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NKEX_USDT_PERP",
+   "baseCurrency": "NKEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NOKX_USDT_PERP",
+   "baseCurrency": "NOKX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NOWX_USDT_PERP",
+   "baseCurrency": "NOWX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NTRX_USDT_PERP",
+   "baseCurrency": "NTRX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NVDAX_USDT_PERP",
+   "baseCurrency": "NVDAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "NVDLX_USDT_PERP",
+   "baseCurrency": "NVDLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "OKB_USDT_PERP",
+   "baseCurrency": "OKB",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "OKLOX_USDT_PERP",
+   "baseCurrency": "OKLOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ONDSX_USDT_PERP",
+   "baseCurrency": "ONDSX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ONX_USDT_PERP",
+   "baseCurrency": "ONX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "OPENAI_USDT_PERP",
+   "baseCurrency": "OPENAI",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ORCLX_USDT_PERP",
+   "baseCurrency": "ORCLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "PANWX_USDT_PERP",
+   "baseCurrency": "PANWX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "PAYPX_USDT_PERP",
+   "baseCurrency": "PAYPX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "PENGX_USDT_PERP",
+   "baseCurrency": "PENGX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "PLTRX_USDT_PERP",
+   "baseCurrency": "PLTRX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "POLYX_USDT_PERP",
+   "baseCurrency": "POLYX",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "PUMP_USDT_PERP",
+   "baseCurrency": "PUMPFUN",
+   "quotePrecision": 6,
+   "baseStep": "1",
+   "maxImpactLimit": "0.5",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "QCOMX_USDT_PERP",
+   "baseCurrency": "QCOMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "QNTX_USDT_PERP",
+   "baseCurrency": "QNTX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "QQQX_USDT_PERP",
+   "baseCurrency": "QQQX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "RGTIX_USDT_PERP",
+   "baseCurrency": "RGTIX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "RKLBX_USDT_PERP",
+   "baseCurrency": "RKLBX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "RTXX_USDT_PERP",
+   "baseCurrency": "RTXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SHAZX_USDT_PERP",
+   "baseCurrency": "SHAZX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SITMX_USDT_PERP",
+   "baseCurrency": "SITMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SKHX_USDT_PERP",
+   "baseCurrency": "SKHX",
+   "quotePrecision": 2,
+   "baseStep": "0.001",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SKHY_USDT_PERP",
+   "baseCurrency": "SKHY",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SLVX_USDT_PERP",
+   "baseCurrency": "SLVX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SLX_USDT_PERP",
+   "baseCurrency": "SLX",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SMCIX_USDT_PERP",
+   "baseCurrency": "SMCIX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SMHX_USDT_PERP",
+   "baseCurrency": "SMHX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SNDKX_USDT_PERP",
+   "baseCurrency": "SNDKXV1",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SNX_USDT_PERP",
+   "baseCurrency": "SNX",
+   "quotePrecision": 4,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.06",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SOL_USDT_PERP",
+   "baseCurrency": "SOL",
+   "quotePrecision": 3,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SOXLX_USDT_PERP",
+   "baseCurrency": "SOXLX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SOXSX_USDT_PERP",
+   "baseCurrency": "SOXSX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SOXXX_USDT_PERP",
+   "baseCurrency": "SOXXXV1",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SPCX_USDT_PERP",
+   "baseCurrency": "SPCX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SPX_USDT_PERP",
+   "baseCurrency": "SPX",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.06",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "SPYX_USDT_PERP",
+   "baseCurrency": "SPYX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "STXX_USDT_PERP",
+   "baseCurrency": "STXX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "STX_USDT_PERP",
+   "baseCurrency": "STX",
+   "quotePrecision": 4,
+   "baseStep": "1",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TQQQX_USDT_PERP",
+   "baseCurrency": "TQQQX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TRX_USDT_PERP",
+   "baseCurrency": "TRX",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.05",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TSLAX_USDT_PERP",
+   "baseCurrency": "TSLAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TSMX_USDT_PERP",
+   "baseCurrency": "TSMX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TTEX_USDT_PERP",
+   "baseCurrency": "TTEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TTWOX_USDT_PERP",
+   "baseCurrency": "TTWOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.03",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "TXNX_USDT_PERP",
+   "baseCurrency": "TXNX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "UNGX_USDT_PERP",
+   "baseCurrency": "UNGX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "UNHX_USDT_PERP",
+   "baseCurrency": "UNHX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "UNITREEX_USDT_PERP",
+   "baseCurrency": "UNITREEX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "URAX_USDT_PERP",
+   "baseCurrency": "URAX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "URNMX_USDT_PERP",
+   "baseCurrency": "URNMX",
+   "quotePrecision": 2,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "USARX_USDT_PERP",
+   "baseCurrency": "USARX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "USOX_USDT_PERP",
+   "baseCurrency": "USOX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "VGKX_USDT_PERP",
+   "baseCurrency": "VGKX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "VSHX_USDT_PERP",
+   "baseCurrency": "VSHX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "WDCX_USDT_PERP",
+   "baseCurrency": "WDCX",
+   "quotePrecision": 1,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "WTI_USDT_PERP",
+   "baseCurrency": "CL",
+   "quotePrecision": 2,
+   "baseStep": "0.001",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "XAU_USDT_PERP",
+   "baseCurrency": "XAU",
+   "quotePrecision": 2,
+   "baseStep": "0.001",
+   "maxImpactLimit": "0.02",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "XLPX_USDT_PERP",
+   "baseCurrency": "XLPX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "XLVX_USDT_PERP",
+   "baseCurrency": "XLVX",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "XYZX_USDT_PERP",
+   "baseCurrency": "XYZ",
+   "quotePrecision": 2,
+   "baseStep": "0.01",
+   "maxImpactLimit": "0.1",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "ZRX_USDT_PERP",
+   "baseCurrency": "ZRX",
+   "quotePrecision": 4,
+   "baseStep": "0.1",
+   "maxImpactLimit": "0.08",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "币安人生_USDT_PERP",
+   "baseCurrency": "CNBARS",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "我踏马来了_USDT_PERP",
+   "baseCurrency": "CNWTMLL",
+   "quotePrecision": 6,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "牛来_USDT_PERP",
+   "baseCurrency": "CNNL",
+   "quotePrecision": 5,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  },
+  {
+   "symbol": "龙虾_USDT_PERP",
+   "baseCurrency": "CNLX",
+   "quotePrecision": 6,
+   "baseStep": "1",
+   "maxImpactLimit": "0.15",
+   "status": "TRADING"
+  }
+ ]
+}

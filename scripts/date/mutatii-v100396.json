@@ -6,7 +6,7 @@
   { "nume": "I-942: totalul fără plafonul de −suma pusă", "fisier": "public/lib/tablou-extra.js", "cauta": "return t !== null && inv > 0 ? Math.max(t, -inv) : t;", "pune": "return t;" },
   { "nume": "I-942: stopul propus nu mai e strâns înaintea lichidării", "fisier": "public/lib/semnale-bot.js", "cauta": "if (!inGridS && deParteaBuna) { protectie = strans;", "pune": "if (false) { protectie = strans;" },
   { "nume": "I-943: revenirea după alarmă tăiată de repetare", "fisier": "scripts/lib/politica-alerte.mjs", "cauta": "if (viu && r === 0 && v.rang > 0) { st[k] = { t: acum, rang: 0 }; return false; }", "pune": "" },
-  { "nume": "I-943: alertele colectorului / status / plan-stop scoase de sub „mereu pe Discord”", "fisier": "scripts/lib/politica-alerte.mjs", "cauta": "|colector|status|plan-stop", "pune": "" },
+  { "nume": "I-943: alertele colectorului / status / plan-stop scoase de sub „mereu pe Discord”", "fisier": "scripts/lib/politica-alerte.mjs", "cauta": "|colector|sanatate-|status|plan-stop", "pune": "" },
   { "nume": "I-944: lichidarea short estimată cu semnul greșit al marjei", "fisier": "public/lib/bot-semnal.js", "cauta": "e * (1 + 1 / lev - MMR)", "pune": "e * (1 + 1 / lev + MMR)" },
   { "nume": "I-944: treapta critică a lichidării pe pragul de atenție", "fisier": "public/lib/bot-semnal.js", "cauta": "treapta(lq.dist, st.lich || 0, PRAG.lichAtentie, PRAG.lichCritic,", "pune": "treapta(lq.dist, st.lich || 0, PRAG.lichAtentie, PRAG.lichAtentie," },
   { "nume": "I-944: alerta de lichidare repetată la fiecare tură", "fisier": "public/lib/bot-semnal.js", "cauta": "if (tl > (st.lich || 0)) out.push(", "pune": "if (tl && tl >= (st.lich || 0)) out.push(" },

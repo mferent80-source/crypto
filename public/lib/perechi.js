@@ -48,16 +48,42 @@ var Perechi = (function () {
   // constatarea de pe viu (01.10): arhiva botilor inchisi NU are numarul de perechi -> il notam la fiecare vedere a botului activ (ultima
   // vedere = cat a facut pana la inchidere) + urmele pe ore (72 h) pentru fereastra raportului. activi = [{id, perechi}]
   function noteaza(est, activi, acum) {
-    est = est || {}; var t = nr(acum) || Date.now();
+    est = est || {}; var t = nr(acum) || Date.now(), vazuti = {};
     (Array.isArray(activi) ? activi : []).forEach(function (a) {
       var e = a && est[String(a.id)], n = a && nr(a.perechi); if (!e || n === null) return;
+      vazuti[String(a.id)] = 1;
       e.perechi = n; e.vazut = t;
       if (nr(e.pornit) === null && nr(a.pornit) !== null) e.pornit = nr(a.pornit);   // estimarile facute inainte de 01.10 n-aveau pornit
       var u = (Array.isArray(e.urme) ? e.urme : []).filter(function (p) { return p && p.t >= t - 72 * 3600000; });
       if (!u.length || t - u[u.length - 1].t >= 50 * 60000) u.push({ t: t, n: n });
       e.urme = u;
     });
+    /* v100.404 (04.12.2026, el: „FA TOT PLUS IDEI”): urmele unui bot ÎNCHIS se țin tot 72 h, ca la activi. Înainte rămâneau pe viață (nimeni nu le
+       citește: raportul ia doar [t − 48 h, t − 24 h], factori deloc) și pe 04.12 erau 29.788 din cele 65.360 de semne ale pachetului ⇒ peste
+       plafonul de 64 KB al rutei din 27.11, trimiterea picată de 992 de ori. Restul intrării (perechi, pornit, văzut) rămâne: din el se face factorul */
+    Object.keys(est).forEach(function (id) {
+      var e = est[id]; if (vazuti[id] || !e || !Array.isArray(e.urme)) return;
+      var u = e.urme.filter(function (p) { return p && nr(p.t) !== null && p.t >= t - 72 * 3600000; });
+      if (u.length) e.urme = u; else delete e.urme;
+    });
     return est;
+  }
+  /* v100.404: tăierea pachetului după MĂRIME (în locul celei la 6.000 de intrări, care nu ținea seama de plafonul rutei): peste `max` semne
+     (JSON.stringify({ est }), ca la rută) pleacă întâi intrările ÎNCHISE cu `la` cel mai vechi; un bot activ nu se taie niciodată.
+     activi = Set sau listă de id-uri. Întoarce câte intrări a tăiat */
+  function taie(est, activi, max) {
+    var m = nr(max), lista = activi instanceof Set || Array.isArray(activi), act = new Set(Array.from(lista ? activi : []).map(String));   /* cheile pachetului sunt texte: un id dat ca număr rămâne activ */
+    /* revizia (04.12): fără lista activilor (lista Pionex nulă / trunchiată ⇒ colectorul dă null) nu se taie nimic: orice activ ar trece drept închis */
+    if (!lista || !est || typeof est !== "object" || !(m > 0)) return 0;
+    var lung = JSON.stringify({ est: est }).length; if (lung <= m) return 0;
+    var ids = Object.keys(est).filter(function (id) { return !act.has(id); }).sort(function (a, b) { return (nr(est[a] && est[a].la) || 0) - (nr(est[b] && est[b].la) || 0); }), n = 0;
+    for (var i = 0; i < ids.length && lung > m; i++) {
+      var v = JSON.stringify(est[ids[i]]);
+      if (v !== undefined) lung -= JSON.stringify(ids[i]).length + v.length + 2;   /* „"id":{…}” + virgula sau acolada din jur; undefined nu intra în JSON */
+      delete est[ids[i]]; n++;
+      if (lung <= m) lung = JSON.stringify({ est: est }).length;   /* la capăt, lungimea adevărată (fără virgulă la ultima intrare) */
+    }
+    return n;
   }
   // factorul pe moneda din botii care nu mai sunt activi (inchisi), tinuti cel putin 6 h: raport = perechi pe zi / estimare
   function factori(est, activi) {
@@ -77,6 +103,23 @@ var Perechi = (function () {
     if (v.length < 10) return { lipsa: 10 - v.length, n: v.length };
     return { factor: median(v), p25: G.percentila(v, 0.25), p75: G.percentila(v, 0.75), n: v.length };
   }
-  return { estimare: estimare, raport: raport, factor: factor, noteaza: noteaza, factori: factori };
+  /* v100.404 (I-993 (1), 05.12, el: „fa tot”): răspunsul GET perechiEst ⇒ pachetul cu care pornește colectorul, sau null = „necitit, nu pornesc de la
+     zero”. citit:false (eroare KV, JSON stricat) ⇒ null; un pachet GOL doar cu gol:true (cheia lipsă sau goală de-adevăratelea): ruta veche dădea {}
+     și la eroare, iar primul POST de după ar fi șters estimările. Un pachet plin fără câmpuri noi (ruta veche, minutele livrării) trece */
+  function dinCitire(v) {
+    if (!v || typeof v !== "object" || v.citit === false) return null;
+    var e = v.est; if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+    return Object.keys(e).length || v.gol === true ? e : null;
+  }
+  /* v100.404 (I-993 (6)): pachetul de pornire al colectorului. dinCitire apără de o citire PICATĂ; dacă baza KV și-a pierdut cheia (bază refăcută
+     din scanare, mutare), ruta spune corect „gol” ⇒ atunci copia de pe disc, scrisă după ultimul POST reușit, dacă are intrări. Necitit ⇒ null (nici
+     din copie: cu KV-ul bolnav trimiterea ar pica oricum, iar peste 10 minute se reîncearcă). ⇒ { est, sursa: "kv" | "copie" } sau null */
+  function pornire(v, copie) {
+    var e = dinCitire(v); if (!e) return null;
+    var c = copie && typeof copie === "object" && copie.est && typeof copie.est === "object" && !Array.isArray(copie.est) ? copie.est : null;
+    if (!Object.keys(e).length && c && Object.keys(c).length) return { est: c, sursa: "copie" };
+    return { est: e, sursa: "kv" };
+  }
+  return { estimare: estimare, raport: raport, factor: factor, noteaza: noteaza, factori: factori, taie: taie, dinCitire: dinCitire, pornire: pornire };
 })();
 if (typeof globalThis !== "undefined") globalThis.Perechi = Perechi;

@@ -14,6 +14,7 @@ import { pazaBot, notaVeche } from "./paza-boti.mjs";
 import { titluDimineata } from "./dimineata-titlu.mjs";   // v101.62 (I-526)
 import { liniiBecuri } from "./tura-dimineata.mjs";   // v101.75 (I-552)
 import { liniaMonteCarlo } from "./tura-monte-carlo-bot.mjs";   // v101.90 (revizia Opus 4)
+import { verificaCorp, mesajPrea } from "./marime-corp.mjs";   /* v101.220 (I-993 (2)): alerta „peste plafon” */
 
 const T0 = Date.UTC(2026, 9, 1, 16, 0), ORA = 3600000, ZI = 86400000;
 const AL = [["titlu", "alertaTitlu"], ["mesaj", "alertaMesaj"]], RAP = [["titlu", "alertaTitlu"], ["mesaj", "raport"]];
@@ -180,6 +181,8 @@ export function situatiiAlerte(pune) {
   co("serverul de pe VPS nu mai răspunde", "serverOprit", MC.serverOprit(15));
   co("serverul de pe VPS răspunde din nou", "serverRevenit", MC.serverRevenit());   // v100.259 (auditul 23.10, punctul 4)
   co("peste 100 de boți porniți", "botiTrunchiati", MC.botiTrunchiati(100));   // v100.259 (auditul 23.10, punctul 13)
+  co("pachetul perechiEst peste plafon", "mesajPrea", mesajPrea(verificaCorp("/api/istoric-bot?action=perechiEst", 300000)));   /* v101.220 (I-993 (2)) */
+  co("estimările de perechi refăcute din copie", "perechiDinCopie", MC.perechiDinCopie(208));   /* v101.220 (I-993 (6)) */
   co("colectorul nu mai poate citi botul", "citireRea", MC.citireRea(12, "HTTP 502"));
   // v101.166 (I-832, I-833): parola respinsă și cheia T212 (spre VPS), sănătatea colectorului (5xx pe rută, ture fără reușită 24 h)
   co("serverul de pe VPS respinge parola colectorului", "authRespins", MC.authRespins(5, "AUTH_INVALID"));
@@ -190,6 +193,13 @@ export function situatiiAlerte(pune) {
   co("🩺 cazurile n-au reușit de 24 h", "tureCazute", MC.tureCazute([{ tura: "cazuri", de: T0 - 25 * ORA, n: 25, motiv: "fetch failed (UND_ERR_SOCKET: other side closed)", ore: 25 }]));
   co("🩺 trei ture n-au reușit de 24 h", "tureCazute", MC.tureCazute([{ tura: "cazuri", de: T0 - 25 * ORA, n: 25, motiv: "fetch failed (UND_ERR_SOCKET: other side closed)", ore: 25 }, { tura: "frana", de: T0 - 24 * ORA, n: 288, motiv: "arhiva boților n-a venit", ore: 24 }, { tura: "disciplina", de: T0 - 26 * ORA, n: 3, motiv: "HTTP 500. Server error!", ore: 26 }]));
   co("🩺 cazurile merg din nou", "tureRevenite", MC.tureRevenite([{ tura: "cazuri", ore: 30 }]));
+  /* v101.220 (I-993 (4)): scrierile pe acțiune; a doua: motivul lung al serverului se taie sub 160 de semne */
+  co("o scriere refuzată la rând", "scrieriCazute", MC.scrieriCazute([{ actiune: "perechiCorectie", de: T0 - 3 * ORA, n: 4, status: 400, motiv: "Lipsesc estimarile", ore: 3 }]));
+  co("o scriere refuzată, motiv lung", "scrieriCazute", MC.scrieriCazute([{ actiune: "verdicteCalibrare", de: T0 - 72 * ORA, n: 21, status: 400, motiv: "Camp necunoscut in pachet: " + "x".repeat(200), ore: 72 }]));
+  co("trei scrieri refuzate", "scrieriCazute", MC.scrieriCazute([{ actiune: "raport", de: T0 - 3 * ORA, n: 3, status: 400, motiv: "x", ore: 3 }, { actiune: "t212·idei", de: T0 - 2 * ORA, n: 6, status: 403, motiv: "Origine refuzata", ore: 2 }, { actiune: "risc", de: T0 - 80 * ORA, n: 4, status: 500, motiv: "HTTP 500", ore: 80 }]));
+  co("scrierile trec iar", "scrieriRevenite", MC.scrieriRevenite([{ actiune: "perechiCorectie", ore: 5 }]));
+  co("o perpetuă de verificat", "actiuniDeVerificat", MC.actiuniDeVerificat([{ nume: "NEWCO", pas: "0.01", zecimale: 2, impact: "0.1" }]));   /* v101.220 (I-996) */
+  co("trei perpetue de verificat", "actiuniDeVerificat", MC.actiuniDeVerificat([{ nume: "NEWA", pas: "0.01", zecimale: 2 }, { nume: "NEWB", pas: "0.001", zecimale: 3, impact: "0.03" }, { nume: "NEWC", pas: "0.01", zecimale: 2 }]));
   // v101.166 (I-831): rezumatul nopții (ce a stat 23–07 doar în Radar), la 08:00 - puține și multe (rândul 1 se scurtează la 160)
   const noapteSt = (n) => { const st = {}, l = [["STX: −5% azi", "t212-pas-STX-m5-100"], ["Gardă încălcată: Contul se mișcă sub 15 % pe an", "garda-vol"], ["🌙 ARIA: altă setare, verificată pe drumuri noi", "noapte-variante"], ["ARIA (short 3×): +1,2% în 40 min", "bot-pas-9"], ["WDC: −6,2% azi, de 2,1× mișcarea lui obișnuită", "sim-miscare-WDC-2026-10-02"]];
     for (let i = 0; i < n; i++) { const [t, k] = l[i % l.length]; POL.noteazaNoapte(st, { titlu: t.replace(/^(STX|WDC|ARIA)/, "$1" + (i >= l.length ? String.fromCharCode(65 + i % 26) : "")) }, k, Date.UTC(2026, 9, 1, 21, 0) + i * 60000); } return st; };

@@ -56,6 +56,7 @@ function urmPlina(u) {
   if (!fin(u.coada.n)) u.coada.n = 0;
   if (!fin(u.coada.total)) u.coada.total = 0;
   if (!obiect(u.verdict)) u.verdict = {};
+  if (!obiect(u.confirmare)) u.confirmare = {};   /* I-994: t-ul și pragul regulii de Short, înghețate la verdict */
   return u;
 }
 
@@ -308,6 +309,19 @@ export async function judeca(u, d, acum, inTicker, P) {
 
 const raportScurt = (E) => (E ? { est: r6(E.est), se: r6(E.se), lo: r6(E.lo), hi: r6(E.hi), k: E.k, n: E.n } : null);
 const putereScurta = (p) => (p ? { mde: r6(p.mde), lo: r6(p.lo), hi: r6(p.hi), k: p.k, nT: p.nT, bani: p.bani, poate: String(p.poate) } : null);
+/* I-994 (05.12.2026, el: „fa tot” pe backlogul I-994, varianta (a); regula scrisă în jurnalul cercetării înainte de prima judecată pe viu, 12.12.2026):
+   pe Short, „merge” / „ajută, dar pierde” se țin doar cu t = Ê / SE peste 3,1, pe aceleași 26 de ferestre ca verdictul (cuantila 98,75% a placebo-ului
+   înghețat pe câte 26 de joi de test, 3,057; scripts/cercetare-v100404-prag-short-26.mjs). Verdictul brut rămâne cum îl dă modulul, iar pagina spune
+   lângă el dacă regula îl ține; aici doar se îngheață t-ul și pragul, fiindcă după a 27-a fereastră E din rezumat e pe toate ferestrele. Pe Long nu e
+   regulă: în același placebo, „merge” / „ajută” fals 0,5%, sub nominalul de 1,25% */
+export const PRAG_CONFIRMARE = { short: 3.1 };
+export function confirmare(parte, Et) {
+  const prag = PRAG_CONFIRMARE[parte];
+  if (!fin(prag)) return null;
+  /* revizia finală (05.12): „rotunjit la 6 zecimale”, cum scrie rândul I-994 din jurnal (r6 rotunjește la 6 cifre semnificative) */
+  return { t: Et && fin(Et.est) && fin(Et.se) && Et.se > 0 ? Math.round((Et.est / Et.se) * 1e6) / 1e6 : null, prag };
+}
+const confirmareScurta = (c) => (obiect(c) && fin(c.prag) && c.prag > 0 ? { t: fin(c.t) ? c.t : null, prag: c.prag } : null);
 
 /* rezumatul pentru pagină (§9): pe parte, ferestrele independente, E și M pe tranzacție (raportul sumelor), lista pe preț (P) și piața
    ponderată cu tranzacțiile listei (E = P − piața), puterea la 26 de ferestre, verdictul dat o singură dată la 26 de ferestre și înghețat,
@@ -329,9 +343,11 @@ export function rezumat(u, TP, acum) {
     if (!u.verdict[parte] && F.length >= nV) {
       /* „fără poartă” (hotărârea LUI, 04.12.2026, „ok” pe demo, scrisă în jurnal înainte de prima notare; în locul lui H12, unde semnul venea din
          EXPLORAREA probei): verdictul pe viu stă doar pe cele 26 de ferestre (IC 97,5%). Modulul amprentat cere semnul în al treilea argument, iar
-         Et i-l dă pe al lui, deci poarta trece mereu. Pe Short, un „merge” / „ajută” pe viu cere o confirmare în plus: notă, nu regulă (2.11) */
+         Et i-l dă pe al lui, deci poarta trece mereu. Pe Short, din 05.12.2026, regula I-994 (vezi PRAG_CONFIRMARE): t-ul acestor 26 de ferestre și
+         pragul se îngheață lângă verdict, pe care nu-l schimbă */
       const F26 = F.slice(0, nV), Et = TP.raport(cl(F26, "sE", "nE"));
       u.verdict[parte] = { v: TP.verdict(Et, TP.raport(cl(F26, "sM", "nM")), Et), la: acum };
+      const cf = confirmare(parte, Et); if (cf) u.confirmare[parte] = cf;
     }
     /* abaterea (H13, provizorie ca baza ei): M-ul probei pe TEST în afara IC 95% al lui M pe viu, de la 8 ferestre */
     let abatere = null;
@@ -342,7 +358,8 @@ export function rezumat(u, TP, acum) {
     const v = u.verdict[parte];
     /* nM = tranzacțiile ferestrelor cu funding complet, baza lui M și a lui „au continuat” (revizia ramurii, banii-1: pagina spune lângă M câte au ieșit) */
     o[parte] = { ferestre: F.length, tranzactii: suma("nE"), nM, E: raportScurt(E), M: raportScurt(M), P: raportScurt(Pp), piata: nw > 0 ? r6(sw / nw) : null,
-      cont: nM > 0 ? r6(suma("cont") / nM) : null, putere: putereScurta(E ? TP.putere(E.se, E.k, nV, P.bani) : null), verdict: v ? { v: String(v.v), la: v.la } : null, abatere };
+      cont: nM > 0 ? r6(suma("cont") / nM) : null, putere: putereScurta(E ? TP.putere(E.se, E.k, nV, P.bani) : null), verdict: v ? { v: String(v.v), la: v.la } : null, abatere,
+      confirmare: confirmareScurta(u.confirmare[parte]) };
   }
   return o;
 }

@@ -9,6 +9,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { turaClasament, deTrimis } from "./lib/tura-clasament.mjs";
+import { plafonIstoricBot } from "../functions/_shared/plafon-corp.js";   /* v100.404 (I-993 (5)): plafonul de acum al clasamentului */
 
 const RAD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const citeste = (...p) => fs.readFileSync(path.join(RAD, ...p), "utf8").replace(/\r\n/g, "\n");
@@ -59,7 +60,9 @@ await test("clasamentul de 100 de monede: corpul de până acum e refuzat de rut
   assert.ok(vechi.length > 65536, "corpul vechi trecea de 64 KB: " + vechi.length);
   assert.ok(nou.length < 0.8 * 65536, "corpul nou stă cu loc sub 64 KB: " + nou.length);
   const envV = { APP_API_TOKEN: TOKEN, ISTORIC: kvFals() };
-  assert.equal((await posteaza(envV, { la: 1, monede: r.monede })).status, 413, "bugul reprodus pe ruta reală");
+  /* v100.404 (I-993 (5)): clasamentul are acum plafonul lui (128 KB), deci corpul vechi de pe 30.10 ar trece; ruta tot refuză ce trece de plafonul de acum */
+  assert.equal(plafonIstoricBot("clasament"), 131072);
+  assert.equal((await posteaza(envV, { la: 1, monede: r.monede, umplutura: "x".repeat(plafonIstoricBot("clasament")) })).status, 413, "peste plafonul de acum: refuzat de ruta reală");
   const env = { APP_API_TOKEN: TOKEN, ISTORIC: kvFals() };
   const w = await posteaza(env, trimise[0]);
   assert.equal(w.status, 200); assert.equal(w.d.monede, 100);

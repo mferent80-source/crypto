@@ -46,9 +46,12 @@ export async function turaClasament(d) {
   // alegerea după volum și se spun o singură dată în jurnal; lista scrisă de mână din GridCalcul se completează după verificare. d.simboluriPerp()
   // dă lista simbolurilor PERP; fără ea (probele vechi) sau dacă pică, tura merge ca înainte.
   if (d.simboluriPerp && d.GridCalcul.nuCryptoDupaForma) {
-    try { const noi = d.GridCalcul.invataNuCrypto(d.GridCalcul.nuCryptoDupaForma(await d.simboluriPerp()));
-      if (noi.length) d.jurnal("clasament: simboluri noi cu formă de acțiune (se termină în X, preț cu 2 zecimale), scoase din clasamentul crypto până la verificare:", noi.join(" ")); }
-    catch (e) { d.jurnal("clasament: lista simbolurilor", e && e.message); }
+    /* v101.220 (Radar v100.404): și numele ≠ baza Pionex (ANT_USDT_PERP, baza ANTX; pe 04.12 „candidat” Long și al 4-lea în „Pe ce aș porni”) */
+    /* v101.220 (I-996, 05.12): lista picată sau goală ⇒ lista de rezervă (GridClasament.nuCryptoRezerva); tura merge mai departe, dar fără ANT */
+    try { const sp = await d.simboluriPerp(); if (!Array.isArray(sp) || !sp.length) throw new Error("lista goală");
+      const noi = d.GridCalcul.invataNuCrypto(d.GridCalcul.nuCryptoDupaForma(sp).concat(d.GridClasament && d.GridClasament.nuCryptoDupaBaza ? d.GridClasament.nuCryptoDupaBaza(sp) : []));
+      if (noi.length) d.jurnal("clasament: simboluri noi cu formă de acțiune (numele sau baza se termină în X, preț cu 2 zecimale), scoase din clasamentul crypto până la verificare:", noi.join(" ")); }
+    catch (e) { const r = d.GridClasament && d.GridClasament.nuCryptoRezerva ? d.GridCalcul.invataNuCrypto(d.GridClasament.nuCryptoRezerva()) : []; d.jurnal("clasament: lista simbolurilor", e && e.message, r.length ? "- folosesc lista de rezervă: " + r.join(" ") : ""); }
   }
   const tk = await d.cere("/api/market?type=pionex_tickers&market=PERP");
   const lista = d.GridClasament.topDupaVolum(tk && tk.data && tk.data.tickers, top);

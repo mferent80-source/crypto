@@ -146,7 +146,10 @@ const RANG = { info: 0, atentie: 1, critic: 2 };
 // PRIMUL critic („serverul nu răspunde”) restul („nu-ți mai vede boții”, „botul nu mai apare în Pionex”) stăteau 24 h doar în Radar; colectorul își are
 // deja pragurile lui de repetare; (2) „status” (MARGIN_CALL / riscul Pionex) și „plan-stop” (n-ai stop / stopul dincolo de lichidare) - siguranță;
 // (3) rapoartele programate (dimineața, trade-ul zilei, raportul de duminică pe părți, rezumatul nopții) - pleacă o dată, la ora lor
-export function mereuPeDiscord(cheie, m) { const k = String(cheie || ""); return !k || /^(lich|stop|sltp-sl|frana|eveniment-mare|opritor|colector|status|plan-stop|dimineata|tradezilei|raport|rezumat-noapte|rezumat-zi|verdict-semnale)/.test(k) || /lichid/i.test(String(m && m.titlu || "")); }
+/* v100.404 (I-993, revizia scepticului 05.12): și tura sănătății („sanatate-5xx / -ture / -scrieri”, colector.mjs turaSanatate) - aceeași cheie
+   pentru toate turele / rutele / scrierile ⇒ a doua cădere din aceeași zi rămânea doar în Radar; pragurile ei: o dată pe episod, scrierile cel
+   mult o dată pe zi. Proba v100.404 P36 */
+export function mereuPeDiscord(cheie, m) { const k = String(cheie || ""); return !k || /^(lich|stop|sltp-sl|frana|eveniment-mare|opritor|colector|sanatate-|status|plan-stop|dimineata|tradezilei|raport|rezumat-noapte|rezumat-zi|verdict-semnale)/.test(k) || /lichid/i.test(String(m && m.titlu || "")); }
 export function repetare(st, m, cheie, bot, acum) {
   if (!m || mereuPeDiscord(cheie, m)) return false;
   const k = String(cheie) + "|" + (bot || ""), r = RANG[m.nivel] != null ? RANG[m.nivel] : 0, v = st[k], viu = v && acum - v.t < REPETARE_MS;

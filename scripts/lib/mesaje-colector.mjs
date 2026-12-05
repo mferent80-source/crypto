@@ -41,6 +41,11 @@ export const intarziat = (titlu, minute) => titlu + " (întârziat " + minute + 
 export const serverOprit = (minute) => ({ nivel: "critic", titlu: "Crypto Radar oprit: serverul de pe " + UNDE.loc + " nu răspunde",
   mesaj: msg("De ~" + cate(minute, "minut", "minute") + " serverul Radarului (:8788) nu răspunde: alertele nu mai vin, iar colectorul reia singur când revine.",
     SFAT_REPORNIRE + " dacă ține peste 20 de minute.") });
+/* v101.220 (Radar v100.404, I-993 (6), 05.12.2026): la pornire cheia perechi-est lipsea din KV, iar colectorul a pornit din copia de pe disc (scrisă după
+   ultimul POST reușit). O cheie pierdută spune ceva despre baza KV (03.11: indexuri stricate, bază refăcută din scanare) ⇒ un mesaj, nu doar un rând */
+export const perechiDinCopie = (n) => ({ nivel: "atentie", titlu: "Estimările de perechi, refăcute din copia de pe disc",
+  mesaj: msg("La pornirea colectorului cheia lor lipsea din baza KV a Radarului; am pornit din copia scrisă după ultima trimitere reușită (" + cate(n, "bot", "boți") + ").",
+    "Aș verifica baza KV de pe " + UNDE.loc + ": o cheie pierdută poate să nu fie singura.") });
 export const serverRevenit = () => ({ nivel: "info", titlu: "Crypto Radar: serverul de pe " + UNDE.loc + " răspunde din nou", mesaj: "Colectorul citește iar boții; alertele merg din nou." });
 
 export const citireRea = (minute, eroare) => ({ nivel: "critic", titlu: "Crypto Radar nu mai poate citi botul",
@@ -195,6 +200,56 @@ export const tureCazute = (l) => {
 };
 export const tureRevenite = (l) => ({ nivel: "info", cheie: "sanatate-ture", doarRadar: true, titlu: scurt("🩺 colectorul: " + ((Array.isArray(l) ? l : []).length > 1 ? "turele „" : "tura „") + (Array.isArray(l) ? l : []).map((x) => NUME_TURA[x.tura] || x.tura).join("”, „") + "” " + ((Array.isArray(l) ? l : []).length > 1 ? "merg" : "merge") + " din nou", 60),
   mesaj: "Tura a reușit iar, după " + Math.max(0, ...(Array.isArray(l) ? l : []).map((x) => Number(x.ore) || 0)) + " h fără nicio reușită." });
+
+/* v101.220 (Radar v100.404, I-993 (4), 05.12.2026): o acțiune pe care serverul n-o mai primește (4xx; 5xx pe o acțiune rară) peste pragul ei;
+   l = SanatateRute.pasScrieri(…).cazute. Rândul întâi rămâne sub 160 de semne: motivul serverului se taie, coada „ce arată … rămâne vechi” nu */
+export const scrieriCazute = (l) => {
+  const L = Array.isArray(l) ? l : [], unu = L.length === 1;
+  /* revizia 05.12 (G2): status 0 = scrierea a expirat (serverul n-a răspuns la timp, poate a și primit-o) ⇒ „nu confirmă”, fără „HTTP 0” */
+  /* revizia scepticului (D, 05.12): la fel titlul, coada („poate fi vechi”) și rândul cu mai multe pachete - toate expirate ⇒ „nu confirmă”,
+     amestecate ⇒ „nu primește sau nu confirmă”; cu cel puțin un refuz sigur coada rămâne „rămâne vechi”. Proba v100.404 P29 */
+  const refuz = L.filter((x) => x.status).length, verb = !refuz ? "nu confirmă" : refuz === L.length ? "nu primește" : "nu primește sau nu confirmă";
+  const fapt = (x) => {
+    const cap = (x.status ? "Serverul nu primește pachetul " : "Serverul nu confirmă pachetul ") + x.actiune + " de la " + ziOra(x.de) + " (" + cate(x.n, "încercare", "încercări") + ", " + (x.status ? "HTTP " + x.status : "fără răspuns la timp"), coada = "): ce arată el în Radar " + (x.status ? "rămâne" : "poate fi") + " vechi.";
+    const m = x.status ? curatMotiv(x.motiv) : "", loc = 160 - cap.length - coada.length - 2;
+    return cap + (m && m !== "HTTP " + x.status && loc >= 8 ? ": " + scurt(m, loc) : "") + coada;
+  };
+  /* mai multe: nume + cod, câte încap ca rândul să stea sub 160 de semne, restul „și încă N” (nu un cuvânt tăiat la mijloc), apoi începutul celui mai
+     vechi; niciun nume nu încape (acțiuni cu numele de 40 de semne, revizia 05.12) ⇒ doar câte sunt */
+  const multe = () => {
+    const el = L.map((x) => x.actiune + " (" + (x.status ? "HTTP " + x.status : "fără răspuns") + ")"), deLa = Math.min(...L.map((x) => Number(x.de) || Infinity));
+    const linie = (k) => "Serverul " + verb + " " + cate(L.length, "pachet", "pachete") + (k ? ": " + el.slice(0, k).join(", ") + (el.length > k ? " și încă " + cate(el.length - k, "pachet", "pachete") : "") : "")
+      + (isFinite(deLa) ? ", cel mai vechi de la " + ziOra(deLa) : "") + ": ce arată ele în Radar " + (refuz ? "rămâne" : "poate fi") + " vechi.";
+    let k = 0; while (k < el.length && linie(k + 1).length <= 160) k++;
+    return linie(k);
+  };
+  const N = cate(L.length, "pachet", "pachete");
+  const titlu = unu ? scurt(L[0].status ? "🩺 colectorul: „" + L[0].actiune + "” nu mai intră în Radar" : "🩺 colectorul: serverul nu confirmă „" + L[0].actiune + "”", 60)
+    : "🩺 colectorul: " + (!refuz ? "serverul nu confirmă " + N : refuz === L.length ? N + " nu mai intră în Radar" : N + " refuzate sau neconfirmate");
+  return { nivel: "atentie", cheie: "sanatate-scrieri", titlu,
+    mesaj: msg(unu ? fapt(L[0]) : multe(), "Aș citi cauza în jurnalul colectorului de pe " + UNDE.loc + ", " + UNDE.jurnalColector + ".") };
+};
+/* revizia scepticului (D): „a revenit” neutru - episodul putea fi un refuz sau o expirare (n-avem ce primise serverul) */
+export const scrieriRevenite = (l) => {
+  const L = Array.isArray(l) ? l : [], unu = L.length === 1, ore = Math.max(0, ...L.map((x) => Number(x.ore) || 0));
+  return { nivel: "info", cheie: "sanatate-scrieri", doarRadar: true, titlu: unu ? scurt("🩺 colectorul: „" + L[0].actiune + "” intră iar în Radar", 60) : "🩺 colectorul: " + cate(L.length, "pachet", "pachete") + " intră iar în Radar",
+    mesaj: unu ? "Serverul confirmă iar pachetul, după " + ore + " h fără confirmare." : "Serverul confirmă iar pachetele, după cel mult " + ore + " h fără confirmare." };
+};
+
+/* v101.220 (I-996, 05.12.2026, el: „fa tot”): santinela pe contract - o perpetuă NOUĂ pe Pionex, luată drept crypto, cu contract de acțiune tokenizată
+   (pas 0,01 și preț cu 2 zecimale, sau impact maxim ≤ 0,03) pe care n-o prinde nicio regulă; colectorul a scos-o deja din listele de boți.
+   l = [{ nume, pas, zecimale, impact }]. Mai multe: numele care încap în rândul de 160 de semne, apoi „și încă N” */
+export const actiuniDeVerificat = (l) => {
+  const L = (Array.isArray(l) ? l : []).filter((x) => x && x.nume), unu = L.length === 1;
+  const contract = (x) => (Number(x.pas) === 0.01 && Number(x.zecimale) === 2 ? "pas 0,01, preț cu 2 zecimale" : "impact maxim " + String(x.impact).replace(".", ","));
+  if (unu) return { nivel: "atentie", titlu: scurt("🔎 Pionex: „" + L[0].nume + "” pare acțiune, nu monedă", 60),
+    mesaj: msg("Perpetuă nouă, cu contract de acțiune (" + contract(L[0]) + "), pe care n-o prinde nicio regulă: am scos-o din listele de boți până o verifici.", "Aș căuta-o pe Pionex: dacă e monedă, îmi spui și o readuc în liste.") };
+  const el = L.map((x) => x.nume), coada = ", cu contract de acțiune, neprinse de nicio regulă: scoase din listele de boți până le verifici.";
+  /* k = 0 (niciun nume nu încape) ⇒ doar „N perpetue noi”; cu coada de acum un nume de 20 de semne încape mereu */
+  const linie = (k) => "Pe Pionex au apărut " + (k ? el.slice(0, k).join(", ") + (el.length > k ? " și încă " + cate(el.length - k, "perpetuă", "perpetue") : "") : cate(el.length, "perpetuă nouă", "perpetue noi")) + coada;
+  let k = 0; while (k < el.length && linie(k + 1).length <= 160) k++;
+  return { nivel: "atentie", titlu: "🔎 Pionex: " + cate(L.length, "perpetuă nouă pare acțiune", "perpetue noi par acțiuni") + ", nu monede", mesaj: msg(linie(k), "Aș căuta-le pe Pionex: dacă una e monedă, îmi spui și o readuc în liste.") };
+};
 
 export const t212DinNou = () => ({ nivel: "info", titlu: "Trading 212 răspunde din nou", mesaj: "Alertele de stop și țintă pe acțiuni merg din nou." });
 export const t212Rau = (minute, status, eroare) => ({ nivel: "critic", titlu: "Trading 212 nu mai răspunde de " + minute + " min",
