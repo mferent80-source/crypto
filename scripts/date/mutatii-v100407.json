@@ -1,0 +1,186 @@
+{
+ "_nota": "v100.407 (05.12.2026): greșeli plantate dinadins în barele de 1 h care ajung pe disc - doarIncheiate / MARJA_CEAS / ceasCereri / maiPlina (scripts/lib/bare-incheiate.mjs), cele trei scriitoare și ceasul cererilor din colector, unirea din tura-retea.mjs și din retea/date.mjs; fiecare trebuie prinsă de proba v100.407",
+ "proba": "scripts/proba-v100407.mjs",
+ "mutatii": [
+  {
+   "nume": "marja ceasului de 90 s (doar cache-ul, fără ceasul Pionex)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "export const MARJA_CEAS = 150000;",
+   "pune": "export const MARJA_CEAS = 90000;"
+  },
+  {
+   "nume": "< în loc de ≤ la capătul barei încheiate",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "t + ORA + MARJA_CEAS <= a",
+   "pune": "t + ORA + MARJA_CEAS < a"
+  },
+  {
+   "nume": "ora barei uitată (doar marja)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "t + ORA + MARJA_CEAS <= a",
+   "pune": "t + MARJA_CEAS <= a"
+  },
+  {
+   "nume": "filtrul inversat (doar barele în curs)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "t + ORA + MARJA_CEAS <= a",
+   "pune": "t + ORA + MARJA_CEAS > a"
+  },
+  {
+   "nume": "timpul null citit ca ora 0",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "return x === null || x === undefined || x === \"\" ? NaN : Number(x); };",
+   "pune": "return Number(x); };"
+  },
+  {
+   "nume": "ceasul urât nu mai aruncă (golește fișierul)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "if (acum === null || acum === undefined || !Number.isFinite(a)) throw",
+   "pune": "if (false) throw"
+  },
+  {
+   "nume": "ceasul null trece ca 0",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "if (acum === null || acum === undefined || !Number.isFinite(a))",
+   "pune": "if (acum === undefined || !Number.isFinite(a))"
+  },
+  {
+   "nume": "intrarea care nu e listă trimisă mai departe",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "if (!Array.isArray(randuri)) return [];",
+   "pune": "if (!Array.isArray(randuri)) return randuri;"
+  },
+  {
+   "nume": "ceasul rescris la fiecare cerere (nu prima)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "if (!la.has(k)) la.set(k, acum());",
+   "pune": "la.set(k, acum());"
+  },
+  {
+   "nume": "dinCale notează și paginile cu endTime",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": " && !q.get(\"endTime\")",
+   "pune": ""
+  },
+  {
+   "nume": "dinCale fără filtrul intervalului 60M",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "q.get(\"interval\") === \"60M\" && ",
+   "pune": ""
+  },
+  {
+   "nume": "pentru(s) nu mai uită ora (tura următoare scrie cu ceasul vechi)",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "la.delete(k); return t;",
+   "pune": "return t;"
+  },
+  {
+   "nume": "pentru(s) fără cerere dă 0 în loc de acum",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "la.has(k) ? la.get(k) : acum()",
+   "pune": "la.has(k) ? la.get(k) : 0"
+  },
+  {
+   "nume": "maiPlina: la egalitate câștigă cea nouă",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "return ve === null || vn > ve ? noua : existenta;",
+   "pune": "return ve === null || vn >= ve ? noua : existenta;"
+  },
+  {
+   "nume": "maiPlina: existenta fără volum nu cedează",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "return ve === null || vn > ve ? noua : existenta;",
+   "pune": "return ve !== null && vn > ve ? noua : existenta;"
+  },
+  {
+   "nume": "maiPlina: cea nouă fără volum câștigă",
+   "fisier": "scripts/lib/bare-incheiate.mjs",
+   "cauta": "if (vn === null) return existenta;",
+   "pune": "if (vn === null) return noua;"
+  },
+  {
+   "nume": "colectorul fără importul din bare-incheiate",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "import { doarIncheiate, ceasCereri } from \"./lib/bare-incheiate.mjs\";",
+   "pune": "import { ceasCereri } from \"./lib/bare-incheiate.mjs\"; const doarIncheiate = (r) => r;"
+  },
+  {
+   "nume": "tura profilului scrie și bara în curs",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), doarIncheiate(r, ceas1h.pentru(s))); } catch (e) { jurnal(\"bare 1h nescrise\", s, e.message); } },\n      // v101.28 (pachetul 2b)",
+   "pune": "scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), r); } catch (e) { jurnal(\"bare 1h nescrise\", s, e.message); } },\n      // v101.28 (pachetul 2b)"
+  },
+  {
+   "nume": "tura probabilităților scrie și bara în curs",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), doarIncheiate(r, ceas1h.pentru(s))); } catch (e) { jurnal(\"bare 1h nescrise\", s, e.message); } },\n      scrieStare: (st) => { try { scrieAtomic(PROB_FIS",
+   "pune": "scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), r); } catch (e) { jurnal(\"bare 1h nescrise\", s, e.message); } },\n      scrieStare: (st) => { try { scrieAtomic(PROB_FIS"
+  },
+  {
+   "nume": "tura rețelei scrie și bara în curs",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "scrieAtomic(reteaFis(s), doarIncheiate(r, ceas1h.pentru(s)))",
+   "pune": "scrieAtomic(reteaFis(s), r)"
+  },
+  {
+   "nume": "tura rețelei judecă cu ceasul de la scriere (după paginare)",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "scrieAtomic(reteaFis(s), doarIncheiate(r, ceas1h.pentru(s)))",
+   "pune": "scrieAtomic(reteaFis(s), doarIncheiate(r, Date.now()))"
+  },
+  {
+   "nume": "tura profilului nu notează cererile în ceas",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "ProfilMoneda, acum: Date.now(), cere: (c) => { ceas1h.dinCale(c); return cere(c); },",
+   "pune": "ProfilMoneda, acum: Date.now(), cere,"
+  },
+  {
+   "nume": "tura probabilităților nu notează cererile în ceas",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "CurbaStop, cere: (c) => { ceas1h.dinCale(c); return cere(c); },",
+   "pune": "CurbaStop, cere,"
+  },
+  {
+   "nume": "tura rețelei nu notează pagina cea nouă",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "cereKlines: (s, end) => { if (!end) ceas1h.noteaza(s); return",
+   "pune": "cereKlines: (s, end) => { return"
+  },
+  {
+   "nume": "tura rețelei notează paginile vechi în loc de cea nouă",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "cereKlines: (s, end) => { if (!end) ceas1h.noteaza(s); return",
+   "pune": "cereKlines: (s, end) => { if (end) ceas1h.noteaza(s); return"
+  },
+  {
+   "nume": "uneste: ultima copie câștigă (fără maiPlina)",
+   "fisier": "scripts/lib/tura-retea.mjs",
+   "cauta": "h.set(t, maiPlina(h.get(t), r)); }   /* v100.407 (R2): volumul mai mare câștigă */",
+   "pune": "h.set(t, r); }   /* v100.407 (R2): volumul mai mare câștigă */"
+  },
+  {
+   "nume": "aduInapoi: pagina Pionex suprascrie mereu discul",
+   "fisier": "scripts/lib/tura-retea.mjs",
+   "cauta": "h.set(t, maiPlina(h.get(t), r)); if (t < cea)",
+   "pune": "h.set(t, r); if (t < cea)"
+  },
+  {
+   "nume": "aduInapoi: la egalitate câștigă pagina (argumente inversate)",
+   "fisier": "scripts/lib/tura-retea.mjs",
+   "cauta": "h.set(t, maiPlina(h.get(t), r)); if (t < cea)",
+   "pune": "h.set(t, maiPlina(r, h.get(t))); if (t < cea)"
+  },
+  {
+   "nume": "citesteBare: ultima copie câștigă (istoric-1h înghețat)",
+   "fisier": "retea/date.mjs",
+   "cauta": "h.set(Number(r.time), maiPlina(h.get(Number(r.time)), r));",
+   "pune": "h.set(Number(r.time), r);"
+  },
+  {
+   "nume": "citesteBare: la egalitate câștigă cea citită a doua",
+   "fisier": "retea/date.mjs",
+   "cauta": "return ve === null || vn > ve ? n : e; };",
+   "pune": "return ve === null || vn >= ve ? n : e; };"
+  }
+ ]
+}

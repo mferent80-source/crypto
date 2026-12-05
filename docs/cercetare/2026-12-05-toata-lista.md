@@ -134,3 +134,20 @@ Forma unui rând: `- zz.LL.aaaa HH:mm:ss · <pasul> · <rezultatul>` (ora din ce
 - Altfel, rA și rB = randamentul brut al monedei (fără semn, fără cost). **Dezacord = |rA − rB| > 0,1 pp.** Rata falsă pe date: 0 din 15.482 de perechi curate (limita de 95% ≈ 0,02%, optimistă: perechile nu sunt independente). Pragul prinde 21 din 22 de bare neîncheiate din eșantionul extins (3 pp ar fi prins 9).
 - Pe pagină: în fișă, mereu când există perechi măsurate („Acordul surselor: X din Y notări cu același randament…”); în celulă, eticheta „SURSELE DIFERĂ” doar când există cel puțin un dezacord, cu monedele. În jurnalul colectorului: un rând la fiecare tură cu dezacord.
 - Ce NU face: nu schimbă niciun registru, niciun verdict, nicio cifră a lui porn2 sau a „toată lista”. Reparația căii porn2 (barele neîncheiate) e o hotărâre separată, a LUI.
+
+## 9. Acordul pe toată ora și reparația căii porn2 (v100.407, scris 05.12.2026 15:19, după calibrare, înainte de livrare)
+
+**De ce.** § 8 compara doar randamentul din închideri. O oră salvată neîncheiată poate avea aceeași închidere și alt maxim / volum (ICP 26.11 00:00) - nevăzută. Cauza barelor neîncheiate e găsită: trei ture ale colectorului (profilul, probabilitățile, rețeaua) scriau pe disc și ora abia începută din pagina cea nouă (60M fără endTime, uneori din memoria serverului, 90 s).
+
+**Calibrarea (copia VPS din 05.12, doar citită).** 658 de perechi monedă × zi 06:00Z cu ore în ambele căi: cu pragurile de mai jos, **o singură** pereche are ora diferită (MEME 26.11, ieșirea 03.12 06:00 = bara neîncheiată cunoscută). Pe toate orele comune, doar barele stricate cunoscute; restul identice.
+
+**Regula (acordul).**
+- Pe cele două ore folosite (intrare și ieșire), dacă ambele surse dau deschidere / maxim / minim: abaterea relativă > 0,1% pe oricare dintre deschidere / maxim / minim / închidere, sau > 1% pe volum (doar dacă ambele îl au; calea porn2 nu-l are) ⇒ notarea intră în „ore diferite” (`bareDiferite`), separat de dezacordurile de randament din § 8, care rămân neschimbate.
+- O sursă fără deschidere / maxim / minim ⇒ se compară doar randamentul, ca în § 8.
+- Unde se vede: fraza din fișă („· K cu bara diferită (aceeași oră, alte valori)”), ruta (numărul și primele 10 ore, curățate) și jurnalul colectorului („toată lista: ORELE DIFERĂ la …”). Eticheta „SURSELE DIFERĂ” din celulă rămâne doar pentru dezacordul de randament.
+
+**Regula (pe disc).** Pe disc ajung doar orele încheiate: ora + 1 h + 150 s ≤ momentul cererii paginii celei noi (90 s memoria serverului + 60 s ceasul). Când două fișiere au aceeași oră, câștigă cea cu volumul mai mare - doar în datele rețelei (`tura-retea`, `retea/date.mjs`); `bare1h` (porn2) și `grid-calcul.js` neatinse.
+
+**Reparația o singură dată (`scripts/repara-bare-neincheiate.mjs`), doar cu hotărârea LUI.** Pe copie: 142 de ore suspecte pe 92 de monede (ruptură 50 · diferă de pionex-1h 25 · scrisă în curs 67); 64 reparabile din pionex-1h, 78 de cerut la Pionex cu endTime. MEME 26.11 → 03.12 pe calea porn2: +83,3% înainte, **+79,2% după** (cât dă și pionex-1h). Rulată pe VPS doar cu colectorul oprit, sarcina de pornire dezactivată și backup recitit; termen: înainte de 10.12 07:00Z (MEME 03.12 iese din fereastra de 7 zile a lui porn2).
+
+**Ce NU face.** Nu schimbă nicio regulă de verdict, niciun prag al lui porn2 sau al „toată lista”. După reparație, cifrele lui porn2 se pot mișca acolo unde judecau pe o oră neîncheiată (MEME 26.11: −4,1 pp) - e cifra corectă, nu o regulă nouă.

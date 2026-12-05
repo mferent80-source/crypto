@@ -5,21 +5,23 @@
 // deps: { acum, stare, forta, eNoapte(t), ziRo(t), simboluri, cereKlines(simbol, end), pauza(ms), citesteOre(s), scrieOre(s, rânduri),
 //         boti() -> [JurnalTrade + simbol], scrieBoti(l), porneste() -> Promise<{cod, minute}>, citesteModele(), trimite, jurnal, scrieStare(st),
 //         v101.64 (L2, opționale): tickereZile() -> [ticker], cereZile(ticker) -> {randuri}, scrieZile(ticker, randuri), tradeuri() -> perechile închise, scrieTradeuri(l) }
+import { maiPlina } from "./bare-incheiate.mjs";   /* v100.407 (R2) */
 const ORA = 3600000, ZILE = 400, PAGINI = 300, ZILE_PE_NOAPTE = 40;   // v101.64 (L2): cel mult 40 de tickere cu bare zilnice pe noapte (o cerere Yahoo pe ticker)
 function cate(n, sg, pl) { if (typeof TextRo !== "undefined" && TextRo.cate) return TextRo.cate(n, sg, pl); var k = Math.round(Number(n)), r = Math.abs(k) % 100; return !isFinite(k) ? "— " + pl : k === 1 ? "1 " + sg : k + (r >= 20 || (r === 0 && Math.abs(k) >= 100) ? " de " : " ") + pl; }
 const tBara = (r) => Number(r && r.time);
-// rândurile de pe disc (depozitul de 400 de zile + istoric-1h): fără dubluri (cel de mai târziu în listă câștigă - istoric-1h e mai proaspăt),
-// în ordinea timpului, cel mult ZILE + 30 de zile (revizia finală, I4)
+/* rândurile de pe disc (depozitul de 400 de zile + istoric-1h): fără dubluri, în ordinea timpului, cel mult ZILE + 30 de zile (revizia finală, I4).
+   v100.407 (R2): din două copii ale aceleiași ore rămâne cea cu volumul mai mare (înainte câștiga cea de mai târziu în listă, adică
+   istoric-1h - și o bară înghețată acolo, volum 18,2, bătea bara încheiată din depozit); la egalitate rămâne prima */
 export function uneste(randuri, acum) {
   const h = new Map(), de = acum - (ZILE + 30) * 24 * ORA;
-  for (const r of Array.isArray(randuri) ? randuri : []) { const t = tBara(r); if (Number.isFinite(t) && t >= de) h.set(t, r); }
+  for (const r of Array.isArray(randuri) ? randuri : []) { const t = tBara(r); if (Number.isFinite(t) && t >= de) h.set(t, maiPlina(h.get(t), r)); }   /* v100.407 (R2): volumul mai mare câștigă */
   return [...h.values()].sort((a, b) => tBara(a) - tBara(b));
 }
 // paginile mai vechi până la ~400 de zile (sau până spune Pionex că nu mai are: MARKET_INVALID_TIME / pagină goală), plus pagina cea
 // mai nouă; ce era pe disc rămâne; buget.pagini scade cu fiecare cerere
 export async function aduInapoi(simbol, vechi, d, buget) {
   const h = new Map(); let cea = Infinity;
-  const pune = (r) => { const t = tBara(r); if (Number.isFinite(t)) { h.set(t, r); if (t < cea) cea = t; } };
+  const pune = (r) => { const t = tBara(r); if (Number.isFinite(t)) { h.set(t, maiPlina(h.get(t), r)); if (t < cea) cea = t; } };   /* v100.407 (R2): rămâne copia cu volumul mai mare, de pe disc sau din pagina Pionex; la egalitate, cea de pe disc */
   for (const r of Array.isArray(vechi) ? vechi : []) pune(r);
   const ia = async (end) => {
     buget.pagini--; const k = await d.cereKlines(simbol, end), r = k && k.data && Array.isArray(k.data.klines) ? k.data.klines : null;

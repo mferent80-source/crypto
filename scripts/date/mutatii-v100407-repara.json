@@ -1,0 +1,198 @@
+{
+ "_nota": "v100.407 R3 (05.12.2026, el: „fa idei”): greșeli plantate dinadins în scripts/repara-bare-neincheiate.mjs - detecția (continuitate, regula de închidere a pionex-1h, abaterea relativă, „scrisă în curs”), motivul principal și numărătorile, înlocuirea (volum ≥, ambele fișiere, folderul ore/ al copiilor), --scrie, refuzurile (backup, colector viu la pornire și înainte de scriere, fișier schimbat între timp), --pionex (endTime, 401 oprește, MARJA_CEAS), mtime-ul păstrat (C7); fiecare trebuie prinsă de proba v100.407-repara",
+ "proba": "scripts/proba-v100407-repara.mjs",
+ "mutatii": [
+  {
+   "nume": "continuitate inversată (acuză barele care se leagă)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (urm && diferit(r.close, urm.open)) motive.push(\"continuitate\");",
+   "pune": "if (urm && !diferit(r.close, urm.open)) motive.push(\"continuitate\");"
+  },
+  {
+   "nume": "continuitate doar în același fișier (bara următoare din celălalt fișier uitată)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "const urm = harti.get(k).get(t + H) || harti.get(alta).get(t + H);",
+   "pune": "const urm = harti.get(k).get(t + H);"
+  },
+  {
+   "nume": "toleranța 1e-5 în loc de 1e-9 (abaterea de 1e-6 trece drept egală)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "export const TOLERANTA = 1e-9;",
+   "pune": "export const TOLERANTA = 1e-5;"
+  },
+  {
+   "nume": "pionex-1h: bara încă în curs luată drept adevăr (fără + 1 h)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "t + H + MARJA_CEAS <= pionexPana) adevar.set(t, b);",
+   "pune": "t + MARJA_CEAS <= pionexPana) adevar.set(t, b);"
+  },
+  {
+   "nume": "pionex-1h: < în loc de ≤ la granița de închidere",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "t + H + MARJA_CEAS <= pionexPana) adevar.set(t, b);",
+   "pune": "t + H + MARJA_CEAS < pionexPana) adevar.set(t, b);"
+  },
+  {
+   "nume": "pionex-1h fără marja C8 (bara prinsă în primele secunde ale orei următoare luată drept adevăr)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "t + H + MARJA_CEAS <= pionexPana) adevar.set(t, b);",
+   "pune": "t + H <= pionexPana) adevar.set(t, b);"
+  },
+  {
+   "nume": "sfatul „rulează din nou” fără ora barei (ceasul de acum în loc de time + 1 h + MARJA_CEAS)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "rulează din nou după \" + new Date(t + H + MARJA_CEAS)",
+   "pune": "rulează din nou după \" + new Date(acum + MARJA_CEAS)"
+  },
+  {
+   "nume": "bara identică cu pionex-1h nu mai e iertată",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (p) { if (laFel(r, p)) continue; motive.push(\"pionex-1h\"); }",
+   "pune": "if (p && !laFel(r, p)) motive.push(\"pionex-1h\");"
+  },
+  {
+   "nume": "scrisă în curs: ≤ în loc de < la graniță",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "mt > 0 && mt < ultima + H + MARJA_CEAS;",
+   "pune": "mt > 0 && mt <= ultima + H + MARJA_CEAS;"
+  },
+  {
+   "nume": "scrisă în curs: MARJA_CEAS uitată",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "mt > 0 && mt < ultima + H + MARJA_CEAS;",
+   "pune": "mt > 0 && mt < ultima + H;"
+  },
+  {
+   "nume": "scrisă în curs: orice bară a fișierului, nu doar ultima",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (inCurs && t === ultima) motive.push(\"scrisă în curs\");",
+   "pune": "if (inCurs) motive.push(\"scrisă în curs\");"
+  },
+  {
+   "nume": "scrisă în curs: mtime-ul fișierului ore folosit și pentru istoric-1h",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "inCurs = scrisaInCurs(ultima, mtime && mtime[k]);",
+   "pune": "inCurs = scrisaInCurs(ultima, mtime && mtime.ore);"
+  },
+  {
+   "nume": "ordinea motivelor: scrisă în curs înaintea pionex-1h",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "export const MOTIVE = [\"continuitate\", \"pionex-1h\", \"scrisă în curs\"];",
+   "pune": "export const MOTIVE = [\"continuitate\", \"scrisă în curs\", \"pionex-1h\"];"
+  },
+  {
+   "nume": "motivul principal = ULTIMUL (detecția)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "motiv: g.motive[0] })));",
+   "pune": "motiv: g.motive[g.motive.length - 1] })));"
+  },
+  {
+   "nume": "motivul principal = ULTIMUL (repararea)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "sursa = g.adevar ? \"pionex-1h\" : \"Pionex endTime\", motiv = g.motive[0];",
+   "pune": "sursa = g.adevar ? \"pionex-1h\" : \"Pionex endTime\", motiv = g.motive[g.motive.length - 1];"
+  },
+  {
+   "nume": "numărătoarea pe toate motivele, nu pe cel principal",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "lista.filter((x) => x.motiv === m).length",
+   "pune": "lista.filter((x) => x.motive.includes(m)).length"
+  },
+  {
+   "nume": "volumul inversat (înlocuiește doar când sursa are volum MAI MIC)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (Number(src.volume) < Number(arr[i].volume))",
+   "pune": "if (Number(src.volume) > Number(arr[i].volume))"
+  },
+  {
+   "nume": "doar fișierul ore reparat (istoric-1h uitat)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "[\"ore\", x.ore, path.join(dOre, x.f), oreRel], [\"istoric-1h\", x.istoric, path.join(dIst, x.f), \"istoric-1h\"]];",
+   "pune": "[\"ore\", x.ore, path.join(dOre, x.f), oreRel]];"
+  },
+  {
+   "nume": "bara deja corectă din celălalt fișier rescrisă (laFel scos)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (i < 0 || laFel(arr[i], src)) continue;",
+   "pune": "if (i < 0) continue;"
+  },
+  {
+   "nume": "folderul ore/ al copiilor uitat (doar retea/ore)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": ": fs.existsSync(path.join(dir, \"ore\")) ? \"ore\" : null;",
+   "pune": ": null;"
+  },
+  {
+   "nume": "planul scrie și fără --scrie",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (!a.scrie) { log(",
+   "pune": "if (false) { log("
+  },
+  {
+   "nume": "backup fără folderele cerute doar avertizat, nu refuzat",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (!vb.ok) { log(\"REFUZ: \" + vb.motiv); return 2; }",
+   "pune": "if (!vb.ok) log(\"AVERTISMENT: \" + vb.motiv);"
+  },
+  {
+   "nume": "verificaBackup se oprește la primul folder găsit",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "while (poz + 512 <= marime && gasit.size < caut.length) {",
+   "pune": "while (poz + 512 <= marime && gasit.size < 1) {"
+  },
+  {
+   "nume": "bătaia colectorului proaspătă 10 ore în loc de 10 minute",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "const PID_PROASPAT_MS = 10 * 60000;",
+   "pune": "const PID_PROASPAT_MS = 10 * 3600000;"
+  },
+  {
+   "nume": "colectorul neverificat la pornire (doar înainte de scriere)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (viu) { log(\"REFUZ: colectorul pare",
+   "pune": "if (false && viu) { log(\"REFUZ: colectorul pare"
+  },
+  {
+   "nume": "colectorul neverificat DIN NOU înainte de scriere",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (viuAcum) {",
+   "pune": "if (false && viuAcum) {"
+  },
+  {
+   "nume": "dimensiunea schimbată între citire și scriere ignorată",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": " || acum.size !== inainte.size) { schimbate.add(fis); continue; }",
+   "pune": ") { schimbate.add(fis); continue; }"
+  },
+  {
+   "nume": "fișierele schimbate inversate în socoteala reparatelor",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "const ramase = r.fisiere.filter(([fis]) => schimbate.has(fis));",
+   "pune": "const ramase = r.fisiere.filter(([fis]) => !schimbate.has(fis));"
+  },
+  {
+   "nume": "endTime = ora barei, nu sfârșitul ei (ultima bară lipsește din răspuns)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "endTime: String(tMax + H) })",
+   "pune": "endTime: String(tMax) })"
+  },
+  {
+   "nume": "401 nu mai oprește cererile următoare (break scos)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "restul cererilor nu mai pleacă\"); break; }",
+   "pune": "restul cererilor nu mai pleacă\"); }"
+  },
+  {
+   "nume": "MARJA_CEAS uitată la barele cerute cu endTime",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (t + H + MARJA_CEAS <= acum) bare.set",
+   "pune": "if (t + H <= acum) bare.set"
+  },
+  {
+   "nume": "mtime-ul vechi nu mai e pus la loc (ultima bară în curs neînlocuită se pierde la rularea următoare)",
+   "fisier": "scripts/repara-bare-neincheiate.mjs",
+   "cauta": "if (u !== undefined && !inlocuite.has(fis + \"|\" + u)) fs.utimesSync(fis, new Date(), inainte.mtimeMs / 1000);",
+   "pune": "/* mtime-ul nou rămâne */"
+  }
+ ]
+}

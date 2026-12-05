@@ -131,8 +131,8 @@
   {
    "nume": "data în textul rău inversată",
    "fisier": "scripts/lib/acord-surse.mjs",
-   "cauta": "String(x.zi).slice(8, 10) + \".\" + String(x.zi).slice(5, 7)",
-   "pune": "String(x.zi).slice(5, 7) + \".\" + String(x.zi).slice(8, 10)"
+   "cauta": "String(x.zi).slice(8, 10) + \".\" + String(x.zi).slice(5, 7) + \" (\" + pct(x.a)",
+   "pune": "String(x.zi).slice(5, 7) + \".\" + String(x.zi).slice(8, 10) + \" (\" + pct(x.a)"
   },
   {
    "nume": "textul fără dezacorduri",
@@ -227,14 +227,14 @@
   {
    "nume": "ruta: simbolul rândului necurățat",
    "fisier": "functions/api/istoric-bot.js",
-   "cauta": "&&/^[A-Z0-9]{1,20}_USDT_PERP$/.test(String(z.s))).slice(0,10)",
-   "pune": ").slice(0,10)"
+   "cauta": "&&/^[A-Z0-9]{1,20}_USDT_PERP$/.test(String(z.s))).slice(0,10).map(z=>({zi:z.zi,s:z.s,a:",
+   "pune": ").slice(0,10).map(z=>({zi:z.zi,s:z.s,a:"
   },
   {
    "nume": "ruta: textul acordului necurățat",
    "fisier": "functions/api/istoric-bot.js",
-   "cauta": "text:typeof x.text===\"string\"?x.text.slice(0,400):null});",
-   "pune": "text:x.text});"
+   "cauta": "text:typeof x.text===\"string\"?x.text.slice(0,400):null,",
+   "pune": "text:x.text,"
   },
   {
    "nume": "pagina: „SURSELE DIFERĂ” lipsă",

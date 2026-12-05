@@ -132,6 +132,8 @@ async function turaSugestiiPas(d) {
     try {
       urm.pornTot.acord = AS.acordSurse(TL.zile(), { bareA: TL.bare, bareB: bare1hO, acum: d.acum, porn2: new Set(pa.nou.map((x) => x.zi + "|" + x.simbol)) });
       if (urm.pornTot.acord.diferite) d.jurnal("toată lista: SURSELE DIFERĂ la " + cate(urm.pornTot.acord.diferite, "notare", "notări") + " - " + AS.listaRau(urm.pornTot.acord.rau) + " (pionex-1h față de barele lui porn2)");
+      /* v101.223 (Radar v100.407): aceeași oră cu alte valori (deschidere / maxim / minim / închidere) - o cale de date stricată chiar dacă randamentul iese la fel */
+      if (urm.pornTot.acord.bareDiferite) d.jurnal("toată lista: ORELE DIFERĂ la " + cate(urm.pornTot.acord.bareDiferite, "notare", "notări") + " - " + AS.listaBare(urm.pornTot.acord.bareRau) + " (pionex-1h față de barele lui porn2" + (urm.pornTot.acord.diferite ? ")" : ", același randament)"));
     } catch (e) { d.jurnal("toată lista: acordul surselor", e && e.message); }
   }
   const noi = rev.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "revenire" })).concat(sh.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "short" })))

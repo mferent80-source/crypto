@@ -299,7 +299,7 @@ await test("pagina: index.html (blocul în .tbCadru, scripturile înaintea app.j
   assert.match(SW, /const CACHE="crypto-radar-v100-(?:3(?:1[3-9]|[2-9]\d)|[4-9]\d\d)";/); assert.ok(SW.includes('"/lib/curba-stop.js","/lib/conteaza.js"'));
   assert.match(citeste("functions", "_shared", "versiune.js"), /VERSIUNE = "v100\.(?:3(?:1[3-9]|[2-9]\d)|[4-9]\d\d)"/);
   const BI = JSON.parse(citeste("BUILD_INFO.json")); assert.match(BI.version, /^v100\.(?:3(?:1[3-9]|[2-9]\d)|[4-9]\d\d)$/); assert.ok(BI.features.conteaza313 && BI.features.probe312);
-  const PK = JSON.parse(citeste("package.json")); assert.match(PK.version, /^100\.(?:3(?:1[3-9]|[2-9]\d)|[4-9]\d\d)\.0$/); assert.match(PK.scripts.test, /npm run test:v100312 && npm run test:v100313 && (?:npm run test:v100(?:3(?:1[4-9]|[2-9]\d)|[4-9]\d\d) && )*node scripts\/mutatii\.mjs --doar-tiparele/);
+  const PK = JSON.parse(citeste("package.json")); assert.match(PK.version, /^100\.(?:3(?:1[3-9]|[2-9]\d)|[4-9]\d\d)\.0$/); assert.match(PK.scripts.test, /npm run test:v100312 && npm run test:v100313 && (?:npm run test:v100(?:3(?:1[4-9]|[2-9]\d)|[4-9]\d\d)[a-z]? && )*node scripts\/mutatii\.mjs --doar-tiparele/);   /* v100.407: probele-surori ale unei versiuni poartă o literă (v100407r / s / a / l) */
 });
 await test("grafic: rândul „stopul tău” primește „24 h: ~N%” din stop-24 (cu „~”, e curba pieței); marginile rămân fără „~”", () => {
   const ctx = { console, Math, JSON, Number, String, Array, Object, RegExp, isFinite, Date, Intl };

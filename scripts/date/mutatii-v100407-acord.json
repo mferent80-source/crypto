@@ -1,0 +1,192 @@
+{
+ "_nota": "v100.407 / colector v101.223 (05.12.2026, el: „fa idei”, ideea 3): greșeli plantate dinadins în acordul surselor PE TOATĂ BARA - pragurile tauBara / tauVolum, compararea o/h/l/c/v, bareDiferite / bareRau și textul lor, listaBare (scripts/lib/acord-surse.mjs), mapper-ul bara(k) cu o/h/l/v (scripts/lib/toata-lista-disc.mjs), rândul de jurnal „ORELE DIFERĂ” (scripts/lib/tura-sugestii.mjs) și acT din ruta (functions/api/istoric-bot.js); fiecare trebuie prinsă de proba v100.407-acord",
+ "proba": "scripts/proba-v100407-acord.mjs",
+ "mutatii": [
+  {
+   "nume": "pragul barei de 1% în loc de 0,1%",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "tauBara: 0.001,",
+   "pune": "tauBara: 0.01,"
+  },
+  {
+   "nume": "pragul volumului de 10% în loc de 1%",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "tauVolum: 0.01 }",
+   "pune": "tauVolum: 0.1 }"
+  },
+  {
+   "nume": "abaterea absolută, nu relativă",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "return m ? Math.abs(x - y) / m : 0;",
+   "pune": "return Math.abs(x - y);"
+  },
+  {
+   "nume": "plafonul bareRau cu ≤ (11 în loc de 10)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (bareRau.length < ACORD.raiMax)",
+   "pune": "if (bareRau.length <= ACORD.raiMax)"
+  },
+  {
+   "nume": "minimul (l) uitat din comparare",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "const d = [\"o\", \"h\", \"l\", \"c\"].filter(",
+   "pune": "const d = [\"o\", \"h\", \"c\"].filter("
+  },
+  {
+   "nume": "garda o/h/l scoasă (sursa {t,c} comparată pe close)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "  if (![\"o\", \"h\", \"l\"].every((k) => fin(a[k]) && fin(b[k]))) return [];\n",
+   "pune": ""
+  },
+  {
+   "nume": "volumul necomparat deloc",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "  if (fin(a.v) && fin(b.v) && abate(a.v, b.v) > ACORD.tauVolum) d.push(\"v\");\n",
+   "pune": ""
+  },
+  {
+   "nume": "volumul raportat drept close",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "ACORD.tauVolum) d.push(\"v\");",
+   "pune": "ACORD.tauVolum) d.push(\"c\");"
+  },
+  {
+   "nume": "bara de ieșire necomparată",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "d1 = campuriDiferite(a1, b1);",
+   "pune": "d1 = [];"
+  },
+  {
+   "nume": "doar intrarea numărată în bareDiferite",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (d0.length || d1.length) {",
+   "pune": "if (d0.length) {"
+  },
+  {
+   "nume": "bareDiferite disjunct de diferite (bara cu alt close nenumărată)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (d0.length || d1.length) {",
+   "pune": "if ((d0.length || d1.length) && Math.abs(ra - rb) <= ACORD.tau) {"
+  },
+  {
+   "nume": "bareDiferite nenumărat",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "        bareDiferite++;\n",
+   "pune": ""
+  },
+  {
+   "nume": "bareRau fără plafon",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (bareRau.length < ACORD.raiMax) bareRau.push(",
+   "pune": "bareRau.push("
+  },
+  {
+   "nume": "eticheta „intrare” pusă la ieșire",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "d0.length ? \"intrare: \" + d0.join(\", \")",
+   "pune": "d0.length ? \"ieșire: \" + d0.join(\", \")"
+  },
+  {
+   "nume": "golurile nefiltrate din câmpuri („intrare: h · ”)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "].filter(Boolean).join(\" · \") });",
+   "pune": "].join(\" · \") });"
+  },
+  {
+   "nume": "textul „cu bara diferită” scos",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "+ (bareDiferite ? \" · \" + bareDiferite + \" cu bara diferită (aceeași oră, alte valori)\" : \"\");",
+   "pune": "+ \"\";"
+  },
+  {
+   "nume": "textul barelor după listă (tăiat la 400 de semne)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "      + (bareDiferite ? \" · \" + bareDiferite + \" cu bara diferită (aceeași oră, alte valori)\" : \"\");   /* v100.407 */\n    const dif = (k) => \" · \" + diferite + \" diferă\" + (k ? \": \" + listaRau(rau.slice(0, k)) + (diferite > k ? \" și încă \" + (diferite - k) : \"\") : \"\");\n    let k = Math.min(3, rau.length);\n    while (k > 0 && (cap + dif(k)).length > ACORD.textMax) k--;\n    text = cap + (diferite ? dif(k) : \"\");",
+   "pune": "      + \"\";\n    const dif = (k) => \" · \" + diferite + \" diferă\" + (k ? \": \" + listaRau(rau.slice(0, k)) + (diferite > k ? \" și încă \" + (diferite - k) : \"\") : \"\");\n    let k = Math.min(3, rau.length);\n    while (k > 0 && (cap + dif(k)).length > ACORD.textMax) k--;\n    text = cap + (diferite ? dif(k) : \"\") + (bareDiferite ? \" · \" + bareDiferite + \" cu bara diferită (aceeași oră, alte valori)\" : \"\");"
+  },
+  {
+   "nume": "listaBare fără câmpuri",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "+ \" (\" + x.campuri + \")\").join(\", \")",
+   "pune": ").join(\", \")"
+  },
+  {
+   "nume": "maximul citit din low",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "h: nr(k && k.high)",
+   "pune": "h: nr(k && k.low)"
+  },
+  {
+   "nume": "volumul necitit în bară",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "v: nr(k && k.volume)",
+   "pune": "v: undefined"
+  },
+  {
+   "nume": "câmpurile lipsă păstrate ca undefined",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "    for (const n of [\"o\", \"h\", \"l\", \"v\"]) if (b[n] === undefined) delete b[n];\n",
+   "pune": ""
+  },
+  {
+   "nume": "câmpul gol citit ca 0",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "typeof x === \"string\" && x.trim() !== \"\" ? Number(x) : NaN",
+   "pune": "typeof x === \"string\" ? Number(x) : NaN"
+  },
+  {
+   "nume": "rândul ORELE DIFERĂ scos",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "if (urm.pornTot.acord.bareDiferite) d.jurnal(",
+   "pune": "if (false) d.jurnal("
+  },
+  {
+   "nume": "rândul orelor cu lista randamentelor",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "AS.listaBare(urm.pornTot.acord.bareRau)",
+   "pune": "AS.listaRau(urm.pornTot.acord.rau)"
+  },
+  {
+   "nume": "coada „același randament” inversată",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "(urm.pornTot.acord.diferite ? \")\" : \", același randament)\")",
+   "pune": "(urm.pornTot.acord.diferite ? \", același randament)\" : \")\")"
+  },
+  {
+   "nume": "bareDiferite oprit în rută",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "{bareDiferite:nr(x.bareDiferite),bareRau:",
+   "pune": "{bareRau:"
+  },
+  {
+   "nume": "cheile noi doar când lipsesc (condiție inversată)",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "x.bareDiferite!==undefined?",
+   "pune": "x.bareDiferite===undefined?"
+  },
+  {
+   "nume": "bareRau fără filtrul zi / simbol în rută",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "x.bareRau.filter(z=>z&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(z.zi))&&/^[A-Z0-9]{1,20}_USDT_PERP$/.test(String(z.s)))",
+   "pune": "x.bareRau.filter(z=>z)"
+  },
+  {
+   "nume": "bareRau fără plafonul de 10 în rută",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": ".slice(0,10).map(z=>({zi:z.zi,s:z.s,campuri:",
+   "pune": ".map(z=>({zi:z.zi,s:z.s,campuri:"
+  },
+  {
+   "nume": "câmpurile necurățate de < > în rută",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": ".replace(/[<>&\"']/g,\"\").slice(0,60)",
+   "pune": ".slice(0,60)"
+  },
+  {
+   "nume": "câmpurile tăiate iar la 40 de semne în rută (cel mai lung text real are 46)",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "z.campuri).replace(/[<>&\"']/g,\"\").slice(0,60)",
+   "pune": "z.campuri).replace(/[<>&\"']/g,\"\").slice(0,40)"
+  }
+ ]
+}

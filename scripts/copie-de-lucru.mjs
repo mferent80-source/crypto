@@ -216,6 +216,21 @@ export function probeAcoperite(copie, rad) {
   try { return !!AE && AE.PROBE_ECRAN.every((p) => AE.stare(copie, p.fisier).laZi && AE.amprenta(copie, p.fisier) === AE.amprenta(rad, p.fisier)); } catch { return false; }
 }
 const SANATATE = "http://127.0.0.1:8788/api/market?type=health";
+/* v100.407 (ideea 2, el: „fa idei”): când copia atinge public/ și 8788 servește alt cod, poarta de dinaintea împingerii SARE probele de ecran și livrarea
+   împingea oricum (doar un avertisment în „REZULTAT”). Acum livreaza întreabă health-ul ÎNAINTE de rebase / npm test: altă versiune decât copia sau
+   niciun răspuns ⇒ se oprește, fără să atingă nimic. COPIE_FARA_ECRAN=1 o lasă să meargă ca înainte (cu avertismentul porții). COPIE_SANATATE_URL: doar
+   probele uneltei (un server de sănătate de probă). Probă: scripts/proba-v100407-livrare.mjs */
+const SANATATE_LIVRARE = process.env.COPIE_SANATATE_URL || SANATATE;
+export function verdictServerEcran(o) {
+  o = o || {};
+  if (!o.atinsePublic || (o.copie && o.servit === o.copie)) return null;
+  const cum = (o.servit ? "serverul de pe 8788 servește " + o.servit : "serverul de pe 8788 nu răspunde") + ", copia are " + (o.copie || "?");
+  if (o.faraEcran) return { opreste: false, text: "⚠ COPIE_FARA_ECRAN=1: livrez deși " + cum + " — poarta de dinaintea împingerii va sări probele de ecran." };
+  /* revizia v100.407: pe 8788 e chiar serverul COPIEI (procesele cu starea ei), rămas pe Functions vechi ⇒ „server <nume>” n-ar repara nimic (zice „rulează deja”) */
+  if (o.serverulCopiei) return { opreste: true, motiv: cum + ": e serverul copiei " + o.nume + ", dar n-a luat Functions de acum" + (o.reconstruit ? " nici după reconstruirea Worker-ului" : "")
+    + " — repornește-l: node scripts/copie-de-lucru.mjs server " + o.nume + " --opreste, apoi node scripts/copie-de-lucru.mjs server " + o.nume };
+  return { opreste: true, motiv: cum + ": pornește-l cu node scripts/copie-de-lucru.mjs server " + o.nume };
+}
 function wranglerDin(dir) { return (String(JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts?.dev || "").match(/wrangler@[\d.]+/) || ["wrangler@4.137.0"])[0]; }
 // v100.377: serverul unei copii rulează Worker-ul construit O DATĂ, la pornire ⇒ Functions schimbate apoi în copie nu se văd pe el (pe 21.11 pozele și probele de
 // rută au mers pe Functions vechi). Reconstruit în worker-local al copiei, wrangler îl reîncarcă singur (ca în principal, v100.213).
@@ -223,10 +238,11 @@ function construiesteWorkerulCopiei(dest, nume, faraAsteptare) {
   const wr = wranglerDin(dest);
   scrie(`Reconstruiesc Worker-ul copiei ${nume} (worker-local, ${wr}), ca serverul ei să ia Functions de acum…`);
   if (!ruleaza(dest, "npx", ["--yes", wr, "pages", "functions", "build", "functions", "--outdir", "worker-local", "--compatibility-date=2026-01-01"])) return false;
-  if (faraAsteptare) return true;
-  const ast = versiuneaAsteptata(dest), r = asteaptaVersiunea(ast, SANATATE, 20);
+  if (faraAsteptare) return { v: null };
+  /* revizia v100.407: întoarce health-ul citit după reconstruire (verificarea din livreaza îl folosește); adresa de probă doar în probele uneltei */
+  const ast = versiuneaAsteptata(dest), r = asteaptaVersiunea(ast, SANATATE_LIVRARE, 20);
   scrie(r.ok ? `Serverul 8788 răspunde cu numărul de versiune al copiei: health ${r.v} (fișierele nu se compară aici; poarta de dinaintea împingerii o face).` : `(serverul 8788 nu servește copia asta sau n-a reîncărcat încă: health ${r.v || "fără răspuns"}, copia are ${ast})`);
-  return true;
+  return { v: r.v };
 }
 function functiiCopie(nume) {
   const dest = caleCopie(nume);
@@ -334,6 +350,24 @@ function livreazaPasi(nume, s) {
   const f = git(dest, "fetch", "origin"); if (!f.ok) { scrie(`git fetch a picat: ${f.err}`); return 1; }
   const inainte = Number(git(dest, "rev-list", "--count", "origin/main..HEAD").out || 0);
   if (!inainte) { scrie("Nimic de livrat: copia n-are commit-uri peste origin/main."); return 1; }
+  /* v100.407 (ideea 2): public/ atins ⇒ 8788 trebuie să servească versiunea copiei, altfel poarta sare probele de ecran; verificat ÎNAINTE de rebase */
+  const schimbate = git(dest, "diff", "--name-only", "origin/main...HEAD").out.split(/\r?\n/).filter(Boolean), atinsePublic = schimbate.some((x) => x.startsWith("public/"));
+  /* revizia v100.407: Functions atinse ⇒ Worker-ul copiei reconstruit ÎNAINTEA verificării (doar dacă are deja unul: serverul copiei a fost pornit; nu atinge
+     git), iar verificarea citește health-ul de DUPĂ reconstruire. Altfel serverul copiei pornit cu Functions vechi oprea pe nedrept o livrare bună. */
+  const cuWorker = fs.existsSync(path.join(dest, "worker-local")) && fs.existsSync(path.join(dest, "radar-local.toml"));
+  let reconstruit = false, servit = null;
+  if (cuWorker && schimbate.some((x) => x.startsWith("functions/"))) {
+    const w = construiesteWorkerulCopiei(dest, nume);
+    if (!w) { scrie("Construirea Worker-ului copiei a PICAT — nimic publicat."); s.motiv = "construirea Worker-ului copiei a picat"; return 1; }
+    reconstruit = true; servit = w.v;
+  } else if (atinsePublic) servit = versiuneaServerului(SANATATE_LIVRARE);
+  const copie = versiuneaAsteptata(dest), faraEcran = process.env.COPIE_FARA_ECRAN === "1";
+  /* serverul de pe 8788 e chiar al copiei (procesele cu starea ei)? ⇒ mesajul spune „repornește-l”, nu „server <nume>” */
+  const serverulCopiei = atinsePublic && !faraEcran && !(copie && servit === copie) && proceseServer(dest).length > 0;
+  const ve = verdictServerEcran({ atinsePublic, servit, copie, nume, faraEcran, serverulCopiei, reconstruit });
+  if (ve && ve.opreste) { scrie(`Copia atinge public/, dar ${ve.motiv} — poarta de dinaintea împingerii ar sări probele de ecran, deci nu livrez (copia neatinsă). Ocolire, doar dacă știi de ce: COPIE_FARA_ECRAN=1.`); s.motiv = ve.motiv; return 1; }
+  if (ve) scrie(ve.text);
+  const inainteDeRebase = git(dest, "rev-parse", "HEAD").out;
   const rb = git(dest, "rebase", "origin/main");
   if (!rb.ok) {
     const conf = git(dest, "diff", "--name-only", "--diff-filter=U").out;
@@ -345,7 +379,8 @@ function livreazaPasi(nume, s) {
   scrie(`Livrez ${inainte} commit(uri), ${atinse.length} fișiere. npm test…`);
   // v100.377: Functions atinse ⇒ Worker-ul copiei reconstruit ÎNAINTE de lanț (doar dacă are deja unul: serverul copiei a fost pornit), ca pașii care
   // întreabă serverul de pe 8788 să măsoare Functions de acum, nu pe cele de la pornirea serverului
-  if (atinse.some((x) => x.startsWith("functions/")) && fs.existsSync(path.join(dest, "worker-local")) && fs.existsSync(path.join(dest, "radar-local.toml"))) {
+  /* revizia v100.407: prima reconstruire s-a mutat înaintea verificării (sus); aici încă o dată DOAR dacă rebase-ul a adus Functions schimbate de alții */
+  if (atinse.some((x) => x.startsWith("functions/")) && fs.existsSync(path.join(dest, "worker-local")) && fs.existsSync(path.join(dest, "radar-local.toml")) && git(dest, "diff", "--name-only", inainteDeRebase, "HEAD", "--", "functions/").out) {
     if (!construiesteWorkerulCopiei(dest, nume)) { scrie("Construirea Worker-ului copiei a PICAT — nimic publicat."); s.motiv = "construirea Worker-ului copiei a picat"; return 1; }
   }
   if (!ruleaza(dest, "npm", ["test"])) { scrie("npm test a PICAT — nimic publicat."); s.motiv = "npm test a picat"; return 1; }

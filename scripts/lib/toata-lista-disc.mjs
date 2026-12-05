@@ -31,10 +31,18 @@ export function depoziteToataLista(o) {
     try { o.scrieAtomic(FJ, j); o.copieBak(FJ); } catch (e) { o.jurnal && o.jurnal("toată lista: judecate.json nescris", e && e.message); }
     return true;
   }
-  /* barele închise de 1 h ({t,c}, crescător) de pe disc; ținute în memorie cât trăiește obiectul (o tură), recitite după o cerere */
+  /* barele închise de 1 h ({t,o,h,l,c,v}, crescător) de pe disc; ținute în memorie cât trăiește obiectul (o tură), recitite după o cerere.
+     v100.407 (revizia 05.12, ideea 3): și o/h/l/v (doar pentru acordul surselor pe toată bara); un câmp lipsă / gol / necitibil lipsește din bară.
+     Filtrul și ordinea rămân pe t și c, ca înainte: registrul (rang-toata-lista.mjs) citește doar t și c ⇒ neschimbat (proba-v100407-acord.mjs, B8). */
+  const nr = (x) => { const v = typeof x === "number" ? x : typeof x === "string" && x.trim() !== "" ? Number(x) : NaN; return Number.isFinite(v) ? v : undefined; };
+  const bara = (k) => {
+    const b = { t: Number(k && k.time), o: nr(k && k.open), h: nr(k && k.high), l: nr(k && k.low), c: Number(k && k.close), v: nr(k && k.volume) };
+    for (const n of ["o", "h", "l", "v"]) if (b[n] === undefined) delete b[n];
+    return b;
+  };
   function bare(s) {
     if (cache.has(s)) return cache.get(s);
-    let v = []; try { const d = o.citesteBare(s), acum = ceas(); v = (d && Array.isArray(d.inchise) ? d.inchise : []).map((k) => ({ t: Number(k && k.time), c: Number(k && k.close) }))
+    let v = []; try { const d = o.citesteBare(s), acum = ceas(); v = (d && Array.isArray(d.inchise) ? d.inchise : []).map(bara)
       .filter((b) => Number.isFinite(b.t) && b.t > 0 && b.c > 0 && b.t + 3600000 <= acum).sort((a, b) => a.t - b.t); } catch { v = []; }
     cache.set(s, v); return v;
   }

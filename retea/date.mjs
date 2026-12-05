@@ -30,9 +30,14 @@ export function simboluri(rad) {
   return [...s].sort();
 }
 // barele unei monede: depozitul de 400 de zile unit cu cel de 185 (pe `time`, fără dubluri) -> GridCalcul.bare (ultima, în curs, scoasă)
+/* v100.407 (R2): din două copii ale aceleiași ore rămâne cea cu VOLUMUL mai mare (înainte câștiga istoric-1h, citit al doilea - și o bară
+   înghețată acolo, BTC 25.11 00:00 cu volum 18,2, bătea bara încheiată din depozit); la egalitate, sau când cea nouă n-are volum, rămâne
+   cea citită întâi. Aceeași regulă ca maiPlina din scripts/lib/bare-incheiate.mjs, scrisă aici pe loc: fișierul e în hash-ul antrenorilor */
+const volBara = (r) => { const x = r && r.volume; if (x === null || x === undefined || x === "") return null; const v = Number(x); return Number.isFinite(v) ? v : null; };
+const maiPlina = (e, n) => { if (e === undefined || e === null) return n; const ve = volBara(e), vn = volBara(n); if (vn === null) return e; return ve === null || vn > ve ? n : e; };
 export function citesteBare(rad, simbol, G) {
   const h = new Map();
-  for (const d of DIRS(rad)) { try { for (const r of JSON.parse(fs.readFileSync(path.join(d, simbol + ".json"), "utf8"))) if (r && Number.isFinite(Number(r.time))) h.set(Number(r.time), r); } catch {} }
+  for (const d of DIRS(rad)) { try { for (const r of JSON.parse(fs.readFileSync(path.join(d, simbol + ".json"), "utf8"))) if (r && Number.isFinite(Number(r.time))) h.set(Number(r.time), maiPlina(h.get(Number(r.time)), r)); } catch {} }
   return G.bare([...h.values()]);
 }
 // rândurile unei ținte pe o monedă: la fiecare 4 h, de la bara 720; o combinație (distanța / perechea / orizontul liniștii) pe rând,

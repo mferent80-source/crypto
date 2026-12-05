@@ -1,0 +1,186 @@
+{
+ "_nota": "v100.407 (05.12.2026, el: „fa idei”, ideea 2): greșeli plantate dinadins în livrarea din scripts/copie-de-lucru.mjs - verdictServerEcran (versiune diferită, fără răspuns, COPIE_FARA_ECRAN, serverul copiei / reconstruit), locul verificării (după fetch, înainte de rebase / npm test), reconstruirea Worker-ului copiei înaintea verificării și așteptarea health-ului, a doua reconstruire doar când rebase-ul aduce functions/; fiecare trebuie prinsă de proba v100.407-livrare",
+ "proba": "scripts/proba-v100407-livrare.mjs",
+ "mutatii": [
+  {
+   "nume": "versiunea egală nu mai iartă (oprește și când 8788 servește copia)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (!o.atinsePublic || (o.copie && o.servit === o.copie)) return null;",
+   "pune": "if (!o.atinsePublic) return null;"
+  },
+  {
+   "nume": "fără public/ atins tot oprește",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (!o.atinsePublic || (o.copie && o.servit === o.copie)) return null;",
+   "pune": "if ((o.copie && o.servit === o.copie)) return null;"
+  },
+  {
+   "nume": "copia fără versiune trece (null === null)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (!o.atinsePublic || (o.copie && o.servit === o.copie)) return null;",
+   "pune": "if (!o.atinsePublic || (o.servit === o.copie)) return null;"
+  },
+  {
+   "nume": "!== în loc de === la compararea versiunilor",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (!o.atinsePublic || (o.copie && o.servit === o.copie)) return null;",
+   "pune": "if (!o.atinsePublic || (o.copie && o.servit !== o.copie)) return null;"
+  },
+  {
+   "nume": "COPIE_FARA_ECRAN oprește totuși",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (o.faraEcran) return { opreste: false, text:",
+   "pune": "if (o.faraEcran) return { opreste: true, text:"
+  },
+  {
+   "nume": "ordinea inversată: serverul copiei judecat înaintea ocolirii COPIE_FARA_ECRAN",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (o.faraEcran) return { opreste: false, text:",
+   "pune": "if (o.faraEcran && !o.serverulCopiei) return { opreste: false, text:"
+  },
+  {
+   "nume": "serverul copiei ignorat (mesajul zice „server <nume>”, care ar răspunde „rulează deja”)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (o.serverulCopiei) return { opreste: true, motiv:",
+   "pune": "if (false && o.serverulCopiei) return { opreste: true, motiv:"
+  },
+  {
+   "nume": "„nici după reconstruire” niciodată scris",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "(o.reconstruit ? \" nici după reconstruirea Worker-ului\" : \"\")",
+   "pune": "(false ? \" nici după reconstruirea Worker-ului\" : \"\")"
+  },
+  {
+   "nume": "sfatul fără --opreste (repornirea nu oprește serverul vechi)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "\" --opreste, apoi node scripts/copie-de-lucru.mjs server \" + o.nume };",
+   "pune": "\", apoi node scripts/copie-de-lucru.mjs server \" + o.nume };"
+  },
+  {
+   "nume": "adresa de sănătate fără COPIE_SANATATE_URL",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const SANATATE_LIVRARE = process.env.COPIE_SANATATE_URL || SANATATE;",
+   "pune": "const SANATATE_LIVRARE = SANATATE;"
+  },
+  {
+   "nume": "public/ atins doar când TOATE fișierele sunt în public/ (some → every)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "atinsePublic = schimbate.some((x) => x.startsWith(\"public/\"));",
+   "pune": "atinsePublic = schimbate.every((x) => x.startsWith(\"public/\"));"
+  },
+  {
+   "nume": "health-ul întrebat pe 8788 fix, nu pe adresa livrării",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "} else if (atinsePublic) servit = versiuneaServerului(SANATATE_LIVRARE);",
+   "pune": "} else if (atinsePublic) servit = versiuneaServerului(SANATATE);"
+  },
+  {
+   "nume": "versiunea copiei citită din principal",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const copie = versiuneaAsteptata(dest), faraEcran",
+   "pune": "const copie = versiuneaAsteptata(RAD), faraEcran"
+  },
+  {
+   "nume": "COPIE_FARA_ECRAN citit ca „true” în loc de „1”",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "faraEcran = process.env.COPIE_FARA_ECRAN === \"1\";",
+   "pune": "faraEcran = process.env.COPIE_FARA_ECRAN === \"true\";"
+  },
+  {
+   "nume": "oprirea scoasă (doar scrie, livrează oricum)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (ve && ve.opreste) { scrie(",
+   "pune": "if (ve && ve.opreste && false) { scrie("
+  },
+  {
+   "nume": "oprirea fără motiv în REZULTAT",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "s.motiv = ve.motiv; return 1; }",
+   "pune": "return 1; }"
+  },
+  {
+   "nume": "oprirea întoarce 0 (succes)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "s.motiv = ve.motiv; return 1; }",
+   "pune": "s.motiv = ve.motiv; return 0; }"
+  },
+  {
+   "nume": "avertismentul COPIE_FARA_ECRAN nescris",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (ve) scrie(ve.text);",
+   "pune": ""
+  },
+  {
+   "nume": "cuWorker inversat (reconstruiește doar copiile FĂRĂ worker-local)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const cuWorker = fs.existsSync(path.join(dest, \"worker-local\")) &&",
+   "pune": "const cuWorker = !fs.existsSync(path.join(dest, \"worker-local\")) &&"
+  },
+  {
+   "nume": "prima reconstruire doar când e atins public/ (nu functions/)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (cuWorker && schimbate.some((x) => x.startsWith(\"functions/\"))) {",
+   "pune": "if (cuWorker && atinsePublic) {"
+  },
+  {
+   "nume": "reconstruirea dinaintea verificării scoasă",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const w = construiesteWorkerulCopiei(dest, nume);",
+   "pune": "const w = { v: null };"
+  },
+  {
+   "nume": "reconstruirea fără așteptarea health-ului (faraAsteptare = true)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const w = construiesteWorkerulCopiei(dest, nume);",
+   "pune": "const w = construiesteWorkerulCopiei(dest, nume, true);"
+  },
+  {
+   "nume": "reconstruit uitat (câmpul rămâne false)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "reconstruit = true; servit = w.v;",
+   "pune": "servit = w.v;"
+  },
+  {
+   "nume": "reconstruit nedat verdictului",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "serverulCopiei, reconstruit });",
+   "pune": "serverulCopiei });"
+  },
+  {
+   "nume": "așteptarea după reconstruire pe 8788 fix, nu pe adresa livrării",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "r = asteaptaVersiunea(ast, SANATATE_LIVRARE, 20);",
+   "pune": "r = asteaptaVersiunea(ast, SANATATE, 20);"
+  },
+  {
+   "nume": "după reconstruire întoarce versiunea copiei fără s-o citească",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "return { v: r.v };",
+   "pune": "return { v: ast };"
+  },
+  {
+   "nume": "serverul copiei presupus fără să caute procesele",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "&& proceseServer(dest).length > 0;",
+   "pune": ";"
+  },
+  {
+   "nume": "a doua reconstruire mereu (condiția rebase-ului scoasă)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "&& git(dest, \"diff\", \"--name-only\", inainteDeRebase, \"HEAD\", \"--\", \"functions/\").out) {",
+   "pune": ") {"
+  },
+  {
+   "nume": "a doua reconstruire niciodată",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "if (atinse.some((x) => x.startsWith(\"functions/\")) && fs.existsSync(path.join(dest, \"worker-local\"))",
+   "pune": "if (false && atinse.some((x) => x.startsWith(\"functions/\")) && fs.existsSync(path.join(dest, \"worker-local\"))"
+  },
+  {
+   "nume": "„înainte de rebase” citit din origin/main (prinde și Functions proprii)",
+   "fisier": "scripts/copie-de-lucru.mjs",
+   "cauta": "const inainteDeRebase = git(dest, \"rev-parse\", \"HEAD\").out;",
+   "pune": "const inainteDeRebase = git(dest, \"rev-parse\", \"origin/main\").out;"
+  }
+ ]
+}

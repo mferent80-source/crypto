@@ -178,13 +178,15 @@ await test("🔑 P1 pagina: „SURSELE DIFERĂ” în celula porn doar la dezaco
   assert.equal(fr(null), null); assert.equal(fr({ text: 5 }), null);
   assert.match(src, /\.concat\(urmT && sugAcordFisa\(urmT\.acord\) \? \[sugAcordFisa\(urmT\.acord\)\] : \[\]\)/);
 });
-await test("🔑 V1 versiunile: v100.406 / colector v101.222 peste tot; v100.405 rămâne în BUILD_INFO (li405)", () => {
-  assert.match(citeste("functions", "_shared", "versiune.js"), /export const VERSIUNE = "v100\.406";/);
-  assert.equal(JSON.parse(citeste("package.json")).version, "100.406.0");
-  assert.match(citeste("public", "sw.js"), /const CACHE="crypto-radar-v100-406";/);
-  assert.equal((citeste("public", "index.html").match(/v100\.406/g) || []).length, 4);
-  const B = JSON.parse(citeste("BUILD_INFO.json")); assert.equal(B.version, "v100.406"); assert.ok(B.li406 && B.li405);
-  assert.match(citeste("scripts", "colector.mjs"), /VERSIUNE_COLECTOR = "v101\.222"/);
+await test("🔑 V1 versiunile: Radar de la v100.406 în sus / colector de la v101.222 în sus, peste tot; li406 și li405 rămân în BUILD_INFO", () => {
+  /* v100.407: „de la … în sus” (Radarul a urcat la v100.407, colectorul la v101.223), ca V1 din proba v100.405 */
+  const n = (re, s, ce) => { const m = re.exec(s); assert.ok(m, ce); return Number(m[1]); };
+  assert.ok(n(/export const VERSIUNE = "v100\.(\d+)";/, citeste("functions", "_shared", "versiune.js"), "versiune.js") >= 406);
+  assert.ok(Number(JSON.parse(citeste("package.json")).version.split(".")[1]) >= 406);
+  assert.ok(n(/const CACHE="crypto-radar-v100-(\d+)";/, citeste("public", "sw.js"), "sw.js") >= 406);
+  const hv = citeste("public", "index.html").match(/v100\.\d{3}\b/g) || []; assert.ok(hv.length >= 4 && hv.every((x) => Number(x.slice(5)) >= 406), hv.join(" "));
+  const B = JSON.parse(citeste("BUILD_INFO.json")); assert.ok(Number(String(B.version).slice(5)) >= 406, B.version); assert.ok(B.li406 && B.li405);
+  assert.ok(n(/VERSIUNE_COLECTOR = "v101\.(\d+)"/, citeste("scripts", "colector.mjs"), "colector") >= 222);
   assert.match(JSON.parse(citeste("package.json")).scripts.test, /npm run test:v100405 && npm run test:v100406/);
 });
 

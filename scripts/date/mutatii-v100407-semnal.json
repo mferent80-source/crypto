@@ -1,0 +1,186 @@
+{
+ "_nota": "v100.407 / colector v101.223 (05.12.2026, el: „fa idei”): greșeli plantate dinadins în harta id → monedă a boților de semnal - modulul (scripts/lib/semnal-monede.mjs), unealta din jurnal (scripts/semnal-monede-din-jurnal.mjs) și liniile din colector care țin harta (notezMonedeSemnal, simboluriProfil); fiecare trebuie prinsă de proba v100.407-semnal. Proba nu cere PROBA_SCRATCH (fără ea face un dosar temporar cu mkdtemp).",
+ "proba": "scripts/proba-v100407-semnal.mjs",
+ "mutatii": [
+  {
+   "nume": "plafonul de 400 în loc de 500",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "export const PLAFON = 500;",
+   "pune": "export const PLAFON = 400;"
+  },
+  {
+   "nume": "moneda fără „.PERP” tăiat (BTC.PERP ⇒ respinsă)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "const m = v.trim().toUpperCase().replace(/\\.PERP$/, \"\");",
+   "pune": "const m = v.trim().toUpperCase();"
+  },
+  {
+   "nume": "filtrul „doar boții de semnal” scos (gridul intră în hartă)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "if (!eSemnal(b)) continue;",
+   "pune": "if (!b) continue;"
+  },
+  {
+   "nume": "perechea deja știută numărată din nou ca „nouă”",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "if (!id || !m || h.get(id) === m) continue;",
+   "pune": "if (!id || !m) continue;"
+  },
+  {
+   "nume": "plafonul hărții vii taie cu ≥ (499, nu 500)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "while (h.size > PLAFON) h.delete(h.keys().next().value);\n  return { harta: h, noi };",
+   "pune": "while (h.size >= PLAFON) h.delete(h.keys().next().value);\n  return { harta: h, noi };"
+  },
+  {
+   "nume": "plafonul la citirea fișierului taie cu ≥",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "while (h.size > PLAFON) h.delete(h.keys().next().value);\n  return h;",
+   "pune": "while (h.size >= PLAFON) h.delete(h.keys().next().value);\n  return h;"
+  },
+  {
+   "nume": "harta bate baza botului (baza validă nu mai întoarce pe loc)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "  if (din) return din;\n",
+   "pune": ""
+  },
+  {
+   "nume": "id-ul botului închis fără buOrderId",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "const id = String(x.strategyId || x.buOrderId || x.id || \"\");",
+   "pune": "const id = String(x.strategyId || x.id || \"\");"
+  },
+  {
+   "nume": "garda pe hartă lipsă scoasă (null ⇒ excepție)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "return id && harta instanceof Map ? monedaCurata(harta.get(id)) : null;",
+   "pune": "return id ? monedaCurata(harta.get(id)) : null;"
+  },
+  {
+   "nume": "perechea fără id primită din fișier",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "if (id && m) { h.delete(id); h.set(id, m); }",
+   "pune": "if (m) { h.delete(id); h.set(id, m); }"
+  },
+  {
+   "nume": "pentruDisc uită „la”",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "return { v: 1, la: acum, perechi:",
+   "pune": "return { v: 1, perechi:"
+  },
+  {
+   "nume": "scrierea atomică fără rename (rămâne doar .tmp)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "  fs.renameSync(tmp, fis);\n",
+   "pune": ""
+  },
+  {
+   "nume": "linia fără diacritice („urmaresc”) nu mai e citită",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "/semnal: urm(?:ă|a)resc\\s+(\\S+)\\s+(\\S+)\\s+semnal\\b/",
+   "pune": "/semnal: urmăresc\\s+(\\S+)\\s+(\\S+)\\s+semnal\\b/"
+  },
+  {
+   "nume": "moneda „—” lăsată în perechi (filtrul scos)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "    if (!m) continue;\n",
+   "pune": ""
+  },
+  {
+   "nume": "ordinea după oră inversată (cea nouă întâi)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "(cheie(a[0]) - cheie(b[0]))",
+   "pune": "(cheie(b[0]) - cheie(a[0]))"
+  },
+  {
+   "nume": "linia fără oră pusă la urmă, nu întâi",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": ": -Infinity);",
+   "pune": ": Infinity);"
+  },
+  {
+   "nume": "îmbinarea ia și perechile deja știute",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "if (!id || !m || vechi.has(id)) continue;",
+   "pune": "if (!id || !m) continue;"
+  },
+  {
+   "nume": "ordinea îmbinării inversată (plafonul taie din cele vii)",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "const h = new Map([...dinJurnal, ...vechi]);",
+   "pune": "const h = new Map([...vechi, ...dinJurnal]);"
+  },
+  {
+   "nume": "„noi” numărate înainte de plafon",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "for (const id of dinJurnal.keys()) if (h.has(id)) noi++;",
+   "pune": "for (const id of dinJurnal.keys()) noi++;"
+  },
+  {
+   "nume": "id-ul văzut de două ori rămâne la locul primei vederi",
+   "fisier": "scripts/lib/semnal-monede.mjs",
+   "cauta": "dinJurnal.delete(id); dinJurnal.set(id, m);",
+   "pune": "dinJurnal.set(id, m);"
+  },
+  {
+   "nume": "unealta: ordonarea după oră scoasă (contează ordinea argumentelor)",
+   "fisier": "scripts/semnal-monede-din-jurnal.mjs",
+   "cauta": "perechi = SM.ordoneazaDupaOra(perechi);",
+   "pune": ""
+  },
+  {
+   "nume": "unealta: scrie și când nu e nimic nou",
+   "fisier": "scripts/semnal-monede-din-jurnal.mjs",
+   "cauta": "if (!r.noi) {",
+   "pune": "if (r.noi < 0) {"
+  },
+  {
+   "nume": "unealta: fără jurnale iese cu 0",
+   "fisier": "scripts/semnal-monede-din-jurnal.mjs",
+   "cauta": "  process.exit(2);",
+   "pune": "  process.exit(0);"
+  },
+  {
+   "nume": "unealta: suprascrie perechile știute cu cele din jurnal",
+   "fisier": "scripts/semnal-monede-din-jurnal.mjs",
+   "cauta": "r = SM.imbinaFaraSuprascriere(vechi, perechi);",
+   "pune": "r = { harta: new Map([...vechi, ...perechi.map((p) => [p.id, p.m])]), noi: perechi.length };"
+  },
+  {
+   "nume": "colector: turaSemnale nu mai ține harta",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "notezMonedeSemnal(boti, acum);",
+   "pune": ""
+  },
+  {
+   "nume": "colector: scrie fișierul la fiecare tură (garda „nimic nou” scoasă)",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "    if (!r.noi) return;",
+   "pune": "    if (r.noi < 0) return;"
+  },
+  {
+   "nume": "colector: scrierea șterge perechile puse de unealtă",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "const h = SM.imbinaFaraSuprascriere(r.harta, [...SM.citesteFisier(fs, SEMNAL_MONEDE_FIS)].map(([id, m]) => ({ id, m }))).harta;",
+   "pune": "const h = r.harta;"
+  },
+  {
+   "nume": "colector: calea hărții cu let (TDZ la pornire)",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "var SEMNAL_MONEDE_FIS = path.join(DATA, \"semnal-monede.json\")",
+   "pune": "let SEMNAL_MONEDE_FIS = path.join(DATA, \"semnal-monede.json\")"
+  },
+  {
+   "nume": "colector: simboluriProfil fără hartă (botul de semnal închis sărit)",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "const mo = SM.monedaBotInchis(x, hs);",
+   "pune": "const mo = SM.monedaBotInchis(x, null);"
+  },
+  {
+   "nume": "colector: fereastra de 60 de zile scoasă",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "for (const x of (await botiInchisiToti()).filter((x) => Number(x.closeTime) > Date.now() - 60 * 86400000)) {",
+   "pune": "for (const x of await botiInchisiToti()) {"
+  }
+ ]
+}

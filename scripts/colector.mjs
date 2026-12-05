@@ -36,6 +36,7 @@ import { turaAgitate } from "./lib/tura-agitate.mjs";
 import { citesteStare } from "./lib/tura-agitate.mjs";
 import { turaMonedeBot } from "./lib/tura-monede-bot.mjs";   // v101.214 (Radar v100.395): monedele de bot direcțional, o dată pe oră
 import { turaTrendPuternic, excluseCuBaza } from "./lib/tura-trend-puternic.mjs";
+import * as SM from "./lib/semnal-monede.mjs";   /* v101.223 (Radar v100.407): moneda boților de semnal închiși (arhiva le dă base „-”) */
 import { EXCLUSE } from "./lib/tura-caderi.mjs";
 import { spark } from "./lib/spark.mjs";
 import { turaLargimeCrypto } from "./lib/tura-largime-crypto.mjs";   // v101.174 (Radar v100.331): lărgimea crypto a Piața azi, la 30 min, pe server
@@ -66,6 +67,7 @@ import { turaProfil as turaProfilModul, eNoapte } from "./lib/tura-profil.mjs"; 
 import { turaArhivaOre as turaArhivaOreModul, planArhiva } from "./lib/tura-arhiva-ore.mjs";   // v101.69 (el: „fă 5”): barele de 1 h ale arhivei boților
 import { turaProbabilitati as turaProbabilitatiModul } from "./lib/tura-probabilitati.mjs";   // v101.27 (pachetul 2a)
 import { turaRetea as turaReteaModul } from "./lib/tura-retea.mjs";   // v101.56 (rețeaua neuronală, livrarea 1)
+import { doarIncheiate, ceasCereri } from "./lib/bare-incheiate.mjs";   /* v100.407 (R1): pe disc doar barele de 1 h încheiate (profilul, probabilitățile, rețeaua), socotite de la cererea paginii celei noi */
 import { bilantDinBusola } from "./lib/din-busola.mjs";   // v101.65 (ideea 1): bilanțul Busolei despre predicțiile 🧠
 import { unesteZile, randuriInchise } from "../retea/date-t212.mjs";   // v101.64 (L2, revizia 🟡6): barele zilnice se adună peste 2 ani
 import { sugestiiDimineata } from "./lib/tura-sugestii-actiuni.mjs";   // v101.81 (pagina Sugestii): acțiunile US + EU
@@ -101,7 +103,7 @@ import { alcatuieste as pentruBusola, intrariRetea, trimiteBusolei, cheiaBotilor
 /* v101.132 (20.10, el: „fa idei”): candidatul neconfirmat pleacă lângă regimul ținut, nu în locul lui */
 /* v101.207 (20.11, Radar v100.373): Tabloul - șansele marginii pe 1 h și 4 h în jurnalul de calibrare, registrul sfaturilor cu un sfat o dată pe bot și banii peste reper, motivul „aruncării de ban” păstrat */
 /* v101.208 (21.11, Radar v100.374): proba marginii (drumul boților închiși din KV, bilanțul în proba:margine, drumul rărit în drum:<bot>) + Consilierul: botul fără stop, afară din grid, pe minus = roșu */
-const VERSIUNE_COLECTOR = "v101.222";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
+const VERSIUNE_COLECTOR = "v101.223";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
    Perechi.taie la 70% din plafonul de 256 KB) + acțiunile cu numele ≠ baza Pionex (ANT) învățate la pornire și în tura de clasament.
    05.12 (I-993, el: „fa tot”): pornirea perechilor doar dintr-o citire sigură (citit:false ⇒ nu de la zero; KV gol ⇒ copia de pe disc
    data/perechi-est-copie.json), alerta „peste plafon” o dată la 24 h, tura de perechi în sănătate, plasa scrierilor pe acțiune (SR.pasScrieri)
@@ -793,10 +795,25 @@ function notezSemnal(b, acum, ev) {
   try { const o = BotSemnal.poza(b, acum); o.ev = ev || null; if (fs.existsSync(SEMNAL_FIS) && fs.statSync(SEMNAL_FIS).size > 2e6) fs.renameSync(SEMNAL_FIS, SEMNAL_FIS + ".1"); fs.appendFileSync(SEMNAL_FIS, JSON.stringify(o) + "\n"); }
   catch (e) { jurnal("semnal: poza pe disc", e.message); }
 }
+/* v101.223 (Radar v100.407, el: „fa idei”): harta id → monedă a boților de semnal văzuți porniți (data/semnal-monede.json, cel mult 500). Arhiva
+   boților închiși îi dă cu base „-” (Pionex nu le dă moneda) ⇒ fără hartă, simboluriProfil îi sărea și monedele lor ieșeau din tura profilului.
+   Citită leneș (var + funcție: fără TDZ), scrisă atomic doar când apare o pereche nouă; o scriere picată se reîncearcă la tura următoare. */
+var SEMNAL_MONEDE_FIS = path.join(DATA, "semnal-monede.json"), semnalMonedeH = null;
+function semnalMonede() { if (!semnalMonedeH && SEMNAL_MONEDE_FIS) semnalMonedeH = SM.citesteFisier(fs, SEMNAL_MONEDE_FIS); return semnalMonedeH || new Map(); }
+function notezMonedeSemnal(boti, acum) {
+  try {
+    const r = SM.actualizeazaHarta(semnalMonede(), boti, acum);
+    if (!r.noi) return;
+    /* unealta din jurnal (scripts/semnal-monede-din-jurnal.mjs) poate scrie fișierul cât colectorul merge ⇒ perechile de pe disc se păstrează */
+    const h = SM.imbinaFaraSuprascriere(r.harta, [...SM.citesteFisier(fs, SEMNAL_MONEDE_FIS)].map(([id, m]) => ({ id, m }))).harta;
+    scrieAtomic(SEMNAL_MONEDE_FIS, SM.pentruDisc(h, acum)); semnalMonedeH = h; jurnal("semnal: harta monedelor +" + r.noi + " (" + h.size + " în total)");
+  } catch (e) { jurnal("semnal: harta monedelor", e.message); }
+}
 var regSemnalSchimbat = false;   /* v101.215 (I-958): o tranzacție nouă în registru ⇒ rezumatul pleacă pe server la tura asta */
 async function turaSemnale(boti, acum) {
   const m = meta(), st = m.semnale || (m.semnale = {}), vii = {};
   let schimbat = false;
+  notezMonedeSemnal(boti, acum);   /* v101.223: moneda boților de semnal porniți, pentru când vor fi în arhivă cu base „-” */
   for (const b of boti) {
     if (!b || b.tip !== "semnal" || !b.id) continue;
     vii[b.id] = true;
@@ -2664,8 +2681,12 @@ var SIMBOL_PERP_BUN = /^[A-Z0-9]{1,24}_USDT_PERP$/;   /* var: fără TDZ dacă o
 async function simboluriProfil() {
   const act = await cereBotiPorniti(), m = new Map();
   for (const b of (act && act.bots) || []) { const s = TabloBot.simboluri(b.baza, b.quote, b.simbolPionex).pionex; if (s && SIMBOL_PERP_BUN.test(s)) m.set(s, JurnalTrade.moneda(b.baza)); }
+  /* v101.223 (Radar v100.407): moneda botului închis din baza lui, iar la boții de semnal (base „-”) din harta lor; fără ea ⇒ sărit (înainte
+     „-” intra ca „-_USDT_PERP”) */
+  const hs = semnalMonede();
   for (const x of (await botiInchisiToti()).filter((x) => Number(x.closeTime) > Date.now() - 60 * 86400000)) {
-    const mo = JurnalTrade.moneda(x.base), s = await simbolPerp(mo); if (s && !m.has(s)) m.set(s, mo);
+    const mo = SM.monedaBotInchis(x, hs); if (!mo) continue;
+    const s = await simbolPerp(mo); if (s && !m.has(s)) m.set(s, mo);
   }
   return [...m].map(([simbol, moneda]) => ({ simbol, moneda }));
 }
@@ -2726,12 +2747,13 @@ let profilInLucru = false, profilLa = 0;
 async function turaProfil() {
   if (profilInLucru || Date.now() - profilLa < 10 * 60000) return;
   profilInLucru = true; profilLa = Date.now();
+  const ceas1h = ceasCereri();
   try {
-    await turaProfilModul({ GridCalcul, ProfilMoneda, acum: Date.now(), cere, trimite, jurnal, profile: profileMoneda, stare: profilStare,
+    await turaProfilModul({ GridCalcul, ProfilMoneda, acum: Date.now(), cere: (c) => { ceas1h.dinCale(c); return cere(c); }, trimite, jurnal, profile: profileMoneda, stare: profilStare,
       pauza: (ms) => new Promise((r) => setTimeout(r, ms)), simboluri: simboluriProfil,
       trades: async () => JurnalTrade.din(await botiInchisiCompleti()),
       citesteBare: (s) => { try { return JSON.parse(fs.readFileSync(fisOre(s), "utf8")); } catch { return []; } },
-      scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), r); } catch (e) { jurnal("bare 1h nescrise", s, e.message); } },
+      scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), doarIncheiate(r, ceas1h.pentru(s))); } catch (e) { jurnal("bare 1h nescrise", s, e.message); } },
       // v101.28 (pachetul 2b): barele si in KV (ore:<SIMBOL>), compacte, pentru probabilitatile din fisa Grid
       trimiteOre: (s, r) => trimite("/api/istoric-bot?action=ore", { simbol: s, b: GridCalcul.bare(r).map((x) => [x.t, +x.o.toPrecision(6), +x.h.toPrecision(6), +x.l.toPrecision(6), +x.c.toPrecision(6)]) }),
       scrieStare: (st) => { try { scrieAtomic(PROFIL_STARE, st); } catch (e) { jurnal("profil-stare nescris", e.message); } } });
@@ -2746,17 +2768,18 @@ const reteaUltim = {};   // v101.63 (A3): ultima cifră a rețelei pe bot (ieși
 async function turaProbabilitati() {
   if (probInLucru || Date.now() - probLa < 5 * 60000) return;
   probInLucru = true; probLa = Date.now();
+  const ceas1h = ceasCereri();
   try {
     const act = await cereBotiPorniti();
     const modele = modeleRetea(), mA = modeleArbori(), btc = modele || mA ? await bareBtc() : null;   // v101.56 (rețeaua neuronală); v101.63 (arborii)
-    await turaProbabilitatiModul({ acum: Date.now(), boti: ((act && act.bots) || []).filter((b) => b && b.activ !== false), GridCalcul, Probabilitati, Dovada, TabloExtra, CurbaStop, cere, trimite, jurnal, stare: probStare, Retea, modele, btc, pornireDe: modele ? pornireDe(modele, btc) : null,
+    await turaProbabilitatiModul({ acum: Date.now(), boti: ((act && act.bots) || []).filter((b) => b && b.activ !== false), GridCalcul, Probabilitati, Dovada, TabloExtra, CurbaStop, cere: (c) => { ceas1h.dinCale(c); return cere(c); }, trimite, jurnal, stare: probStare, Retea, modele, btc, pornireDe: modele ? pornireDe(modele, btc) : null,
       Arbori, modeleArbori: mA, pornireArboriDe: mA ? pornireArboriDe(mA, btc) : null,
       // revizia 04.10 (🔴1/🟡2): forma §5 din funcția pură (cheiaBusola era un const din scriePentruBusola ⇒ ReferenceError, prins de catch-ul rețelei)
       noteazaRetea: (b, rt) => { const m = modele && modele["atinge-24"], vd = m && Retea.verdict(m, Date.now()); const l = intrariRetea({ Busola, b, rt, dovedita: !!(vd && vd.dovedita), acum: Date.now() }); if (l.length) reteaUltim[b.id] = l; else delete reteaUltim[b.id]; },
       simbolDe: (b) => TabloBot.simboluri(b.baza, b.quote, b.simbolPionex).pionex,
       planDe: async (id) => { try { const p = await cere("/api/istoric-bot?action=plan&bot=" + encodeURIComponent(id)); return p && p.plan && !p.plan.proba ? p.plan : null; } catch { return null; } },
       citesteBare: (s) => { try { return JSON.parse(fs.readFileSync(fisOre(s), "utf8")); } catch { return []; } },
-      scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), r); } catch (e) { jurnal("bare 1h nescrise", s, e.message); } },
+      scrieBare: (s, r) => { try { scrieAtomic(fisOre(s), doarIncheiate(r, ceas1h.pentru(s))); } catch (e) { jurnal("bare 1h nescrise", s, e.message); } },
       scrieStare: (st) => { try { scrieAtomic(PROB_FIS, st); } catch (e) { jurnal("prob-jurnal nescris", e.message); } },
       pauza: (ms) => new Promise((r) => setTimeout(r, ms)) });
   } catch (e) { jurnal("probabilitati ESEC", e.message); }
@@ -2862,12 +2885,13 @@ async function turaNevazutLunar() {
 }
 async function turaReteaColector() {
   const forta = fs.existsSync(RETEA_ACUM); if (forta) { try { fs.unlinkSync(RETEA_ACUM); } catch {} }
+  const ceas1h = ceasCereri();
   await turaReteaModul({ acum: Date.now(), stare: reteaStare, forta, eNoapte, ziRo: (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bucharest" }).format(new Date(t)),
     simboluri: [...new Set(Object.values(simbolPeMoneda()).concat(["BTC_USDT_PERP"]))],
-    cereKlines: (s, end) => cere("/api/market?type=pionex_klines&symbol=" + encodeURIComponent(s) + "&interval=60M&limit=500" + (end ? "&endTime=" + end : "")),
+    cereKlines: (s, end) => { if (!end) ceas1h.noteaza(s); return cere("/api/market?type=pionex_klines&symbol=" + encodeURIComponent(s) + "&interval=60M&limit=500" + (end ? "&endTime=" + end : "")); },
     pauza: (ms) => new Promise((r) => setTimeout(r, ms)),
     citesteOre: (s) => citesteJson(reteaFis(s), []).concat(citesteJson(fisOre(s), [])),
-    scrieOre: (s, r) => { try { scrieAtomic(reteaFis(s), r); } catch (e) { jurnal("retea: ore nescrise", s, e.message); } },
+    scrieOre: (s, r) => { try { scrieAtomic(reteaFis(s), doarIncheiate(r, ceas1h.pentru(s))); } catch (e) { jurnal("retea: ore nescrise", s, e.message); } },
     boti: async () => { const h = simbolPeMoneda(); return JurnalTrade.din(await botiInchisiCompleti()).map((t) => ({ id: t.id, moneda: t.moneda, simbol: h[t.moneda] || null, dir: t.dir, levier: t.levier, jos: t.jos, sus: t.sus, pasNet: t.pasNet, pus: t.pus, investit: t.investit, net: t.net, pornit: t.pornit, inchis: t.inchis })); },   // revizia finală (I6): toți boții (rata ta e pe toți)
     scrieBoti: (l) => scrieAtomic(path.join(RETEA_DIR, "boti.json"), l),
     // v101.64 (L2): barele zilnice ale acțiunilor - universul: pozițiile deschise, ideile de azi (și restul, și revenirile), lista lui, acțiunile tranzacționate în ultimii 2 ani; + perechile închise
