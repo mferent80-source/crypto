@@ -820,13 +820,14 @@ await test("🔑 P13 ideile de bot („Pe ce aș porni”, pe revenire, pentru s
 });
 
 /* ── versiunile și amprenta probei trend ── */
-await test("P11 versiunile: Radar v100.404 (versiune.js, package.json, index.html, sw.js, BUILD_INFO li404), colector v101.220", () => {
-  assert.match(citeste("functions", "_shared", "versiune.js"), /export const VERSIUNE = "v100\.404";/);
-  const p = JSON.parse(citeste("package.json")); assert.equal(p.version, "100.404.0"); assert.equal(p.scripts["test:v100404"], "node scripts/proba-v100404.mjs"); assert.match(p.scripts.test, /npm run test:v100403 && npm run test:v100404/);
-  const H = citeste("public", "index.html"); assert.equal((H.match(/v100\.404/g) || []).length, 4); assert.doesNotMatch(H, /v100\.403/);
-  assert.match(citeste("public", "sw.js"), /^const CACHE="crypto-radar-v100-404";/);
-  const B = JSON.parse(citeste("BUILD_INFO.json")); assert.equal(B.version, "v100.404"); assert.ok(B.li404 && B.li404.length > 200, "li404");
-  assert.match(citeste("scripts", "colector.mjs"), /const VERSIUNE_COLECTOR = "v101\.220";/);
+await test("P11 versiunile: Radar de la v100.404 în sus (versiune.js, package.json, index.html, sw.js, BUILD_INFO li404), colector de la v101.220 în sus", () => {
+  /* v100.405: „de la … în sus” (Radarul a urcat la v100.405, colectorul la v101.221), ca P-ul de versiuni din proba v100.403 */
+  const v = /export const VERSIUNE = "v100\.(\d+)";/.exec(citeste("functions", "_shared", "versiune.js")); assert.ok(v && Number(v[1]) >= 404, "versiune.js");
+  const p = JSON.parse(citeste("package.json")); assert.ok(Number(p.version.split(".")[1]) >= 404, p.version); assert.equal(p.scripts["test:v100404"], "node scripts/proba-v100404.mjs"); assert.match(p.scripts.test, /npm run test:v100403 && npm run test:v100404/);
+  const H = citeste("public", "index.html"), hv = H.match(/v100\.\d{3}\b/g) || []; assert.ok(hv.length >= 4 && hv.every((x) => Number(x.slice(5)) >= 404), hv.join(" ")); assert.doesNotMatch(H, /v100\.403/);
+  const s = /^const CACHE="crypto-radar-v100-(\d+)";/.exec(citeste("public", "sw.js")); assert.ok(s && Number(s[1]) >= 404, "sw.js");
+  const B = JSON.parse(citeste("BUILD_INFO.json")); assert.ok(Number(String(B.version).slice(5)) >= 404, B.version); assert.ok(B.li404 && B.li404.length > 200, "li404");
+  const c = /const VERSIUNE_COLECTOR = "v101\.(\d+)";/.exec(citeste("scripts", "colector.mjs")); assert.ok(c && Number(c[1]) >= 220, "colector");
 });
 await test("🔑 P12 amprentele probei trend NEschimbate (studiul, regulile modulului, grid-calcul.js) - pre-înregistrarea din 03.12 rămâne valabilă", async () => {
   const S = await import(pathToFileURL(path.join(RAD, "scripts", "studiu-v100403-trend-puternic.mjs")).href), a = S.amprente();

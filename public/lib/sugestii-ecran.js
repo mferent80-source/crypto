@@ -506,8 +506,11 @@ function sugFisa(r, d, acum) {
     f.cele = [{ et: "Interval", v: sugPr(x.latime), sub: (sugIntervalPret(x) ? sugIntervalPret(x) + " · " : "") + "lățimea gridului propus, de jos până sus" }, { et: "Net pe grilă", v: sugPr(x.profitGrila, 2), sub: "după comisionul de maker" }, { et: "Treceri pe zi", v: "~" + Math.round(x.traversariZi || 0), sub: "estimare" }, { et: "Grile", v: String(x.grile || "—"), sub: "pasul " + sugPr(x.pas, 2) }, { et: "Volum", v: sugMil(x.volum), sub: x.volum < 1e6 ? "sub 1 M" : "" }, { et: "Mișcarea pe 24\u00a0h", v: sugMis(x.regim).v, sub: sugMis(x.regim).sub }].concat(x.net7 != null ? [{ et: "Câștig estimat 7 z", v: sugPctZ(x.net7), sub: "7 × scor ± funding · estimare" }, { et: "Funding 7 z", v: x.fNecerut ? "necerut încă" : x.fNecitit ? "necitit" : sugPctZ(x.f7, 2), sub: "rata din ultimele 7 zile; plus = plătesc long-urile" }] : []);
     f.motiv = "Moneda e „candidat”: fără mișcare mare în ultimele 24 h, din primele 100 PERP după volum, cu cel puțin 1 M USDT/zi, ordonată după câștigul estimat pe 7 zile (7 × scor - scorul = câștig net pe grilă × treceri / grile -, cu funding-ul pe 7 zile scăzut pe jumătate din sumă) și aleasă cu cel mult 2 pe aceeași direcție. " + (SUG_DIR[x.dir] ? "Direcția 4h+1z: " + x.dir + (x.tarie ? " (" + x.tarie + ")" : "") : "Clasamentul n-are încă direcția") + (r.pd ? "; pe 84 de zile: " + r.pd.dir : "") + ".";
     f.regula = "Regula (de la 16.11; grid-clasament.js + idei.js): fără mișcare mare pe 24 h; volum ≥ 1 M USDT/zi; câștigul estimat pe 7 zile = 7 × scor − s × funding-ul pe 7 zile × 0,5 (s = +1 long, −1 short, 0 neutru); cel mult 2 pe aceeași direcție (restul ar fi același pariu). Un filtru (liniște, interval, treceri), nu o predicție; costurile sunt cele cunoscute acum: scorul singur e o trăsătură a monedei pe 83 de zile, iar ordinea lui între primele ~15 e zgomot (auditul din 16.11). Fișa îți dă setările și proba pe moneda ta.";
-    var urmV2 = sugUrmPorn(sm).vechi;
-    f.dovada = ["Regula de la 16.11 (după costurile de acum): " + (urmP && urmP.n ? urmP.text : "urmărirea (la 7 zile fixe, pe zile, față de piața din aceleași zile, după cost) începe cu tura de mâine.")].concat(urmV2 && urmV2.n ? ["Regula veche (ordinea după scor, până la 16.11): " + urmV2.text] : []).concat([
+    var urmV2 = sugUrmPorn(sm).vechi, urmT = sugUrmPorn(sm).tot;   /* v100.405 (I-995): + toată lista, nota porn2 și „se contrazic” */
+    f.dovada = ["Regula de la 16.11 (după costurile de acum): " + (urmP && urmP.n ? urmP.text : "urmărirea (la 7 zile fixe, pe zile, față de piața din aceleași zile, după cost) începe cu tura de mâine."), SUG_NOTA_PORN2]
+      .concat(urmT ? ["Toată lista (top 100 Pionex): " + sugTotEt(urmT.vf)[0] + " · " + sugTotCorp(urmT) + ". Rangul unei notări = locul monedei printre celelalte monede ale coșului zilei (primele 100 de perpetue Pionex după volum, fără acțiuni și stabile), pe direcția ei, la 7 zile, după 0,1%: 0,50 = ca o monedă oarecare, 1 = cea mai bună."] : [])
+      .concat(urmT && sugContrazic(urmP && urmP.vf, urmT.vf) ? ["Se contrazic: " + sugContrazicText(urmP.vf, urmT.vf) + "."] : [])
+      .concat(urmV2 && urmV2.n ? ["Regula veche (ordinea după scor, până la 16.11): " + urmV2.text] : []).concat([
       "Auditul din 01.11, pe cei 941 de boți ai tăi judecați la pornire: „candidat” față de „de evitat” −0,7 pp în aceleași zile (45 de zile, t −1,1); treimea de sus a scorului: mediana +0,5%, cea de jos +1,1%. Filtrul lasă 89 din 100 de monede; scorul nu ține cont de funding și de comisionul de la pornire.",
       "Gridul îngust urmărit pe aceste monede (auditul din 01.11): −0,8% pe fereastră, pe plus în 11 din 31 de zile. Verdict: n-am aflat; ordinea după scor e un indiciu că nu ajută - de aceea, de la 16.11, ordinea e după costurile de acum. Urmărirea de mai sus amestecă până la 16.11 regula veche (ordinea după scor).",
       sugProbaGridText(d.probaGrid),
@@ -702,14 +705,37 @@ function sugSectUrm(S) { var u = S && S.urmarire; if (u && !u.zile && !u.inAstep
 function sugSectIst(S) { var i = S && S.istoric; return i && i.luni ? "istoricul paginii: " + sugPctZ(i.medie) + " pe lună față de sector, pe plus în " + (i.luniPlus || 0) + " din " + sugCate(i.luni, "lună", "luni") + " (fără cost, pe firmele mari de azi)" : "auditul 01.11: +1,1% pe lună față de sector, după cost, 8 din 11 luni (t 1,1)"; }
 // v100.344: urmărirea „Pe ce aș porni” - regula nouă (porn) și cea veche (pornScor). Colectorul VECHI (fără pornScor) trimite în „porn”
 // regula veche: atunci ea e „vechea”, iar cea nouă n-a început (altfel pagina ar fi numit cifrele vechi „regula de la 16.11”)
-function sugUrmPorn(sm) { var u = sm && sm.urmarire || {}; return u.pornScor != null ? { nou: u.porn || null, vechi: u.pornScor || null } : { nou: null, vechi: u.porn || null }; }
+function sugUrmPorn(sm) { var u = sm && sm.urmarire || {}; return u.pornScor != null ? { nou: u.porn || null, vechi: u.pornScor || null, tot: u.pornTot || null } : { nou: null, vechi: u.porn || null, tot: u.pornTot || null }; }   /* v100.405 (I-995): + tot = registrul „toată lista” */
+/* v100.405 (I-995, regula 8 din docs/cercetare/2026-12-05-toata-lista.md): „se contrazic” = unul spune „mai bine”, celălalt „mai slab”; pagina o scrie pe față */
+function sugContrazic(a, b) { var x = a && a.verdict, y = b && b.verdict; return (x === "mai bine" && y === "mai slab") || (x === "mai slab" && y === "mai bine"); }
+function sugTotEt(vf) {
+  var v = vf && vf.verdict;
+  if (v === "mai bine") return ["MAI BINE CA TOP 100", "b"]; if (v === "mai slab") return ["MAI SLAB CA TOP 100", "r"];
+  if (v === "n-am aflat") return ["N-AM AFLAT · " + (vf.nVerdict || 26) + " DE FERESTRE", "v"];
+  return ["PREA DEVREME · " + (vf && vf.ferestre || 0) + " DIN " + (vf && vf.nVerdict || 26), "p"];
+}
+var SUG_TOT_CE = "rangul fiecărei notări printre monedele din top 100 Pionex, la 7 zile";
+/* revizia 05.12: și cu 0 zile judecate, zilele pierdute (coș târziu / subțire / goale / fără bare) se spun - textul colectorului, nu „începe cu notările de azi” */
+function sugTotPierdute(t) { return !!(t && (t.cosTarziu || t.cosSubtire || t.goale || t.faraBare)); }
+/* textul fără „Toată lista” din față (eticheta o spune deja): „din 10.12.2026: …” sau doar cifrele */
+function sugTotCorp(t) { return sugTotSub(t).replace(/^Toată lista(?: \(din ([^)]*)\))?: /, function (m, z) { return z ? "din " + z + ": " : ""; }); }
+function sugTotSub(t) { return t.zile || sugTotPierdute(t) ? String(t.text || "") : SUG_TOT_CE + ": " + (t.inAsteptare ? sugCate(t.inAsteptare, "zi notată", "zile notate") + ", în așteptare (judecata la 7 zile)" : "începe cu notările de azi, prima judecată la 7 zile după ele"); }
+function sugContrazicText(p2, tot) { return "față de piața monedelor boților tăi „" + p2.verdict + "”, în top 100 Pionex „" + tot.verdict + "” - regula scrisă pe 05.12 ține hotărârea de toată lista"; }
+/* v100.405: celula „Pe ce aș porni”, partea listei întregi (a doua etichetă în aceeași celulă; fără pornTot, nimic) */
+function sugTotCelHtml(uP) {
+  var t = uP && uP.tot; if (!t) return "";
+  var V = sugTotEt(t.vf), p2 = uP.nou && uP.nou.vf;
+  return '<span class="tbEt2 sugTotEt">Toată lista (top 100 Pionex)</span><span class="sugVerdict sugVerdict-' + V[1] + '">' + V[0] + '</span><p class="tbSub">' + sugEsc(sugTotCorp(t)) + '</p>'   /* eticheta spune deja „Toată lista” */
+    + (sugContrazic(p2, t.vf) ? '<span class="sugVerdict sugVerdict-v">SE CONTRAZIC</span><p class="tbSub">' + sugEsc(sugContrazicText(p2, t.vf)) + '</p>' : "");
+}
+var SUG_NOTA_PORN2 = "Nota pentru porn2 (calibrarea din 05.12.2026, 10.000 de liste la întâmplare pe 737 de zile): față de mediana monedelor, o listă fără niciun avantaj iese în medie +2,3 pp pe o notare Long și −2,6 pp pe una Short; un verdict fals „mai bine” pe o listă numai Long în ~10% din cazuri, fals „mai slab” pe una numai Short în ~13%. Pe rang (toată lista), aceleași liste ies „mai bine” în ~2% din cazuri. De aceea hotărârea ține de toată lista.";
 // v100.344: urmărirea revenirii la orizont fix (tura acțiunilor) pe piață - us / eu
 function sugUrmRev(d, p) { var u = d && d.sugActiuni && d.sugActiuni.sugestii && d.sugActiuni.sugestii.urmarire; return u && u[p] && u[p].revine || null; }
 function sugPutine(u) { return u && u.ferestre != null && u.ferestre < 26 && !/prea devreme/.test(String(u.text || "")) ? "puține date: " + sugCate(u.ferestre, "fereastră", "ferestre") + " de 7 zile care nu se suprapun, din 26 pentru verdict · " : "";   /* v100.346: pragul verdictului calculat */ }
 function sugVerdicteHtml(d) {
   var sm = d.sugMonede && d.sugMonede.sugestii, uP = sugUrmPorn(sm), urmP = uP.nou, urmV = uP.vechi, ai = d.idei && d.idei.idei, T = d.trend12, uUS = sugUrmRev(d, "us");
-  var cel = function (et, k, sub) { var V = sugVerdictEt(k, d); return '<div><span class="tbEt2">' + sugEsc(et) + '</span><span class="sugVerdict sugVerdict-' + V[1] + '">' + V[0] + '</span><p class="tbSub">' + sugEsc(sub) + '</p></div>'; };
-  return '<div class="sugVerdicte" data-sug="verdicte">' + cel("Pe ce aș porni un bot", "porn", !(urmP && urmP.n) && urmV && urmV.n ? "regula veche (ordinea după scor, până la 16.11): " + sugPutine(urmV) + urmV.text : urmP && urmP.n ? sugPutine(urmP) + urmP.text : "auditul 01.11, pe boții tăi: „candidat” față de „de evitat” −0,7 pp în aceleași zile (45 de zile)")
+  var cel = function (et, k, sub, extra) { var V = sugVerdictEt(k, d); return '<div><span class="tbEt2">' + sugEsc(et) + '</span><span class="sugVerdict sugVerdict-' + V[1] + '">' + V[0] + '</span><p class="tbSub">' + sugEsc(sub) + '</p>' + (extra || "") + '</div>'; };   /* v100.405: extra = partea „toată lista” a celulei porn */
+  return '<div class="sugVerdicte" data-sug="verdicte">' + cel("Pe ce aș porni un bot", "porn", !(urmP && urmP.n) && urmV && urmV.n ? "regula veche (ordinea după scor, până la 16.11): " + sugPutine(urmV) + urmV.text : urmP && urmP.n ? sugPutine(urmP) + urmP.text : "auditul 01.11, pe boții tăi: „candidat” față de „de evitat” −0,7 pp în aceleași zile (45 de zile)", sugTotCelHtml(uP))
     /* v100.312: celula „După o cădere mare · monede” a plecat cu lista ei pe pagina Probe (rândul ei din „Unde e fiecare probă”) */
     + cel("Pe revenire · acțiuni", "revUS", uUS && uUS.n ? "la 10 zile de bursă, față de QQQ: " + uUS.text : ai && ai.urmarireReveniri && ai.urmarireReveniri.n ? "urmărit înainte (semnalele de cel puțin 14 zile, la prețul de azi, fără piață): " + ai.urmarireReveniri.text + " · urmărirea față de QQQ începe de la 16.11" : "auditul 01.11, SUA: −6,0% după cost la 10 zile, +0,5% față de QQQ")
     + cel("Cele mai tari pe sectoare", "sect", sugSectIst(d.sectoare) + " · " + sugSectUrm(d.sectoare)) + cel("Trend 12 luni", "trend", T && T.top && T.top.length ? sugTrendProba(T) : "aștept clasamentul robotului") + '</div>';

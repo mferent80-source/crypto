@@ -1,0 +1,594 @@
+{
+ "_nota": "v100.405 / colector v101.221 (05.12.2026, el: „5 fa”): greșeli plantate dinadins în registrul „toată lista” (I-995) - rangul și ziua (scripts/lib/rang-toata-lista.mjs), discul (toata-lista-disc.mjs), tura de sugestii, colectorul, ruta și pagina Sugestii. Fiecare trebuie PRINSĂ de scripts/proba-v100405.mjs (ieșire ≠ 0).",
+ "proba": "scripts/proba-v100405.mjs",
+ "mutatii": [
+  {
+   "nume": "costul adunat în loc de scăzut",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "v = s * r - (Number(cost) || 0);",
+   "pune": "v = s * r + (Number(cost) || 0);"
+  },
+  {
+   "nume": "egalitățile numărate întregi",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "else if (w === v) eg++;",
+   "pune": "else if (w === v) sub++;"
+  },
+  {
+   "nume": "n greșit (moneda însăși numărată)",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "return (sub + eg / 2) / l.length;",
+   "pune": "return (sub + eg / 2) / (l.length + 1);"
+  },
+  {
+   "nume": "coșul de 50 respins",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!Number.isFinite(r) || l.length < min) return null;",
+   "pune": "if (!Number.isFinite(r) || l.length <= min) return null;"
+  },
+  {
+   "nume": "neutrul judecat ca Short",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "x.dir === \"short\" ? -1 : 1, PORN_TOT.cost",
+   "pune": "x.dir === \"long\" ? 1 : -1, PORN_TOT.cost"
+  },
+  {
+   "nume": "toleranța barei de 2 h dublată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "b[i].t - t <= PORN_TOT.toleranta ? b[i] : null;",
+   "pune": "b[i].t - t <= 2 * PORN_TOT.toleranta ? b[i] : null;"
+  },
+  {
+   "nume": "bara cu închidere 0 primită",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "return b[i].c > 0 && b[i].t - t",
+   "pune": "return b[i].c >= 0 && b[i].t - t"
+  },
+  {
+   "nume": "coșul luat la fix 07:00 primit",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!(Number(f.la) < t0 + ORA)) return Object.assign(z, { motiv: \"tarziu\" });",
+   "pune": "if (!(Number(f.la) <= t0 + ORA)) return Object.assign(z, { motiv: \"tarziu\" });"
+  },
+  {
+   "nume": "judecata înainte de închiderea barei de ieșire",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (acum < t1 + ORA) return Object.assign(z, { gata: false, motiv: \"asteapta\" });",
+   "pune": "if (acum < t1) return Object.assign(z, { gata: false, motiv: \"asteapta\" });"
+  },
+  {
+   "nume": "cererea de dinainte de t1 + 1 h numărată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "const cerutDupa = (s) => Number(o.cerut ? o.cerut(s) : 0) >= t1 + ORA,",
+   "pune": "const cerutDupa = (s) => Number(o.cerut ? o.cerut(s) : 0) >= t1,"
+  },
+  {
+   "nume": "delistata fără termenul de 72 h",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "dupaTermen = acum >= t1 + ORA + PORN_TOT.termenMs;",
+   "pune": "dupaTermen = acum >= t1 + ORA;"
+  },
+  {
+   "nume": "delistata scoasă în loc de ultima închidere",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "v = u ? { r: u.c / a.c - 1, delistata: true } : { lipsa: \"intrare\" };",
+   "pune": "v = { lipsa: \"intrare\" };"
+  },
+  {
+   "nume": "delistata cu închiderea de după t1",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "const u = ultimaInainte(b, t1);",
+   "pune": "const u = ultimaInainte(b, t1 + 3 * ZI);"
+  },
+  {
+   "nume": "rangul printre toate (cu moneda însăși)",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "cuPret.filter((s) => s !== x.simbol).map((s) => pret.get(s).r)",
+   "pune": "cuPret.map((s) => pret.get(s).r)"
+  },
+  {
+   "nume": "coșul subțire judecat",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (subtire) return Object.assign(z, { motiv: \"subtire\", ranguri: [] });",
+   "pune": ""
+  },
+  {
+   "nume": "e fără − 0,5",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "z.e = z.ranguri.reduce((q, x) => q + x.rang, 0) / z.judecate - 0.5;",
+   "pune": "z.e = z.ranguri.reduce((q, x) => q + x.rang, 0) / z.judecate;"
+  },
+  {
+   "nume": "nCos = tot coșul, și fără prețuri",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "z.nCos = cuPret.length;",
+   "pune": "z.nCos = cos.length;"
+  },
+  {
+   "nume": "notarea fără bare nenumărată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!p || !Number.isFinite(p.r)) { z.faraBare++; continue; }",
+   "pune": "if (!p || !Number.isFinite(p.r)) { continue; }"
+  },
+  {
+   "nume": "o monedă care așteaptă nu ține ziua",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (asteapta) return Object.assign(z, { gata: false, motiv: \"asteapta\" });",
+   "pune": ""
+  },
+  {
+   "nume": "deCerut cere iar ce s-a cerut",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (Number(o.cerut ? o.cerut(s) : 0) >= t1 + ORA) continue;",
+   "pune": ""
+  },
+  {
+   "nume": "deCerut: coșul înaintea notărilor",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "for (const s of notariDe(f).map((x) => x.simbol).concat(f.simboluri.filter((x) => SYM.test(String(x))))) {\n      if (vazut.has(s)) continue;\n      const b = ",
+   "pune": "for (const s of f.simboluri.filter((x) => SYM.test(String(x))).concat(notariDe(f).map((x) => x.simbol))) {\n      if (vazut.has(s)) continue;\n      const b = "
+  },
+  {
+   "nume": "deCerut pe zilele cu coș târziu",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!(Number(f.la) < t0 + ORA) || acum < t1 + ORA) continue;",
+   "pune": "if (acum < t1 + ORA) continue;"
+  },
+  {
+   "nume": "registrul pe 1 zi în loc de 7",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "registruFerestre(o.registru || null, zile, PORN_TOT.zile * ZI)",
+   "pune": "registruFerestre(o.registru || null, zile, ZI)"
+  },
+  {
+   "nume": "ziua în așteptare nu oprește registrul",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!z.gata) { inAsteptare++; zile.push({ t: z.t, gata: false }); continue; }",
+   "pune": "if (!z.gata) { inAsteptare++; continue; }"
+  },
+  {
+   "nume": "fără „prea devreme” în text",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!R.reg.verdict) text += \" · \" + preaDevreme(R.vf.ferestre, cate);",
+   "pune": ""
+  },
+  {
+   "nume": "peZile cu e în loc de rang",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "rang: Math.round((z.e + 0.5) * 1e4) / 1e4",
+   "pune": "rang: Math.round(z.e * 1e4) / 1e4"
+  },
+  {
+   "nume": "coșul fără stabile scoase",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "stabile: [...inTk].filter((b) => EX.has(b + \"USDT\")).sort(),",
+   "pune": "stabile: [],"
+  },
+  {
+   "nume": "coșul fără lista de rezervă",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "rezerva: !are && GC && GC.nuCryptoRezerva ? doar(GC.nuCryptoRezerva()) : [],",
+   "pune": "rezerva: [],"
+  },
+  {
+   "nume": "coșul fără acțiunile „de verificat”",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "deVerificat: are && GC && GC.deVerificat ? doar(GC.deVerificat(simboluri)) : [],",
+   "pune": "deVerificat: [],"
+  },
+  {
+   "nume": "coșul de 101",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "GC.topDupaVolum(ramase, PORN_TOT.top)",
+   "pune": "GC.topDupaVolum(ramase, PORN_TOT.top + 1)"
+  },
+  {
+   "nume": "costul 0,2%",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "cost: 0.001, termenMs",
+   "pune": "cost: 0.002, termenMs"
+  },
+  {
+   "nume": "termenul de 48 h",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "termenMs: 72 * ORA",
+   "pune": "termenMs: 48 * ORA"
+  },
+  {
+   "nume": "fișierul coșului rescris",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (!ZIRE.test(String(zi)) || citeste(zi) || fs.existsSync(fis(zi))) return false;",
+   "pune": "if (!ZIRE.test(String(zi))) return false;"
+  },
+  {
+   "nume": "fișierul coșului fără .bak",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "o.scrieAtomic(fis(zi), f); o.copieBak(fis(zi)); return true;",
+   "pune": "o.scrieAtomic(fis(zi), f); return true;"
+  },
+  {
+   "nume": "doar 40 de zile citite (textul pe alte zile decât registrul)",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "return n.slice(-480).map(citeste).filter(Boolean).slice(-400);",
+   "pune": "return n.slice(-480).map(citeste).filter(Boolean).slice(-40);"
+  },
+  {
+   "nume": "fișierul stricat scurtează fereastra",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "return n.slice(-480).map(citeste).filter(Boolean).slice(-400);",
+   "pune": "return n.slice(-46).map(citeste).filter(Boolean);"
+  },
+  {
+   "nume": "ziua înghețată nescrisă pe disc",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "try { o.scrieAtomic(FJ, j); o.copieBak(FJ); }",
+   "pune": "try { }"
+  },
+  {
+   "nume": "înghețarea fără .bak",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "try { o.scrieAtomic(FJ, j); o.copieBak(FJ); }",
+   "pune": "try { o.scrieAtomic(FJ, j); }"
+  },
+  {
+   "nume": "înghețată altă zi decât cea dată",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "|| !z || typeof z !== \"object\" || z.zi !== zi) return false;",
+   "pune": "|| !z || typeof z !== \"object\") return false;"
+  },
+  {
+   "nume": "cererea crăpată notată ca cerută",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "for (const s of raspuns) { c[s] = t; delete e[s]; }",
+   "pune": "for (const s of raspuns.concat(picate)) { c[s] = t; delete e[s]; }"
+  },
+  {
+   "nume": "pereche care nu mai răspunde, cerută la nesfârșit",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (n >= 3) { c[s] = t; delete e[s]; }",
+   "pune": "if (n >= 99) { c[s] = t; delete e[s]; }"
+  },
+  {
+   "nume": "pereche care nu răspunde socotită după 2 ture",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (n >= 3) { c[s] = t; delete e[s]; }",
+   "pune": "if (n >= 2) { c[s] = t; delete e[s]; }"
+  },
+  {
+   "nume": "fără oprire după 3 erori la rând",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (++sir >= 3) { oprit = true; break; }",
+   "pune": "if (++sir >= 99) { oprit = true; break; }"
+  },
+  {
+   "nume": "fără plafonul de 3 min",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (timp() > pana) { oprit = true; break; }",
+   "pune": "if (false) { oprit = true; break; }"
+  },
+  {
+   "nume": "intrările notate cu ora",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (reteaOk === true && !faraOra) {",
+   "pune": "if (reteaOk === true) {"
+  },
+  {
+   "nume": "oprirea fără rezultat",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "return { cerute, erori, oprit };",
+   "pune": "return { cerute, erori };"
+  },
+  {
+   "nume": "cererile fără lacătul Oscilo",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (!o.lacat || !o.lacat.ia()) {",
+   "pune": "if (!o.lacat) {"
+  },
+  {
+   "nume": "lacătul nelăsat",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "} finally { o.lacat.lasa(); }",
+   "pune": "} finally { }"
+  },
+  {
+   "nume": "ora notată și fără tickere",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "if (reteaOk === true && !faraOra) {",
+   "pune": "if (reteaOk !== null && !faraOra) {"
+  },
+  {
+   "nume": "fără plafonul de 150 de cereri",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": ".slice(0, PORN_TOT.cereriMax);",
+   "pune": ";"
+  },
+  {
+   "nume": "barele vechi rămân în memorie după cerere",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "        cache.delete(s);\n",
+   "pune": "\n"
+  },
+  {
+   "nume": "bara în curs primită",
+   "fisier": "scripts/lib/toata-lista-disc.mjs",
+   "cauta": "b.t + 3600000 <= acum",
+   "pune": "b.t <= acum"
+  },
+  {
+   "nume": "tura: rețeaua dată drept bună fără tickere",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "      await TL.cereBare(l1, tickere.length > 0);",
+   "pune": "      await TL.cereBare(l1, true);"
+  },
+  {
+   "nume": "tura: intrările lipsă necerute",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "      await TL.cereBare(RTL.deCerutIntrare(",
+   "pune": "      void (RTL.deCerutIntrare("
+  },
+  {
+   "nume": "tura: intrările cerute cu ora",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "RTL.PORN_TOT.cereriMax - l1.length)), tickere.length > 0, true);",
+   "pune": "RTL.PORN_TOT.cereriMax - l1.length)), tickere.length > 0);"
+  },
+  {
+   "nume": "tura: intrările peste plafonul comun",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": ".slice(0, Math.max(0, RTL.PORN_TOT.cereriMax - l1.length))",
+   "pune": ".slice(0, RTL.PORN_TOT.cereriMax)"
+  },
+  {
+   "nume": "tura: zilele gata neînghețate",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "judecate: jud(), laJudecata: TL.ingheata, ...registruPe",
+   "pune": "judecate: jud(), ...registruPe"
+  },
+  {
+   "nume": "tura: zilele înghețate ignorate la judecată",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "acum: d.acum, judecate: jud(), laJudecata",
+   "pune": "acum: d.acum, judecate: {}, laJudecata"
+  },
+  {
+   "nume": "rang: ziua înghețată rejudecată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "const zI = inghetata(o, f.zi), z = zI || judecaZi(f, o);",
+   "pune": "const zI = null, z = judecaZi(f, o);"
+  },
+  {
+   "nume": "rang: ziua gata neînghețată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!zI && z.gata && typeof o.laJudecata === \"function\") o.laJudecata(f.zi, z);",
+   "pune": ""
+  },
+  {
+   "nume": "rang: ziua negata înghețată",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!zI && z.gata && typeof o.laJudecata",
+   "pune": "if (!zI && typeof o.laJudecata"
+  },
+  {
+   "nume": "rang: înghețarea altei zile primită",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "&& z.zi === zi && z.gata === true ? z : null;",
+   "pune": "&& z.gata === true ? z : null;"
+  },
+  {
+   "nume": "rang: o zi înghețată negata primită",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "&& z.zi === zi && z.gata === true ? z : null;",
+   "pune": "&& z.zi === zi ? z : null;"
+  },
+  {
+   "nume": "rang: ziua înghețată tot cere bare",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "const f = valid(fis); if (!f || inghetata(o, f.zi)) continue;\n    const t0 = Date.parse(f.zi + \"T06:00:00Z\"), t1 = t0 + PORN_TOT.zile * ZI;\n    if (!(Number(f.la) < t0 + ORA) || acum < t0 + ORA",
+   "pune": "const f = valid(fis); if (!f) continue;\n    const t0 = Date.parse(f.zi + \"T06:00:00Z\"), t1 = t0 + PORN_TOT.zile * ZI;\n    if (!(Number(f.la) < t0 + ORA) || acum < t0 + ORA"
+  },
+  {
+   "nume": "rang: intrarea cerută înainte să se închidă bara",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "|| acum < t0 + ORA || acum >= t1 + ORA) continue;",
+   "pune": "|| acum < t0 || acum >= t1 + ORA) continue;"
+  },
+  {
+   "nume": "rang: intrările cerute și după t1 + 1 h",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "|| acum < t0 + ORA || acum >= t1 + ORA) continue;",
+   "pune": "|| acum < t0 + ORA) continue;"
+  },
+  {
+   "nume": "rang: intrările și la coșul târziu",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "if (!(Number(f.la) < t0 + ORA) || acum < t0 + ORA",
+   "pune": "if (acum < t0 + ORA"
+  },
+  {
+   "nume": "rang: intrările fără notări întâi",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "for (const s of notariDe(f).map((x) => x.simbol).concat(f.simboluri.filter((x) => SYM.test(String(x))))) {\n      if (vazut.has(s)) continue;\n      if (laOra(",
+   "pune": "for (const s of f.simboluri.filter((x) => SYM.test(String(x))).concat(notariDe(f).map((x) => x.simbol))) {\n      if (vazut.has(s)) continue;\n      if (laOra("
+  },
+  {
+   "nume": "rang: intrările cerute și când există",
+   "fisier": "scripts/lib/rang-toata-lista.mjs",
+   "cauta": "      if (laOra((o.bare ? o.bare(s) : null) || [], t0)) continue;\n      vazut.add(s); out.push(s);",
+   "pune": "      vazut.add(s); out.push(s);"
+  },
+  {
+   "nume": "tura: toată lista pe registrul porn2",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "...registruPe(d, RTL.PORN_TOT.cheie) });",
+   "pune": "...registruPe(d, \"porn2\") });"
+  },
+  {
+   "nume": "tura: pornTot netrimis",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "    urm.pornTot = RTL.urmarireRang(",
+   "pune": "    const pornTotNetrimis = RTL.urmarireRang("
+  },
+  {
+   "nume": "tura: coșul sub 50 scris",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "if (c.simboluri.length < RTL.PORN_TOT.nMin)",
+   "pune": "if (c.simboluri.length < 0)"
+  },
+  {
+   "nume": "tura: notările fără direcție",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "map((x) => ({ simbol: x.simbol, dir: x.dir || null })) });",
+   "pune": "map((x) => ({ simbol: x.simbol, dir: null })) });"
+  },
+  {
+   "nume": "tura: ora coșului = începutul turei",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "{ zi: d.zi, la: tkLa, sursa: c.sursa,",
+   "pune": "{ zi: d.zi, la: d.acum, sursa: c.sursa,"
+  },
+  {
+   "nume": "tura: coșul scris ÎNAINTE de trimitere (trimiterea picată lasă fișier)",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "  await d.trimite(\"/api/istoric-bot?action=sugestii\", { la: d.acum, zi: d.zi, dovada:",
+   "pune": "  if (TL && !TL.citeste(d.zi)) TL.scrie(d.zi, { zi: d.zi, la: tkLa, sursa: \"pionex\", simboluri: [], notari: [] });\n  await d.trimite(\"/api/istoric-bot?action=sugestii\", { la: d.acum, zi: d.zi, dovada:"
+  },
+  {
+   "nume": "colectorul: fără lacătul Oscilo",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "ia: () => { if (osciloStare.inLucru) return false; osciloStare.inLucru = true; return true; }",
+   "pune": "ia: () => true"
+  },
+  {
+   "nume": "colectorul: tura fără toataLista",
+   "fisier": "scripts/colector.mjs",
+   "cauta": "      toataLista: toataListaTura() });",
+   "pune": "      toataLista: undefined });"
+  },
+  {
+   "nume": "ruta: pornTot aruncat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "...(w.pornTot?{pornTot:urT(w.pornTot)}:{}),",
+   "pune": ""
+  },
+  {
+   "nume": "ruta: 90 de zile în peZile",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": ".slice(-60).map(z=>({zi:z.zi,n:nr(z.n),rang:nr(z.rang)}))",
+   "pune": ".slice(-90).map(z=>({zi:z.zi,n:nr(z.n),rang:nr(z.rang)}))"
+  },
+  {
+   "nume": "ruta: verdictul necurățat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "verdict:VF_VERDICTE.has(x.vf.verdict)?x.vf.verdict:null}:null,n:nr(x.n),zile:nr(x.zile),judecate",
+   "pune": "verdict:x.vf.verdict}:null,n:nr(x.n),zile:nr(x.zile),judecate"
+  },
+  {
+   "nume": "ruta: textul netăiat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "prima:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.prima))?x.prima:null,text:typeof x.text===\"string\"?x.text.slice(0,600):null",
+   "pune": "prima:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.prima))?x.prima:null,text:typeof x.text===\"string\"?x.text:null"
+  },
+  {
+   "nume": "pagina: sugUrmPorn fără tot",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "{ nou: u.porn || null, vechi: u.pornScor || null, tot: u.pornTot || null }",
+   "pune": "{ nou: u.porn || null, vechi: u.pornScor || null, tot: null }"
+  },
+  {
+   "nume": "pagina: „se contrazic” într-o singură ordine",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "return (x === \"mai bine\" && y === \"mai slab\") || (x === \"mai slab\" && y === \"mai bine\"); }",
+   "pune": "return (x === \"mai bine\" && y === \"mai slab\"); }"
+  },
+  {
+   "nume": "pagina: „mai bine” cu culoarea „prea devreme”",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "if (v === \"mai bine\") return [\"MAI BINE CA TOP 100\", \"b\"];",
+   "pune": "if (v === \"mai bine\") return [\"MAI BINE CA TOP 100\", \"p\"];"
+  },
+  {
+   "nume": "pagina: „n-am aflat” pierdut",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "if (v === \"n-am aflat\") return [\"N-AM AFLAT · \" + (vf.nVerdict || 26) + \" DE FERESTRE\", \"v\"];",
+   "pune": ""
+  },
+  {
+   "nume": "pagina: textul gol la început",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "function sugTotSub(t) { return t.zile || sugTotPierdute(t) ? String(t.text || \"\") :",
+   "pune": "function sugTotSub(t) { return true ? String(t.text || \"\") :"
+  },
+  {
+   "nume": "pagina: zilele pierdute ascunse la 0 zile",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "function sugTotSub(t) { return t.zile || sugTotPierdute(t) ? String(t.text || \"\") :",
+   "pune": "function sugTotSub(t) { return t.zile ? String(t.text || \"\") :"
+  },
+  {
+   "nume": "pagina: coșul târziu nu e zi pierdută",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "return !!(t && (t.cosTarziu || t.cosSubtire || t.goale || t.faraBare)); }",
+   "pune": "return !!(t && (t.cosSubtire || t.goale || t.faraBare)); }"
+  },
+  {
+   "nume": "pagina: zilele goale nu sunt pierdute",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "return !!(t && (t.cosTarziu || t.cosSubtire || t.goale || t.faraBare)); }",
+   "pune": "return !!(t && (t.cosTarziu || t.cosSubtire || t.faraBare)); }"
+  },
+  {
+   "nume": "pagina: „Toată lista” dublat în celulă",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "<p class=\"tbSub\">' + sugEsc(sugTotCorp(t)) + '</p>'",
+   "pune": "<p class=\"tbSub\">' + sugEsc(sugTotSub(t)) + '</p>'"
+  },
+  {
+   "nume": "pagina: fișa fără verdictul listei întregi",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": ".concat(urmT ? [\"Toată lista (top 100 Pionex): \" + sugTotEt(urmT.vf)[0] + \" · \" + sugTotCorp(urmT)",
+   "pune": ".concat(urmT ? [\"Toată lista (top 100 Pionex): \" + sugTotCorp(urmT)"
+  },
+  {
+   "nume": "pagina: celula fără partea listei întregi",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "(45 de zile)\", sugTotCelHtml(uP))",
+   "pune": "(45 de zile)\", \"\")"
+  },
+  {
+   "nume": "pagina: „SE CONTRAZIC” lipsă din celulă",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "(sugContrazic(p2, t.vf) ? '<span class=\"sugVerdict sugVerdict-v\">SE CONTRAZIC</span>",
+   "pune": "(false ? '<span class=\"sugVerdict sugVerdict-v\">SE CONTRAZIC</span>"
+  },
+  {
+   "nume": "pagina: fără spațiul de deasupra părții noi",
+   "fisier": "public/app.css",
+   "cauta": ".sugVerdicte .sugTotEt{margin-top:6px}",
+   "pune": ".sugVerdicte .sugTotEt{margin-top:0}"
+  },
+  {
+   "nume": "pagina: etichetele părții noi nu se rup (ies din celulă la 412)",
+   "fisier": "public/app.css",
+   "cauta": ".sugVerdicte .sugTotEt~.sugVerdict{white-space:normal}",
+   "pune": ".sugVerdicte .sugTotEt~.sugVerdict{}"
+  },
+  {
+   "nume": "pagina: fișa fără nota porn2",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "începe cu tura de mâine.\"), SUG_NOTA_PORN2]",
+   "pune": "începe cu tura de mâine.\")]"
+  },
+  {
+   "nume": "pagina: fișa fără „Se contrazic”",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": ".concat(urmT && sugContrazic(urmP && urmP.vf, urmT.vf) ?",
+   "pune": ".concat(false ?"
+  },
+  {
+   "nume": "pagina: fișa fără fraza listei întregi",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": ".concat(urmT ? [\"Toată lista (top 100 Pionex): \"",
+   "pune": ".concat(false ? [\"Toată lista (top 100 Pionex): \""
+  }
+ ]
+}

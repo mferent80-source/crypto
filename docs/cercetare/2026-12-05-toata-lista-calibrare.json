@@ -1,0 +1,84 @@
+{
+ "scris": "2026-12-05T08:18:54.450Z",
+ "rulari": 10000,
+ "samanta": 405,
+ "regula": {
+  "top": 100,
+  "nMin": 50,
+  "lista": 5,
+  "cost": 0.001,
+  "ferestre": 26,
+  "pragT": 2,
+  "intrare": "bara de 4 h deschisă la 04:00Z",
+  "orizont": "7 zile"
+ },
+ "date": {
+  "perechi": 332,
+  "scoaseNeCrypto": [],
+  "zile": 737,
+  "prima": "2024-11-19",
+  "ultima": "2026-11-25",
+  "cosMediu": 100
+ },
+ "nominalPeParte": "≈2,8% (t cu 25 de grade, pragul 2)",
+ "rezultat": {
+  "long": {
+   "rulari": 10000,
+   "rang": {
+    "maiBinePct": 2.1,
+    "maiSlabPct": 3.5
+   },
+   "mediana": {
+    "maiBinePct": 10.2,
+    "maiSlabPct": 0.5
+   },
+   "deplasareMedianaPp": 2.3
+  },
+  "short": {
+   "rulari": 10000,
+   "rang": {
+    "maiBinePct": 2.1,
+    "maiSlabPct": 3.9
+   },
+   "mediana": {
+    "maiBinePct": 0.2,
+    "maiSlabPct": 12.9
+   },
+   "deplasareMedianaPp": -2.6
+  },
+  "amestec": {
+   "rulari": 10000,
+   "rang": {
+    "maiBinePct": 1.8,
+    "maiSlabPct": 4.1
+   },
+   "mediana": {
+    "maiBinePct": 2.7,
+    "maiSlabPct": 1.9
+   },
+   "deplasareMedianaPp": 0.4
+  }
+ },
+ "putere": [
+  {
+   "dinTreimeaDeSus": 0.1,
+   "rangMediu": 0.53,
+   "maiBinePct": 22.1
+  },
+  {
+   "dinTreimeaDeSus": 0.2,
+   "rangMediu": 0.563,
+   "maiBinePct": 67.7
+  },
+  {
+   "dinTreimeaDeSus": 0.3,
+   "rangMediu": 0.597,
+   "maiBinePct": 96.3
+  },
+  {
+   "dinTreimeaDeSus": 0.5,
+   "rangMediu": 0.663,
+   "maiBinePct": 100
+  }
+ ]
+}

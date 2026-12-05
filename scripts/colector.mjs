@@ -75,6 +75,7 @@ import { turaSaltPozitii as turaSaltPozitiiModul, alertaFaraPreturi, liniaDimine
 import { adaugaInJurnal, alertePentruPoza, pozaInLimita } from "./lib/alerte-zi.mjs";   // v101.86 (el 07.10): pagina alerts în două - alertele de azi
 import { aplicaCereriSalt, listaSaltSigura } from "./lib/salt-cereri.mjs";   // v101.86: pozițiile Salt adăugate de pe pagina alerts
 import { turaSugestii as turaSugestiiModul } from "./lib/tura-sugestii.mjs";   // v101.58 (reveniri + short)
+import { depoziteToataLista } from "./lib/toata-lista-disc.mjs";   /* v101.221 (I-995): discul registrului „toată lista” */
 import { turaLatime as turaLatimeModul, cereBinance } from "./lib/tura-latime.mjs";   // v101.93 (I-583): lățimea pieței pe 150 perp-uri Binance
 import { pazaPas, notaVeche, pentruServer, cheiaBot } from "./lib/paza-boti.mjs";
 import { turaCont as turaContModul } from "./lib/tura-cont.mjs";
@@ -100,7 +101,7 @@ import { alcatuieste as pentruBusola, intrariRetea, trimiteBusolei, cheiaBotilor
 /* v101.132 (20.10, el: „fa idei”): candidatul neconfirmat pleacă lângă regimul ținut, nu în locul lui */
 /* v101.207 (20.11, Radar v100.373): Tabloul - șansele marginii pe 1 h și 4 h în jurnalul de calibrare, registrul sfaturilor cu un sfat o dată pe bot și banii peste reper, motivul „aruncării de ban” păstrat */
 /* v101.208 (21.11, Radar v100.374): proba marginii (drumul boților închiși din KV, bilanțul în proba:margine, drumul rărit în drum:<bot>) + Consilierul: botul fără stop, afară din grid, pe minus = roșu */
-const VERSIUNE_COLECTOR = "v101.220";   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
+const VERSIUNE_COLECTOR = "v101.221";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
    Perechi.taie la 70% din plafonul de 256 KB) + acțiunile cu numele ≠ baza Pionex (ANT) învățate la pornire și în tura de clasament.
    05.12 (I-993, el: „fa tot”): pornirea perechilor doar dintr-o citire sigură (citit:false ⇒ nu de la zero; KV gol ⇒ copia de pe disc
    data/perechi-est-copie.json), alerta „peste plafon” o dată la 24 h, tura de perechi în sănătate, plasa scrierilor pe acțiune (SR.pasScrieri)
@@ -2891,6 +2892,16 @@ async function turaReteaColector() {
 const SUG_STARE = path.join(DATA, "sugestii-stare.json");
 let sugStare = {}; try { sugStare = JSON.parse(fs.readFileSync(SUG_STARE, "utf8")) || {}; } catch { sugStare = {}; }
 let sugInLucru = false;
+/* v101.221 (Radar v100.405, I-995; el, 05.12: „5 fa”): „toată lista” - fișierul coșului pe zi (data/toata-lista), barele din data/pionex-1h (aceleași ca
+   Oscilo, prin klines1hDisc), cererile cu lacătul Oscilo (osciloStare.inLucru: cât lucrează una, cealaltă nu cere). Un obiect nou pe tură (barele ținute
+   în memorie doar cât ține tura). Regulile: docs/cercetare/2026-12-05-toata-lista.md. var: citit la rulare, fără TDZ */
+var TOATA_LISTA_DIR = path.join(DATA, "toata-lista");
+function toataListaTura() {
+  return depoziteToataLista({ dir: TOATA_LISTA_DIR, fs, path, scrieAtomic, copieBak, citesteCuBak, jurnal, klines: (s) => klines1hDisc(s),
+    citesteBare: (s) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, "pionex-1h", String(s).replace(/[^A-Z0-9_]/gi, "") + ".json"), "utf8")); } catch { return null; } },
+    lacat: { ia: () => { if (osciloStare.inLucru) return false; osciloStare.inLucru = true; return true; }, lasa: () => { osciloStare.inLucru = false; } },
+    simboluri: () => simboluriPerpLista(), G: GridCalcul, GC: GridClasament, EXCLUSE });
+}
 async function turaSugestiiColector() {
   if (sugInLucru) return;
   sugInLucru = true;
@@ -2900,7 +2911,8 @@ async function turaSugestiiColector() {
     await turaSugestiiModul({ acum: Date.now(), zi: g("year") + "-" + g("month") + "-" + g("day"), ora: Number(g("hour")), stare: sugStare, Reveniri, Idei, G: GridCalcul, registru: registruVf,
       simboluriDepozit: () => { try { return [...new Set(fs.readdirSync(RETEA_ORE).concat(fs.readdirSync(ORE_DIR)).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")))].filter((s) => s !== "BTC_USDT_PERP"); } catch { return []; } },
       bare1h: (s) => { const m = new Map(); for (const r of citesteJson(reteaFis(s), []).concat(citesteJson(fisOre(s), []))) { const t = Number(r && r.time); if (Number.isFinite(t)) m.set(t, { t, o: +r.open, h: +r.high, l: +r.low, c: +r.close }); } return [...m.values()].sort((a, b) => a.t - b.t); },
-      boti: async () => citesteJson(path.join(RETEA_DIR, "boti.json"), []), cere, trimite, jurnal, scrieStare: (st) => { try { scrieAtomic(SUG_STARE, st); } catch {} } });
+      boti: async () => citesteJson(path.join(RETEA_DIR, "boti.json"), []), cere, trimite, jurnal, scrieStare: (st) => { try { scrieAtomic(SUG_STARE, st); } catch {} },
+      toataLista: toataListaTura() });   /* v101.221 (I-995) */
   } catch (e) { jurnal("sugestii ESEC", SR.motivEroare(e)); }   // v100.333: cauza reală (UND_ERR_SOCKET, ECONNRESET…), nu doar „fetch failed”; tura se reia singură în 30 min
   sugInLucru = false;
 }

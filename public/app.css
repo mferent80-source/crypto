@@ -3623,6 +3623,7 @@ button.pzVoce{width:auto;min-height:0;margin:0;background:transparent;font-weigh
 .sugVerdicte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--tb-linie);border-radius:5px;background:var(--tb-fond);margin:10px 0}
 .sugVerdicte>div{padding:8px 12px;border-left:1px solid var(--tb-linie);min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .sugVerdicte>div:first-child{border-left:0}.sugVerdicte>div .tbSub{margin:0}
+.sugVerdicte .sugTotEt{margin-top:6px}.sugVerdicte .sugTotEt~.sugVerdict{white-space:normal}   /* v100.405 (I-995): partea „toată lista” din celula „Pe ce aș porni”, despărțită de porn2; etichetele ei se rup pe rânduri la 412 */
 .sugRand{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"sim pret" "sub sub";gap:2px 8px;align-items:center;width:100%;text-align:left;color:var(--text);border:1px solid var(--tb-linie);border-radius:5px;padding:7px 10px;margin:0;cursor:pointer;background:var(--tb-fond);font:inherit;font-weight:400;min-height:44px;box-shadow:none}
 .sugRand:hover{border-color:var(--accent);background:var(--tb-fond);transform:none}
 .sugRand.ales{border-color:var(--accent);background:rgba(91,143,199,.12)}

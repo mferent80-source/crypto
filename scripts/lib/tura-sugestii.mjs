@@ -4,6 +4,7 @@
 // deps: { acum, zi, ora, stare:{zi}, Reveniri, Idei, G (GridCalcul), simboluriDepozit() -> [simbol], bare1h(simbol) -> [{t,o,h,l,c}],
 //         boti() -> [{simbol, dir, pornit, net}], cere(cale), trimite(cale, corp), jurnal(...), scrieStare(st) }
 import { registruFerestre, registruPe, preaDevreme } from "./verdict-ferestre.mjs";   // v101.184: verdictul listei, calculat (26 de ferestre)
+import * as RTL from "./rang-toata-lista.mjs";   /* v101.221 (Radar v100.405, I-995): registrul „toată lista”, lângă porn2 (neatins) */
 const H4 = 4 * 3600000, ZI = 86400000;
 // numărătorile din texte - „1 zi”, „25 de zile” (TextRo.cate; rezerva știe aceeași regulă, ca tura-idei)
 function cate(n, sg, pl) { if (typeof TextRo !== "undefined" && TextRo.cate) return TextRo.cate(n, sg, pl); var k = Math.round(Number(n)), r = Math.abs(k) % 100; return !isFinite(k) ? "— " + pl : k === 1 ? "1 " + sg : k + (r >= 20 || (r === 0 && Math.abs(k) >= 100) ? " de " : " ") + pl; }
@@ -111,9 +112,33 @@ async function turaSugestiiPas(d) {
   urm.revenireFata = urmarireFixa(ist.filter((x) => x && x.lista === "revenire"), { zile: 7, cost: 0.001, bare1h: bare1hO, toate: d.simboluriDepozit(), acum: d.acum });
   await respira();
   urm.shortFata = urmarireFixa(ist.filter((x) => x && x.lista === "short").map((x) => Object.assign({}, x, { dir: "short" })), { zile: 7, cost: 0.001, bare1h: bare1hO, toate: d.simboluriDepozit(), acum: d.acum });
+  /* v101.221 (Radar v100.405, I-995; el, 05.12: „5 fa”): „toată lista” - fiecare notare porn din ziua livrării încolo, prin rangul ei în coșul zilei
+     (docs/cercetare/2026-12-05-toata-lista.md). Întâi barele lipsă (data/pionex-1h, lacătul comun cu Oscilo), apoi judecata; pleacă în ACEEAȘI
+     trimitere. Tickerele turei venite = rețeaua mergea (doar atunci se notează ora cererilor) */
+  const TL = d.toataLista, tickere = (tk && tk.data && Array.isArray(tk.data.tickers)) ? tk.data.tickers : [], tkLa = TL && TL.ceas ? TL.ceas() : d.acum;
+  if (TL) {
+    await respira();
+    /* revizia 05.12: întâi ieșirile (cu ora), apoi intrările lipsă (fără oră), în plafonul comun; zilele gata se îngheață (judecate.json) */
+    const jud = () => (TL.judecate ? TL.judecate() : {});
+    try {
+      const l1 = RTL.deCerut(TL.zile(), { bare: TL.bare, cerut: TL.cerut, acum: d.acum, judecate: jud() });
+      await TL.cereBare(l1, tickere.length > 0);
+      await TL.cereBare(RTL.deCerutIntrare(TL.zile(), { bare: TL.bare, acum: d.acum, judecate: jud() }).slice(0, Math.max(0, RTL.PORN_TOT.cereriMax - l1.length)), tickere.length > 0, true);
+    } catch (e) { d.jurnal("toată lista: barele", e && e.message); }
+    urm.pornTot = RTL.urmarireRang(TL.zile(), { bare: TL.bare, cerut: TL.cerut, acum: d.acum, judecate: jud(), laJudecata: TL.ingheata, ...registruPe(d, RTL.PORN_TOT.cheie) });
+  }
   const noi = rev.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "revenire" })).concat(sh.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "short" })))
     .concat(porn.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "porn", dir: x.dir || null, reg: 2 }))).filter((x) => x.pret > 0);
   await d.trimite("/api/istoric-bot?action=sugestii", { la: d.acum, zi: d.zi, dovada: { revenire: { piata: piataRev, boti: botiD.revenire }, short: { piata: piataShort, boti: botiD.short } }, urmarire: urm, noi });
+  /* v101.221 (I-995): după trimiterea reușită, coșul zilei (din tickerele de mai sus, ora lor) și notările porn - o dată pe zi, nerescris la reluare */
+  if (TL && !TL.citeste(d.zi)) {
+    try {
+      let sp = null; try { sp = await TL.simboluri(); } catch { sp = null; }
+      const c = RTL.cosZilei(tickere, Array.isArray(sp) ? sp : null, { G: TL.G || G, GC: TL.GC, EXCLUSE: TL.EXCLUSE });
+      if (c.simboluri.length < RTL.PORN_TOT.nMin) d.jurnal("toată lista: coșul de azi are " + cate(c.simboluri.length, "monedă", "monede") + ", sub 50 - ziua nu intră");
+      else TL.scrie(d.zi, { zi: d.zi, la: tkLa, sursa: c.sursa, simboluri: c.simboluri, exclusi: c.exclusi, notari: noi.filter((x) => x.lista === "porn").map((x) => ({ simbol: x.simbol, dir: x.dir || null })) });
+    } catch (e) { d.jurnal("toată lista: coșul", e && e.message); }
+  }
   d.jurnal("sugestii: " + porn.length + " de pornit, " + rev.length + " pe revenire, " + sh.length + " pentru short; istoricul: revenire " + ((piataRev && piataRev.eticheta) || "—") + ", short " + ((piataShort && piataShort.eticheta) || "—") + "; pornirea urmărită: " + (urm.porn.n || 0) + " pe " + cate(urm.porn.zile || 0, "zi", "zile"));
   return { piataRev, piataShort, botiD, urm, noi };
 }
