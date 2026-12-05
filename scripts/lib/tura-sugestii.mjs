@@ -5,6 +5,7 @@
 //         boti() -> [{simbol, dir, pornit, net}], cere(cale), trimite(cale, corp), jurnal(...), scrieStare(st) }
 import { registruFerestre, registruPe, preaDevreme } from "./verdict-ferestre.mjs";   // v101.184: verdictul listei, calculat (26 de ferestre)
 import * as RTL from "./rang-toata-lista.mjs";   /* v101.221 (Radar v100.405, I-995): registrul „toată lista”, lângă porn2 (neatins) */
+import * as AS from "./acord-surse.mjs";   /* v101.222 (Radar v100.406): acordul surselor (pionex-1h față de barele lui porn2) */
 const H4 = 4 * 3600000, ZI = 86400000;
 // numărătorile din texte - „1 zi”, „25 de zile” (TextRo.cate; rezerva știe aceeași regulă, ca tura-idei)
 function cate(n, sg, pl) { if (typeof TextRo !== "undefined" && TextRo.cate) return TextRo.cate(n, sg, pl); var k = Math.round(Number(n)), r = Math.abs(k) % 100; return !isFinite(k) ? "— " + pl : k === 1 ? "1 " + sg : k + (r >= 20 || (r === 0 && Math.abs(k) >= 100) ? " de " : " ") + pl; }
@@ -126,6 +127,12 @@ async function turaSugestiiPas(d) {
       await TL.cereBare(RTL.deCerutIntrare(TL.zile(), { bare: TL.bare, acum: d.acum, judecate: jud() }).slice(0, Math.max(0, RTL.PORN_TOT.cereriMax - l1.length)), tickere.length > 0, true);
     } catch (e) { d.jurnal("toată lista: barele", e && e.message); }
     urm.pornTot = RTL.urmarireRang(TL.zile(), { bare: TL.bare, cerut: TL.cerut, acum: d.acum, judecate: jud(), laJudecata: TL.ingheata, ...registruPe(d, RTL.PORN_TOT.cheie) });
+    /* v101.222 (Radar v100.406; el, 05.12: „fa idei”): acordul surselor - aceeași notare, aceleași ore, randamentul din data/pionex-1h față de cel
+       din barele lui porn2 (același bare1hO, doar citit); un dezacord = o cale de date stricată (§ 8 din docs/cercetare/2026-12-05-toata-lista.md) */
+    try {
+      urm.pornTot.acord = AS.acordSurse(TL.zile(), { bareA: TL.bare, bareB: bare1hO, acum: d.acum, porn2: new Set(pa.nou.map((x) => x.zi + "|" + x.simbol)) });
+      if (urm.pornTot.acord.diferite) d.jurnal("toată lista: SURSELE DIFERĂ la " + cate(urm.pornTot.acord.diferite, "notare", "notări") + " - " + AS.listaRau(urm.pornTot.acord.rau) + " (pionex-1h față de barele lui porn2)");
+    } catch (e) { d.jurnal("toată lista: acordul surselor", e && e.message); }
   }
   const noi = rev.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "revenire" })).concat(sh.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "short" })))
     .concat(porn.map((x) => ({ simbol: x.simbol, pret: preturi[x.simbol] || x.pret || null, lista: "porn", dir: x.dir || null, reg: 2 }))).filter((x) => x.pret > 0);

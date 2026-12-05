@@ -101,7 +101,7 @@ import { alcatuieste as pentruBusola, intrariRetea, trimiteBusolei, cheiaBotilor
 /* v101.132 (20.10, el: „fa idei”): candidatul neconfirmat pleacă lângă regimul ținut, nu în locul lui */
 /* v101.207 (20.11, Radar v100.373): Tabloul - șansele marginii pe 1 h și 4 h în jurnalul de calibrare, registrul sfaturilor cu un sfat o dată pe bot și banii peste reper, motivul „aruncării de ban” păstrat */
 /* v101.208 (21.11, Radar v100.374): proba marginii (drumul boților închiși din KV, bilanțul în proba:margine, drumul rărit în drum:<bot>) + Consilierul: botul fără stop, afară din grid, pe minus = roșu */
-const VERSIUNE_COLECTOR = "v101.221";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
+const VERSIUNE_COLECTOR = "v101.222";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
    Perechi.taie la 70% din plafonul de 256 KB) + acțiunile cu numele ≠ baza Pionex (ANT) învățate la pornire și în tura de clasament.
    05.12 (I-993, el: „fa tot”): pornirea perechilor doar dintr-o citire sigură (citit:false ⇒ nu de la zero; KV gol ⇒ copia de pe disc
    data/perechi-est-copie.json), alerta „peste plafon” o dată la 24 h, tura de perechi în sănătate, plasa scrierilor pe acțiune (SR.pasScrieri)

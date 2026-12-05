@@ -1,0 +1,270 @@
+{
+ "_nota": "v100.406 / colector v101.222 (05.12.2026, el: „fa idei”): greșeli plantate dinadins în acordul surselor - modulul (scripts/lib/acord-surse.mjs), tura de sugestii, ruta și pagina; fiecare trebuie prinsă de proba v100.406",
+ "proba": "scripts/proba-v100406.mjs",
+ "mutatii": [
+  {
+   "nume": "pragul de 1 pp în loc de 0,1",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "tau: 0.001,",
+   "pune": "tau: 0.01,"
+  },
+  {
+   "nume": "pragul la 0 (zgomotul de rotunjire ar fi dezacord)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (Math.abs(ra - rb) > ACORD.tau)",
+   "pune": "if (Math.abs(ra - rb) > 0)"
+  },
+  {
+   "nume": "≥ în loc de > la prag",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (Math.abs(ra - rb) > ACORD.tau)",
+   "pune": "if (Math.abs(ra - rb) >= ACORD.tau * 1.1)"
+  },
+  {
+   "nume": "fereastra de 20 de zile",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "fereastraZile: 10,",
+   "pune": "fereastraZile: 20,"
+  },
+  {
+   "nume": "ziua judecată înainte de t1 + 1 h",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "acum < t1 + ORA ||",
+   "pune": "acum < t1 ||"
+  },
+  {
+   "nume": "fereastra fără capăt",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "|| acum >= t1 + ACORD.fereastraZile * ZI) continue;",
+   "pune": ") continue;"
+  },
+  {
+   "nume": "fără bare numărat ca dezacord",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (!a0 || !a1 || !b0 || !b1) { faraBare++; continue; }",
+   "pune": "if (!a0 || !a1 || !b0 || !b1) { diferite++; continue; }"
+  },
+  {
+   "nume": "altă bară numărată ca dezacord",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (a0.t !== b0.t || a1.t !== b1.t) { altaBara++; continue; }",
+   "pune": "if (a0.t !== b0.t || a1.t !== b1.t) { diferite++; continue; }"
+  },
+  {
+   "nume": "altă bară comparată (doar ieșirea verificată)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (a0.t !== b0.t || a1.t !== b1.t)",
+   "pune": "if (a1.t !== b1.t)"
+  },
+  {
+   "nume": "altă bară comparată (doar intrarea verificată)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (a0.t !== b0.t || a1.t !== b1.t)",
+   "pune": "if (a0.t !== b0.t)"
+  },
+  {
+   "nume": "sursa B citită la ieșire din A",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "b1 = laOra(B, t1);",
+   "pune": "b1 = laOra(A, t1);"
+  },
+  {
+   "nume": "randamentul B din intrarea A",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "rb = b1.c / b0.c - 1;",
+   "pune": "rb = b1.c / a0.c - 1;"
+  },
+  {
+   "nume": "„la fel” nenumărat",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "} else laFel++;",
+   "pune": "}"
+  },
+  {
+   "nume": "perechea nemăsurată numărată în n",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "      n++;\n      if (Math.abs(",
+   "pune": "      if (Math.abs("
+  },
+  {
+   "nume": "notarea dublă numărată de două ori",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (!s || !SYM.test(s) || vazut.has(s)) continue;",
+   "pune": "if (!s || !SYM.test(s)) continue;"
+  },
+  {
+   "nume": "„doar în coș” numărat și fără porn2",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "if (o.porn2 instanceof Set && !o.porn2.has(f.zi + \"|\" + s)) doarCos++;",
+   "pune": "if (!(o.porn2 instanceof Set && o.porn2.has(f.zi + \"|\" + s))) doarCos++;"
+  },
+  {
+   "nume": "„doar în coș” pe altă cheie",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "!o.porn2.has(f.zi + \"|\" + s)",
+   "pune": "!o.porn2.has(s)"
+  },
+  {
+   "nume": "cele mai rele ordonate invers",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "rau.sort((p, q) => Math.abs(q.a - q.b) - Math.abs(p.a - p.b));",
+   "pune": "rau.sort((p, q) => Math.abs(p.a - p.b) - Math.abs(q.a - q.b));"
+  },
+  {
+   "nume": "toate rândurile rele păstrate",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "const R = rau.slice(0, ACORD.raiMax);",
+   "pune": "const R = rau;"
+  },
+  {
+   "nume": "zilele din fereastră nenumărate",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "    zile++;\n",
+   "pune": "\n"
+  },
+  {
+   "nume": "procentul fără minusul tipografic",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "const pct = (v) => (v >= 0 ? \"+\" : \"−\")",
+   "pune": "const pct = (v) => (v >= 0 ? \"+\" : \"-\")"
+  },
+  {
+   "nume": "data în textul rău inversată",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "String(x.zi).slice(8, 10) + \".\" + String(x.zi).slice(5, 7)",
+   "pune": "String(x.zi).slice(5, 7) + \".\" + String(x.zi).slice(8, 10)"
+  },
+  {
+   "nume": "textul fără dezacorduri",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "text = cap + (diferite ? dif(k) : \"\");",
+   "pune": "text = cap;"
+  },
+  {
+   "nume": "textul fără „fără bare”",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "      + (faraBare ? \" · \" + cate(faraBare, \"notare\", \"notări\") + \" fără bare într-una din surse\" : \"\")\n",
+   "pune": "\n"
+  },
+  {
+   "nume": "textul cu toate monedele (peste 400 de semne)",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "let k = Math.min(3, rau.length);",
+   "pune": "let k = rau.length;"
+  },
+  {
+   "nume": "textul fără garda de lungime",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "while (k > 0 && (cap + dif(k)).length > ACORD.textMax) k--;",
+   "pune": ""
+  },
+  {
+   "nume": "textul fără „și încă N”",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "(diferite > k ? \" și încă \" + (diferite - k) : \"\")",
+   "pune": "\"\""
+  },
+  {
+   "nume": "lista din text înaintea numărătorilor",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "text = cap + (diferite ? dif(k) : \"\");",
+   "pune": "text = (diferite ? dif(k) : \"\") + cap;"
+  },
+  {
+   "nume": "fișier fără notări primit",
+   "fisier": "scripts/lib/acord-surse.mjs",
+   "cauta": "|| !Array.isArray(f.notari)) continue;",
+   "pune": ") continue;"
+  },
+  {
+   "nume": "tura: acordul netrimis",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "      urm.pornTot.acord = AS.acordSurse(",
+   "pune": "      const acordNetrimis = AS.acordSurse("
+  },
+  {
+   "nume": "tura: barele lui porn2 = tot pionex-1h",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "bareB: bare1hO, acum: d.acum, porn2:",
+   "pune": "bareB: TL.bare, acum: d.acum, porn2:"
+  },
+  {
+   "nume": "tura: perechile fără porn2",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "porn2: new Set(pa.nou.map((x) => x.zi + \"|\" + x.simbol)) });",
+   "pune": "porn2: null });"
+  },
+  {
+   "nume": "tura: dezacordul fără rând în jurnal",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "      if (urm.pornTot.acord.diferite) d.jurnal(",
+   "pune": "      if (false) d.jurnal("
+  },
+  {
+   "nume": "tura: acordul care aruncă oprește tura",
+   "fisier": "scripts/lib/tura-sugestii.mjs",
+   "cauta": "    } catch (e) { d.jurnal(\"toată lista: acordul surselor\", e && e.message); }",
+   "pune": "    } catch (e) { throw e; }"
+  },
+  {
+   "nume": "ruta: acordul aruncat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": ",...(x.acord&&typeof x.acord===\"object\"?{acord:acT(x.acord)}:{})}:null;",
+   "pune": "}:null;"
+  },
+  {
+   "nume": "ruta: acordul trecut necurățat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "{acord:acT(x.acord)}",
+   "pune": "{acord:x.acord}"
+  },
+  {
+   "nume": "ruta: toate rândurile rele",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": ".slice(0,10).map(z=>({zi:z.zi,s:z.s,a:nr(z.a),b:nr(z.b)}))",
+   "pune": ".map(z=>({zi:z.zi,s:z.s,a:nr(z.a),b:nr(z.b)}))"
+  },
+  {
+   "nume": "ruta: simbolul rândului necurățat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "&&/^[A-Z0-9]{1,20}_USDT_PERP$/.test(String(z.s))).slice(0,10)",
+   "pune": ").slice(0,10)"
+  },
+  {
+   "nume": "ruta: textul acordului necurățat",
+   "fisier": "functions/api/istoric-bot.js",
+   "cauta": "text:typeof x.text===\"string\"?x.text.slice(0,400):null});",
+   "pune": "text:x.text});"
+  },
+  {
+   "nume": "pagina: „SURSELE DIFERĂ” lipsă",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "(t.acord && t.acord.diferite > 0 ? '<span class=\"sugVerdict sugVerdict-r\">SURSELE DIFERĂ",
+   "pune": "(false ? '<span class=\"sugVerdict sugVerdict-r\">SURSELE DIFERĂ"
+  },
+  {
+   "nume": "pagina: „SURSELE DIFERĂ” și fără dezacord",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "(t.acord && t.acord.diferite > 0 ?",
+   "pune": "(t.acord ?"
+  },
+  {
+   "nume": "pagina: fișa fără acord",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": ".concat(urmT && sugAcordFisa(urmT.acord) ? [sugAcordFisa(urmT.acord)] : [])",
+   "pune": ""
+  },
+  {
+   "nume": "pagina: lista rea fără procente",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "\" (\" + sugAcordPct(x.a) + \" față de \" + sugAcordPct(x.b) + \")\"",
+   "pune": "\"\""
+  },
+  {
+   "nume": "pagina: fraza fișei fără punct",
+   "fisier": "public/lib/sugestii-ecran.js",
+   "cauta": "a.text.replace(/\\.$/, \"\") + \".\" : null; }",
+   "pune": "a.text : null; }"
+  }
+ ]
+}

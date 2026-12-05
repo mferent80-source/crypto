@@ -318,7 +318,7 @@ await test("🔑 C1 colectorul: tura de sugestii primește toataLista (obiect no
   assert.match(f, /dir: TOATA_LISTA_DIR/); assert.match(f, /klines: \(s\) => klines1hDisc\(s\)/); assert.match(f, /path\.join\(DATA, "pionex-1h", /);
   assert.match(f, /ia: \(\) => \{ if \(osciloStare\.inLucru\) return false; osciloStare\.inLucru = true; return true; \}/); assert.match(f, /lasa: \(\) => \{ osciloStare\.inLucru = false; \}/);
   assert.doesNotMatch(f, /RETEA_ORE|ORE_DIR|reteaFis|fisOre|istoric-1h/, "toată lista nu scrie / citește depozitul porn2");
-  assert.match(c, /var TOATA_LISTA_DIR = path\.join\(DATA, "toata-lista"\);/); assert.match(c, /const VERSIUNE_COLECTOR = "v101\.221";/);
+  assert.match(c, /var TOATA_LISTA_DIR = path\.join\(DATA, "toata-lista"\);/); assert.ok(Number((/const VERSIUNE_COLECTOR = "v101\.(\d+)";/.exec(c) || [])[1]) >= 221, "colectorul de la v101.221 în sus (v100.406)");
 });
 
 await test("🔑 U1 ruta: urmarire.pornTot se păstrează curățat (vf, numerele, peZile ≤ 60 cu zi/n/rang, textul ≤ 600); fără pornTot ⇒ cheia lipsește; porn rămâne cum era", async () => {
@@ -401,13 +401,14 @@ await test("🔑 P3 fișa porn: fraza „Toată lista” după porn2, nota porn2
   assert.ok(/^Regula de la 16\.11/.test(f0.dovada[0]));
 });
 
-await test("V1 versiunile: Radar v100.405 (versiune.js, package.json + lanțul de probe, index.html ×4, sw.js, BUILD_INFO li405 înaintea lui li404), colector v101.221", () => {
-  assert.match(citeste("functions", "_shared", "versiune.js"), /export const VERSIUNE = "v100\.405";/);
-  const p = JSON.parse(citeste("package.json")); assert.equal(p.version, "100.405.0"); assert.equal(p.scripts["test:v100405"], "node scripts/proba-v100405.mjs"); assert.match(p.scripts.test, /npm run test:v100404 && npm run test:v100405/);
-  const H = citeste("public", "index.html"); assert.equal((H.match(/v100\.405/g) || []).length, 4); assert.doesNotMatch(H, /v100\.404/);
-  assert.match(citeste("public", "sw.js"), /^const CACHE="crypto-radar-v100-405";/);
-  const Bs = citeste("BUILD_INFO.json"), B = JSON.parse(Bs); assert.equal(B.version, "v100.405"); assert.match(B.badge, /^v100\.405 · /); assert.ok(B.li405 && B.li405.length > 300); assert.ok(Bs.indexOf('"li405"') < Bs.indexOf('"li404"'));
-  assert.match(citeste("scripts", "colector.mjs"), /const VERSIUNE_COLECTOR = "v101\.221";/);
+await test("V1 versiunile: Radar de la v100.405 în sus (versiune.js, package.json + lanțul de probe, index.html ×4, sw.js, BUILD_INFO li405 înaintea lui li404), colector de la v101.221 în sus", () => {
+  /* v100.406: „de la … în sus” (Radarul a urcat la v100.406, colectorul la v101.222), ca P11 din proba v100.404 */
+  const v = /export const VERSIUNE = "v100\.(\d+)";/.exec(citeste("functions", "_shared", "versiune.js")); assert.ok(v && Number(v[1]) >= 405, "versiune.js");
+  const p = JSON.parse(citeste("package.json")); assert.ok(Number(p.version.split(".")[1]) >= 405, p.version); assert.equal(p.scripts["test:v100405"], "node scripts/proba-v100405.mjs"); assert.match(p.scripts.test, /npm run test:v100404 && npm run test:v100405/);
+  const H = citeste("public", "index.html"), hv = H.match(/v100\.\d{3}\b/g) || []; assert.ok(hv.length >= 4 && hv.every((x) => Number(x.slice(5)) >= 405), hv.join(" ")); assert.doesNotMatch(H, /v100\.404/);
+  const s = /^const CACHE="crypto-radar-v100-(\d+)";/m.exec(citeste("public", "sw.js")); assert.ok(s && Number(s[1]) >= 405, "sw.js");
+  const Bs = citeste("BUILD_INFO.json"), B = JSON.parse(Bs); assert.ok(Number(String(B.version).slice(5)) >= 405, B.version); assert.ok(B.li405 && B.li405.length > 300); assert.ok(Bs.indexOf('"li405"') < Bs.indexOf('"li404"'));
+  const c = /const VERSIUNE_COLECTOR = "v101\.(\d+)";/.exec(citeste("scripts", "colector.mjs")); assert.ok(c && Number(c[1]) >= 221, "colector");
 });
 
 console.log(`\n${teste - picate}/${teste} trecute`);

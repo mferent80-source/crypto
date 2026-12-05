@@ -510,6 +510,7 @@ function sugFisa(r, d, acum) {
     f.dovada = ["Regula de la 16.11 (după costurile de acum): " + (urmP && urmP.n ? urmP.text : "urmărirea (la 7 zile fixe, pe zile, față de piața din aceleași zile, după cost) începe cu tura de mâine."), SUG_NOTA_PORN2]
       .concat(urmT ? ["Toată lista (top 100 Pionex): " + sugTotEt(urmT.vf)[0] + " · " + sugTotCorp(urmT) + ". Rangul unei notări = locul monedei printre celelalte monede ale coșului zilei (primele 100 de perpetue Pionex după volum, fără acțiuni și stabile), pe direcția ei, la 7 zile, după 0,1%: 0,50 = ca o monedă oarecare, 1 = cea mai bună."] : [])
       .concat(urmT && sugContrazic(urmP && urmP.vf, urmT.vf) ? ["Se contrazic: " + sugContrazicText(urmP.vf, urmT.vf) + "."] : [])
+      .concat(urmT && sugAcordFisa(urmT.acord) ? [sugAcordFisa(urmT.acord)] : [])   /* v100.406: acordul surselor */
       .concat(urmV2 && urmV2.n ? ["Regula veche (ordinea după scor, până la 16.11): " + urmV2.text] : []).concat([
       "Auditul din 01.11, pe cei 941 de boți ai tăi judecați la pornire: „candidat” față de „de evitat” −0,7 pp în aceleași zile (45 de zile, t −1,1); treimea de sus a scorului: mediana +0,5%, cea de jos +1,1%. Filtrul lasă 89 din 100 de monede; scorul nu ține cont de funding și de comisionul de la pornire.",
       "Gridul îngust urmărit pe aceste monede (auditul din 01.11): −0,8% pe fereastră, pe plus în 11 din 31 de zile. Verdict: n-am aflat; ordinea după scor e un indiciu că nu ajută - de aceea, de la 16.11, ordinea e după costurile de acum. Urmărirea de mai sus amestecă până la 16.11 regula veche (ordinea după scor).",
@@ -716,6 +717,11 @@ function sugTotEt(vf) {
 }
 var SUG_TOT_CE = "rangul fiecărei notări printre monedele din top 100 Pionex, la 7 zile";
 /* revizia 05.12: și cu 0 zile judecate, zilele pierdute (coș târziu / subțire / goale / fără bare) se spun - textul colectorului, nu „începe cu notările de azi” */
+/* v100.406 (el, 05.12: „fa idei”): acordul surselor - aceeași notare, randamentul din pionex-1h față de cel din barele lui porn2 (± 0,1 pp) */
+function sugAcordPct(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1).replace(".", ",") + "%"; }
+function sugAcordLista(rau) { return (Array.isArray(rau) ? rau : []).map(function (x) { return String(x.s).replace(/_USDT_PERP$/, "") + " " + String(x.zi).slice(8, 10) + "." + String(x.zi).slice(5, 7) + " (" + sugAcordPct(x.a) + " față de " + sugAcordPct(x.b) + ")"; }).join(", "); }
+function sugAcordCel(a) { return sugCate(a.diferite, "notare", "notări") + " cu alt randament în pionex-1h decât în barele lui porn2: " + sugAcordLista(a.rau) + " - una din căile de date e stricată, verdictele nu sunt de încredere până o repar"; }
+function sugAcordFisa(a) { return a && typeof a === "object" && typeof a.text === "string" && a.text ? a.text.replace(/\.$/, "") + "." : null; }
 function sugTotPierdute(t) { return !!(t && (t.cosTarziu || t.cosSubtire || t.goale || t.faraBare)); }
 /* textul fără „Toată lista” din față (eticheta o spune deja): „din 10.12.2026: …” sau doar cifrele */
 function sugTotCorp(t) { return sugTotSub(t).replace(/^Toată lista(?: \(din ([^)]*)\))?: /, function (m, z) { return z ? "din " + z + ": " : ""; }); }
@@ -726,7 +732,8 @@ function sugTotCelHtml(uP) {
   var t = uP && uP.tot; if (!t) return "";
   var V = sugTotEt(t.vf), p2 = uP.nou && uP.nou.vf;
   return '<span class="tbEt2 sugTotEt">Toată lista (top 100 Pionex)</span><span class="sugVerdict sugVerdict-' + V[1] + '">' + V[0] + '</span><p class="tbSub">' + sugEsc(sugTotCorp(t)) + '</p>'   /* eticheta spune deja „Toată lista” */
-    + (sugContrazic(p2, t.vf) ? '<span class="sugVerdict sugVerdict-v">SE CONTRAZIC</span><p class="tbSub">' + sugEsc(sugContrazicText(p2, t.vf)) + '</p>' : "");
+    + (sugContrazic(p2, t.vf) ? '<span class="sugVerdict sugVerdict-v">SE CONTRAZIC</span><p class="tbSub">' + sugEsc(sugContrazicText(p2, t.vf)) + '</p>' : "")
+    + (t.acord && t.acord.diferite > 0 ? '<span class="sugVerdict sugVerdict-r">SURSELE DIFERĂ</span><p class="tbSub">' + sugEsc(sugAcordCel(t.acord)) + '</p>' : "");   /* v100.406 */
 }
 var SUG_NOTA_PORN2 = "Nota pentru porn2 (calibrarea din 05.12.2026, 10.000 de liste la întâmplare pe 737 de zile): față de mediana monedelor, o listă fără niciun avantaj iese în medie +2,3 pp pe o notare Long și −2,6 pp pe una Short; un verdict fals „mai bine” pe o listă numai Long în ~10% din cazuri, fals „mai slab” pe una numai Short în ~13%. Pe rang (toată lista), aceleași liste ies „mai bine” în ~2% din cazuri. De aceea hotărârea ține de toată lista.";
 // v100.344: urmărirea revenirii la orizont fix (tura acțiunilor) pe piață - us / eu
