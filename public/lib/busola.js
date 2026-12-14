@@ -14,10 +14,11 @@ var Busola = (function () {
   // PROGRAMUL real al măsurării (sarcina „Busola Masoara”: din oră în oră 08:05–22:35 ora României, la 4 h noaptea) + 50 min, nu 4,5 h fixe
   var PAZA_VECHI_MS = 4.5 * 3600 * 1000;   /* rămâne ca rezervă pentru cine nu dă `la` (vezi pragVechime) */
   function oraRomaniei(t) { try { return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", hour12: false }).format(new Date(t))); } catch (e) { return new Date(t).getHours(); } }
+  // v100.408 (14.12): Busola 1.90 măsoară la 4 ore + la cerere („Măsoară acum”); lista de rezervă de aici e cea nouă
   // v100.305 (05.11, auditul Busolei 🔴 2, I-812): programul REAL de pe VPS - din oră în oră 07:05–21:05, apoi 23:05 și 03:05 - din rezumat
   // (`program`, Busola 1.88), altfel lista de rezervă de aici (aceeași; contractul Busolei le compară). Pragul vechi (08–23 orar) dădea
   // „Busola n-a mai măsurat” FALS în fiecare seară pe la 23:02 (pauza 21:05 → 23:05), iar după 07:05 aștepta 4 h în loc de 1
-  var PROGRAM_MASURARE = ["03:05", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05", "19:05", "20:05", "21:05", "23:05"];
+  var PROGRAM_MASURARE = ["03:05", "07:05", "11:05", "15:05", "19:05", "23:05"];
   function minutRomaniei(t) { try { var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(t)), v = function (k) { for (var i = 0; i < p.length; i++) if (p[i].type === k) return Number(p[i].value); return 0; }; return (v("hour") % 24) * 60 + v("minute"); } catch (e) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); } }
   function minuteProgram(program) { var l = (Array.isArray(program) && program.length ? program : PROGRAM_MASURARE).map(function (s) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(s)); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; }).filter(function (x) { return x >= 0 && x < 1440; }).sort(function (a, b) { return a - b; }); return l.length ? l : minuteProgram(null); }
   function locInProgram(t, program) { var M = minuteProgram(program), m = minutRomaniei(t), i = M.length - 1, k; for (k = 0; k < M.length; k++) if (M[k] <= m) i = k; var ieri = M[i] > m, start = ieri ? M[i] - 1440 : M[i], urm = ieri ? M[0] : (i + 1 < M.length ? M[i + 1] : M[0] + 1440); return { dePana: m - start, pana: urm - start }; }

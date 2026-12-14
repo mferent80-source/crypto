@@ -21,7 +21,9 @@ async function test(nume, f) { try { await f(); ok++; console.log("  ✓ " + num
 console.log("Proba v100.86 · paza boților (Busola §2): starea pe 4h, trecerea în „mai agitată”, tăcerile, mesajul, fișa, colectorul");
 
 const ORA = 3600000, ACUM = Date.UTC(2026, 9, 3, 10, 0);
-const REZ = (o) => Object.assign({ la: ACUM - 30 * 60000, versiune: "1.36.0",   /* v100.207: 30 min = proaspăt la orice oră (pragul urmează programul Busolei) */
+/* v100.408: Busola 1.90 măsoară la 4 ore; regula „pragul urmează programul” se judecă pe programul dinainte, venit din rezumat */
+const VECHI = ["03:05", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05", "19:05", "20:05", "21:05", "23:05"];
+const REZ = (o) => Object.assign({ la: ACUM - 30 * 60000, program: VECHI, versiune: "1.36.0",   /* v100.207: 30 min = proaspăt la orice oră (pragul urmează programul Busolei) */
   monede: { CRV: { grid4h: "miscare", perp4h: "liniste" }, JTO: { perp4h: "miscare" }, LIT: { perp4h: "nemasurat", grid4h: "liniste" }, NEAR: { "4h": "miscare" },
     SOL: { perp4h: "nemasurat", grid4h: "nemasurat", "4h": "nemasurat" }, PEPE: { perp4h: "miscare" }, ETH: { grid4h: "nu-stiu" } },
   grid: { interval: "4h", canal: "±2×ATR", liniste: -0.00074962531, oricand: -0.0014935975, miscare: -0.0021398053, dovedit: true, miscareDovedita: true },

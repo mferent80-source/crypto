@@ -19,10 +19,12 @@ const ctx = Object.assign({ console, Date, Math, Object, Array, String, Number, 
 vm.runInContext(citeste("public", "lib", "text-ro.js") + "\n" + citeste("public", "lib", "busola.js"), ctx);
 const B = ctx.Busola, H = 3600000;
 const ZIUA = Date.UTC(2026, 9, 16, 8, 5), NOAPTEA = Date.UTC(2026, 9, 15, 23, 5);   // 11:05 RO · 02:05 RO (vara, UTC+3)
-const REZ = (la) => ({ la, monede: {}, grid: {}, perp: {} });
+/* v100.408: Busola 1.90 măsoară la 4 ore; regula „pragul urmează programul” se judecă pe programul dinainte, venit din rezumat */
+const VECHI = ["03:05", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05", "19:05", "20:05", "21:05", "23:05"];
+const REZ = (la) => ({ la, program: VECHI, monede: {}, grid: {}, perp: {} });
 
 await test("pragul programului Busolei: ziua 1 h + 50 min, noaptea 4 h + 50 min", () => {
-  assert.equal(B.pragVechime(ZIUA), H + 50 * 60000); assert.equal(B.pragVechime(NOAPTEA), 4 * H + 50 * 60000);
+  assert.equal(B.pragVechime(ZIUA, VECHI), H + 50 * 60000); assert.equal(B.pragVechime(NOAPTEA, VECHI), 4 * H + 50 * 60000);
 });
 await test("ziua: rezumat de 1,5 h ⇒ nimic; de 2 h ⇒ nota pleacă pe Discord cât rezumatul nu dovedește paznicul din Worker (v101.165)", () => {
   assert.equal(P.notaVeche({ Busola: B, rez: REZ(ZIUA), acum: ZIUA + 1.5 * H, anuntat: null }), null);

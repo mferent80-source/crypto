@@ -89,7 +89,7 @@ await test("I-828c. titlul de dimineață: „pe agitație dovedită” doar pe 
 
 // ---------------- I-830: vocea revine după 90 de minute fără semn de la paznic ----------------
 const P = await imp("scripts", "lib", "paza-boti.mjs");
-const ACUM = RO(5, 12, 0), VECHI = ACUM - 3 * ORA;
+const ACUM = RO(5, 12, 0), VECHI = ACUM - 5 * ORA;   /* Busola 1.90: la 4 ore (pragul 4 h 50) */
 const nota = (paznic) => P.notaVeche({ Busola: B, rez: Object.assign({ la: VECHI, program: B.PROGRAM_MASURARE }, paznic === undefined ? {} : { paznic }), acum: ACUM, anuntat: 0 });
 await test("I-830a. paznicul Busolei viu (discord + `la` acum 30 min) ⇒ nota doar în Radar", () => {
   const n = nota({ discord: true, la: ACUM - 30 * MIN }); assert.ok(n); assert.equal(n.doarRadar, true);

@@ -1,5 +1,5 @@
 // Proba paginii „Semnale aliniate”: textul desenat (fără DOM) și legăturile ei în aplicație.
-import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { cuTablou } from "./lib/sursa-app.mjs";
+import "./lib/text-ro-global.mjs"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { cuTablou } from "./lib/sursa-app.mjs";
 await import("../public/lib/semnale-aliniate.js"); await import("../public/lib/semnale-aliniate-ecran.js");
 const E = globalThis.SemnaleAliniateEcran, RAD = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), citeste = (...p) => fs.readFileSync(path.join(RAD, ...p), "utf8");
 let n = 0; const test = (nume, f) => { f(); n++; console.log("✓ " + nume); };
@@ -34,5 +34,12 @@ test("legăturile: meniu, telefon, paletă, pornire, temă, scripturi, coajă", 
 test("tema de zi: panoul își rescrie culoarea textului (moștenită de la body ar fi aproape albă pe alb)", () => { assert.match(citeste("public", "app.css"), /#aliniate\{color:var\(--text\)\}/); });
 test("colectorul: tura e în buclă, după valul greu, cu jurnalul pe disc", () => {
   const c = citeste("scripts", "colector.mjs"); assert.match(c, /if \(val\.grele && greleOk\) turaAliniateColector\(\)\.catch/); assert.match(c, /citesteCuBak\(ALINIATE_F, null\)/); assert.ok(c.indexOf("var ALINIATE_F") < c.lastIndexOf("\nbucla();"));
+});
+test("poarta de telefon (14.12): estimarea negativă cu minus adevărat pe Acasă, sumele în dolari cu punctul de mii în Consiliu, programul Busolei la 4 ore", () => {
+  const ac = citeste("public", "lib", "acasa-ecran.js"), m = ac.match(/String\(x\.prognoza\)((?:\.replace\([^"]*"[^"]*"\))+)/); assert.ok(m);
+  const f = new Function("x", "return String(x.prognoza)" + m[1]); assert.equal(f({ prognoza: "-0.2%" }), "−0,2%"); assert.equal(f({ prognoza: "0.3%" }), "0,3%");
+  const co = citeste("public", "lib", "consiliu.js"), u = co.match(/var USD = (function \(v, m\) \{.*?\n?.*?\+ sg; \})/); assert.ok(u); const USD = new Function("return " + u[1])();
+  assert.equal(USD(-1023.6, "USD"), "−1.023,6 $"); assert.equal(USD(1234567.8, "USD"), "+1.234.567,8 $"); assert.equal(USD(-999.4, "USD"), "−999,4 $"); assert.equal(USD(102360, "GBX"), "+1.023,6 £");
+  assert.match(citeste("public", "lib", "busola.js"), /PROGRAM_MASURARE = \["03:05", "07:05", "11:05", "15:05", "19:05", "23:05"\]/);
 });
 console.log(n + "/" + n + " bune");

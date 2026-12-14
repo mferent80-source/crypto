@@ -364,7 +364,7 @@ var Consiliu = (function () {
   // v100.272 (ideile auditului 29.10): în moneda acțiunii (m: "USD" / "EUR" / "GBP" / "GBX" = pence / null = nu știu) - nu mereu „$”;
   // fără m, dolari ca înainte. Sumele în pence se spun în lire (÷ 100).
   var PA = function (v, m) { v = nr(v); return v === null ? "?" : typeof ActiuniSemnale !== "undefined" ? (ActiuniSemnale.pretIn && m !== undefined ? ActiuniSemnale.pretIn(v, m) : ActiuniSemnale.usd(v)) : "$" + v.toFixed(2); };
-  var USD = function (v, m) { var x = m === "GBX" ? v / 100 : v, sg = m === undefined || m === "USD" ? " $" : m === "EUR" ? " €" : m === "GBP" || m === "GBX" ? " £" : m ? " " + m : ""; return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1).replace(".", ",") + sg; }   /* v100.196: rezultatul cu o zecimală */, LEI = function (v) { return (v >= 0 ? "+" : "−") + Math.round(Math.abs(v)).toLocaleString("ro-RO") + " lei"; };
+  var USD = function (v, m) { var x = m === "GBX" ? v / 100 : v, sg = m === undefined || m === "USD" ? " $" : m === "EUR" ? " €" : m === "GBP" || m === "GBX" ? " £" : m ? " " + m : ""; return (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, ".") + sg; }   /* v100.196: rezultatul cu o zecimală */, LEI = function (v) { return (v >= 0 ? "+" : "−") + Math.round(Math.abs(v)).toLocaleString("ro-RO") + " lei"; };
   function alcatuiesteActiune(x) {
     x = x || {}; var sem = x.sem || {};
     if (!sem.nivel || sem.nivel === "fara-date") return { nivel: "asteapta", eticheta: ETICHETA.asteapta, titlu: mare((Array.isArray(sem.motive) && sem.motive[0]) || "încă socotesc"), faCe: "", bani: null, motive: [], rest: [] };

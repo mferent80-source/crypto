@@ -27,7 +27,9 @@ const B = ctx.Busola, H = 3600000, MIN = 60000;
 // 05.11 e iarnă (UTC+2): 21:17 RO = 19:17 UTC
 const SEARA = Date.UTC(2026, 10, 4, 19, 17), DIMINEATA = Date.UTC(2026, 10, 5, 5, 17);
 const REZ = (la, extra) => Object.assign({ la, monede: {}, grid: {}, perp: {} }, extra || {});
-const PROGRAM = ["03:05", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05", "19:05", "20:05", "21:05", "23:05"];
+const PROGRAM = ["03:05", "07:05", "11:05", "15:05", "19:05", "23:05"];   /* Busola 1.90 (14.12): la 4 ore */
+/* programul de până la 1.89, venit din rezumat: regula „pragul urmează programul” se judecă tot pe el */
+const VECHI = ["03:05", "07:05", "08:05", "09:05", "10:05", "11:05", "12:05", "13:05", "14:05", "15:05", "16:05", "17:05", "18:05", "19:05", "20:05", "21:05", "23:05"];
 
 await test("1a. lista de rezervă = programul Busolei (aceeași ca src/motor/vechime.ts)", () => {
   assert.deepEqual(Array.from(B.PROGRAM_MASURARE), PROGRAM);
@@ -37,14 +39,14 @@ await test("1a. lista de rezervă = programul Busolei (aceeași ca src/motor/vec
   for (const o of PROGRAM) assert.ok(v.includes("'" + o + "'"), "lipsește " + o + " din vechime.ts");
 });
 await test("1b. 🔑 după 21:17 pragul e 2 h 50 min: la 23:02 NU e alarmă (cea falsă de seară), la 00:10 e — „trebuia la 23:05”", () => {
-  assert.equal(B.pragVechime(SEARA), 2 * H + 50 * MIN);
-  assert.equal(P.notaVeche({ Busola: B, rez: REZ(SEARA), acum: Date.UTC(2026, 10, 4, 21, 2), anuntat: null }), null);
-  const n = P.notaVeche({ Busola: B, rez: REZ(SEARA), acum: Date.UTC(2026, 10, 4, 22, 10), anuntat: null });
+  assert.equal(B.pragVechime(SEARA, VECHI), 2 * H + 50 * MIN); assert.equal(B.pragVechime(SEARA), 4 * H + 50 * MIN, "lista nouă: la 4 ore");
+  assert.equal(P.notaVeche({ Busola: B, rez: REZ(SEARA, { program: VECHI }), acum: Date.UTC(2026, 10, 4, 21, 2), anuntat: null }), null);
+  const n = P.notaVeche({ Busola: B, rez: REZ(SEARA, { program: VECHI }), acum: Date.UTC(2026, 10, 4, 22, 10), anuntat: null });
   assert.ok(n); assert.match(n.titlu, /\(trebuia la 23:05\)$/);
 });
 await test("1c. 🔑 după 07:17 pragul e 1 h 50 min (înainte 4 h 50: o pană la 08:05 se vedea pe la 12)", () => {
-  assert.equal(B.pragVechime(DIMINEATA), H + 50 * MIN);
-  assert.ok(P.notaVeche({ Busola: B, rez: REZ(DIMINEATA), acum: DIMINEATA + 2 * H, anuntat: null }));
+  assert.equal(B.pragVechime(DIMINEATA, VECHI), H + 50 * MIN);
+  assert.ok(P.notaVeche({ Busola: B, rez: REZ(DIMINEATA, { program: VECHI }), acum: DIMINEATA + 2 * H, anuntat: null }));
 });
 await test("1d. programul din rezumat bate lista de rezervă (Busola îl poate schimba fără Radar nou)", () => {
   assert.equal(B.pragVechime(SEARA, ["12:00"]), 24 * H + 50 * MIN);
@@ -91,7 +93,7 @@ await test("4. mesajul trimite la VPS: fără „Aș porni PC-ul”, fără MASO
   // altfel (Busola dinainte de 1.88, secret lipsă) rămâne vocea pe Discord — o pană nu trebuie să rămână fără nicio voce
   assert.equal(m.doarRadar, false, "fără dovada paznicului ⇒ tot pe Discord");
   assert.equal(MC.busolaVeche(3, 1.83, Date.UTC(2026, 10, 5, 7, 5), true).doarRadar, true, "paznicul din Worker poate anunța ⇒ doar în Radar");
-  const veche = (paznic) => P.notaVeche({ Busola: B, rez: REZ(SEARA, paznic === undefined ? {} : { paznic }), acum: Date.UTC(2026, 10, 4, 22, 10), anuntat: null });
+  const veche = (paznic) => P.notaVeche({ Busola: B, rez: REZ(SEARA, paznic === undefined ? { program: VECHI } : { program: VECHI, paznic }), acum: Date.UTC(2026, 10, 4, 22, 10), anuntat: null });
   assert.equal(veche(undefined).doarRadar, false); assert.equal(veche({ discord: false }).doarRadar, false);
   // v101.166 (I-830): doar cu paznicul VIU (`paznic.la` sub 90 min, Busola 1.89); `discord` singur nu mai ajunge
   assert.equal(veche({ discord: true }).doarRadar, false); assert.equal(veche({ discord: true, la: Date.UTC(2026, 10, 4, 21, 40) }).doarRadar, true);
