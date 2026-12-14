@@ -206,8 +206,10 @@ await test("🔑 S12 unealta: perechile ordonate după ora din jurnal oricum ar 
 
 await test("🔑 S9 fișierele noi: capete LF, comentariile fără „//” la mijlocul rândului", () => {
   for (const f of ["scripts/lib/semnal-monede.mjs", "scripts/semnal-monede-din-jurnal.mjs", "scripts/proba-v100407-semnal.mjs"]) {
-    const t = fs.readFileSync(path.join(RAD, f), "utf8");
-    assert.ok(!t.includes("\r\n"), f + " are CRLF");
+    /* v100.408: capetele se judecă în git, nu pe disc (pe Windows, autocrlf pune CRLF la orice descărcare proaspătă și proba pica fără vină) */
+    const eol = process.getBuiltinModule("node:child_process").execFileSync("git", ["ls-files", "--eol", f], { cwd: RAD, encoding: "utf8", windowsHide: true });
+    const t = fs.readFileSync(path.join(RAD, f), "utf8").replace(/\r\n/g, "\n");
+    assert.match(eol, /^i\/lf/, f + " are CRLF în git");
     for (const l of t.split("\n")) assert.ok(!/[;)}\]]\s+\/\/ /.test(l), f + ": // la mijlocul rândului: " + l.slice(0, 80));
   }
 });

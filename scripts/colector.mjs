@@ -33,6 +33,7 @@ import { turaProbaA, liniaProbaA, stadiuProbaA } from "./lib/tura-proba-a.mjs";
 import { turaPareri } from "./lib/tura-pareri.mjs";   // v101.170 (I-843): caietul de păreri judecate (prețul la notare și la termen, din Binance)
 import { cuPanouZilnic } from "./lib/panou-binance.mjs";   // v101.170 (I-847): barele zilnice cerute o singură dată pe zi pentru căderi + direcție
 import { turaAgitate } from "./lib/tura-agitate.mjs";
+import { turaSemnaleAliniate } from "./lib/tura-semnale-aliniate.mjs";   /* v101.224 */
 import { citesteStare } from "./lib/tura-agitate.mjs";
 import { turaMonedeBot } from "./lib/tura-monede-bot.mjs";   // v101.214 (Radar v100.395): monedele de bot direcțional, o dată pe oră
 import { turaTrendPuternic, excluseCuBaza } from "./lib/tura-trend-puternic.mjs";
@@ -103,7 +104,7 @@ import { alcatuieste as pentruBusola, intrariRetea, trimiteBusolei, cheiaBotilor
 /* v101.132 (20.10, el: „fa idei”): candidatul neconfirmat pleacă lângă regimul ținut, nu în locul lui */
 /* v101.207 (20.11, Radar v100.373): Tabloul - șansele marginii pe 1 h și 4 h în jurnalul de calibrare, registrul sfaturilor cu un sfat o dată pe bot și banii peste reper, motivul „aruncării de ban” păstrat */
 /* v101.208 (21.11, Radar v100.374): proba marginii (drumul boților închiși din KV, bilanțul în proba:margine, drumul rărit în drum:<bot>) + Consilierul: botul fără stop, afară din grid, pe minus = roșu */
-const VERSIUNE_COLECTOR = "v101.223";   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
+const VERSIUNE_COLECTOR = "v101.224";   /* v101.224 (14.12.2026, Radar v100.408): tura „Semnale aliniate” la 5 minute */   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
    Perechi.taie la 70% din plafonul de 256 KB) + acțiunile cu numele ≠ baza Pionex (ANT) învățate la pornire și în tura de clasament.
    05.12 (I-993, el: „fa tot”): pornirea perechilor doar dintr-o citire sigură (citit:false ⇒ nu de la zero; KV gol ⇒ copia de pe disc
    data/perechi-est-copie.json), alerta „peste plafon” o dată la 24 h, tura de perechi în sănătate, plasa scrierilor pe acțiune (SR.pasScrieri)
@@ -234,6 +235,7 @@ const IndicatoriBot = incarca("indicatori-bot.js", "IndicatoriBot");
 const FuturesCitire = incarca("futures-citire.js", "FuturesCitire");   // v101.142 (F7): aceleași reguli ca pagina Futures
 const Caiet = incarca("caiet.js", "Caiet");
 const Agitate = incarca("agitate.js", "Agitate");
+const SemnaleAliniate = incarca("semnale-aliniate.js", "SemnaleAliniate");   /* v101.224: aceeași regulă ca pagina */
 const MonedeBot = incarca("monede-bot.js", "MonedeBot");   // v101.214 (Radar v100.395): monedele de bot direcțional - aceleași formule ca pagina
 const TrendPuternic = incarca("trend-puternic.js", "TrendPuternic");   /* v101.219 (Radar v100.403): „Trend puternic acum” - același scor și aceeași scară înghețată ca pagina */
 const RegulaLui = incarca("regula-lui.js", "RegulaLui");   // v101.215 (Radar v100.396, I-949): regula lui (MACD Expo + PPST 60 %), proba listei
@@ -3497,6 +3499,25 @@ async function excluseTrendPuternic() {
   }
   return trendPuternicExcluse || EXCLUSE;
 }
+/* v101.224 (14.12.2026, Radar v100.408): „Semnale aliniate” (scripts/lib/tura-semnale-aliniate.mjs), la 5 minute. Pionex: 2 cereri pe tură; lumânările de la
+   Binance. Jurnalul pe disc (data/semnale-aliniate-jurnal.json + .bak): {} doar la prima pornire, null (stricat, fără .bak) oprește scrierea. var: fără TDZ */
+var ALINIATE_F = path.join(DATA, "semnale-aliniate-jurnal.json"), aliniateMem = {}, aliniateInLucru = false;
+async function turaAliniateColector() {
+  if (aliniateInLucru || process.env.COLECTOR_FARA_ALINIATE) return;
+  aliniateInLucru = true;
+  try {
+    const r = await turaSemnaleAliniate({ acum: () => Date.now(), A: SemnaleAliniate, raport: TrendPuternic.raport, binance: binanceDirect, cere: (c) => cere(c, { faraContorPret: true }), trimite,
+      simboluri: () => simboluriPerpLista(), excluse: () => excluseTrendPuternic(), eCrypto: (b) => GridCalcul.eCrypto(b), formaActiuni: (l) => GridCalcul.nuCryptoDupaForma(l),
+      jurnalDisc: {
+        citeste: () => {
+          let frati = []; try { frati = fs.readdirSync(DATA).filter((f) => f.startsWith(path.basename(ALINIATE_F) + ".stricat-")); } catch { frati = []; }
+          return !fs.existsSync(ALINIATE_F) && !fs.existsSync(ALINIATE_F + ".bak") && !frati.length ? {} : citesteCuBak(ALINIATE_F, null);
+        },
+        scrie: (o) => { scrieAtomic(ALINIATE_F, o); copieBak(ALINIATE_F); } } }, aliniateMem);
+    if (r && r.facut) SR.noteazaTura(sanatate(), "aliniate", true, Date.now());
+  } catch (e) { jurnal("semnale aliniate ESEC", SR.motivEroare(e)); SR.noteazaTura(sanatate(), "aliniate", false, Date.now(), SR.motivEroare(e)); }
+  finally { aliniateInLucru = false; }
+}
 async function turaTrendPuternicColector() {
   if (process.env.COLECTOR_FARA_TREND_PUTERNIC || trendPuternicMem.inLucru) return;
   trendPuternicMem.inLucru = true;
@@ -3780,6 +3801,7 @@ async function bucla() {
   if (val.grele) turaLatimeColector().catch((e) => jurnal("latime", e.message));   // v101.93 (I-583): lățimea pieței la 15 minute
   if (val.grele) turaMonedeBotColector().catch((e) => jurnal("monede de bot", e.message));   // v101.214 (Radar v100.395): o dată pe oră (ritmul în modul)
   if (val.grele && greleOk) turaTrendPuternicColector().catch((e) => jurnal("trend puternic", e.message));   /* v101.219 (Radar v100.403): la fiecare tură grea, nu în pauza de după un 429; publică doar la o bară de 4 h nouă (ritmul e în modul) */
+  if (val.grele && greleOk) turaAliniateColector().catch((e) => jurnal("semnale aliniate", e.message));   /* v101.224: ritmul de 5 minute e în modul */
   if (val.medii) turaIdeiZi().then(() => turaDimineata()).then(() => turaSaltZi()).catch((e) => jurnal("idei/dimineata", e.message));   // v101.82: + Salt
   // v101.182 (auditul 16.11): tura intraday (pre-market US, gap EU) oprită - listele ei au fost scoase de pe pagină pe 01.11 și nimic nu citea t212:premarket
   if (val.medii) turaSaltPozitii().catch((e) => jurnal("salt poziții", e.message));

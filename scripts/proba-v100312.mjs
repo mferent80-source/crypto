@@ -335,7 +335,7 @@ await test("stadiul probei A: zilele, semnalele, mediile pe trade (ca rândul de
 // ── 5. legăturile ──
 await test("🔑 legăturile paginii: meniul (Zilnic, după Sugestii) + meniul de pe telefon + panoul + scripturile + SW + app.js (navTo, lista albă, paleta, pagina nouă)", () => {
   const H = citeste("public", "index.html"), A = cuTablou(citeste("public", "app.js")), W = citeste("public", "sw.js");
-  assert.match(H, /data-nav="sugestii"><span class="sideIcon">💡<\/span>Sugestii<\/button>\n<button class="sideBtn" data-action-click="navTo\('probe',true\)" data-nav="probe"><span class="sideIcon">🧪<\/span>Probe<\/button>/);
+  assert.match(H, /data-nav="sugestii"><span class="sideIcon">💡<\/span>Sugestii<\/button>\n<button class="sideBtn" data-action-click="navTo\('aliniate',true\)" data-nav="aliniate"><span class="sideIcon">≡<\/span>Semnale aliniate<\/button>\n<button class="sideBtn" data-action-click="navTo\('probe',true\)" data-nav="probe"><span class="sideIcon">🧪<\/span>Probe<\/button>/);
   assert.match(H, /<b>💡<\/b>Sugestii<\/button>\n<button class="moreBtn" data-action-click="moreNav\('probe',true\)"><b>🧪<\/b>Probe<\/button>/);
   assert.match(H, /<script src="\/lib\/sugestii-ecran\.js"><\/script><script src="\/lib\/caiet\.js"><\/script><script src="\/lib\/probe-ecran\.js"><\/script>/);
   assert.match(W, /"\/lib\/sugestii-ecran\.js","\/lib\/caiet\.js","\/lib\/probe-ecran\.js",/);

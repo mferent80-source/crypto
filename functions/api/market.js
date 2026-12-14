@@ -195,6 +195,10 @@ export async function onRequestGet({request,env}){
     const mk=String(u.searchParams.get("market")||"").toUpperCase()==="PERP"?"PERP":"SPOT";
     try{return ok(await pionexCached(`${PIONEX}/api/v1/common/symbols?type=${mk}`,3600,env,opt))}catch(e){return esec("Pionex symbols unavailable",e)}
   }
+  /* v100.408: cea mai bună cerere și ofertă pentru toate perpetuele (spreadul din „Semnale aliniate”) - O cerere, ținută 60 s */
+  if(type==="pionex_book"){
+    try{return ok(await pionexCached(`${PIONEX}/api/v1/market/bookTickers?type=PERP`,60,env,opt))}catch(e){return esec("Pionex book unavailable",e)}
+  }
   if(type==="pionex_tickers"){
     const mk=String(u.searchParams.get("market")||"").toUpperCase()==="PERP"?"PERP":"SPOT";
     try{return ok(await pionexCached(`${PIONEX}/api/v1/market/tickers?type=${mk}`,30,env,opt))}catch(e){return esec("Pionex tickers unavailable",e)}
