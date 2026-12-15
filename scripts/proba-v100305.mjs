@@ -53,6 +53,13 @@ await test("1d. programul din rezumat bate lista de rezervă (Busola îl poate s
   assert.equal(B.pazaStare(REZ(SEARA, { program: ["12:00"] }), "BTCUSDT", SEARA + 5 * H).vechi, false);
   assert.equal(B.pazaStare(REZ(SEARA), "BTCUSDT", SEARA + 5 * H).vechi, true);
 });
+await test("1e. 🔑 v101.225: Busola doar la cerere (program gol în rezumat) ⇒ nicio notă „n-a mai măsurat”, oricât de vechi; cifrele vechi tot nu se folosesc", () => {
+  const rez = REZ(SEARA, { program: [], paznic: { discord: true, la: SEARA } });
+  for (const ore of [1, 5, 24, 24 * 9]) assert.equal(P.notaVeche({ Busola: B, rez, acum: SEARA + ore * H, anuntat: null }), null, ore + " h");
+  assert.equal(B.pazaStare(rez, "BTCUSDT", SEARA + 4 * H).vechi, false);
+  assert.equal(B.pazaStare(rez, "BTCUSDT", SEARA + 5 * H).vechi, true, "paza boților nu judecă pe cifre de 5 h");
+  assert.ok(P.notaVeche({ Busola: B, rez: REZ(SEARA), acum: SEARA + 6 * H, anuntat: null }), "fără câmpul program (Busola veche) nota rămâne");
+});
 
 const M_OPT = { "4h": "nu-stiu", miscare4h: { semn: "liniste", sursa: "optiuni" }, optiuni4h: { semn: 1, inVerdict: true, sfert: "Q1", din: "BTC" } };
 const REZ_OPT = () => REZ(SEARA, { monede: { SOL: M_OPT, ETH: { "4h": "liniste", verdict4h: { cate: 41, ce: "stau în canal", deObicei: 44 } } }, grid: { liniste: -0.00257, oricand: -0.00315, miscare: -0.00359 } });

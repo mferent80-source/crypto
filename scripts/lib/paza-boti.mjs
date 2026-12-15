@@ -223,6 +223,9 @@ export async function pazaPas({ Busola, rez, bot, st, acum, pret, trimite, moned
 // v100.207 (16.10, auditul Busolei — „om mort”): pragul urmează programul Busolei (Busola.pragVechime); nota pleacă pe DISCORD, o dată pe rezumat
 export function notaVeche({ Busola, rez, acum, anuntat }) {
   const la = rez ? Number(rez.la) : NaN;
+  // v101.225 (15.12.2026, el: Busola „să măsoare doar la cerere și atât”): program gol ⇒ vârsta nu e o pană; o măsurare cerută care pică o anunță
+  // paznicul din Worker-ul Busolei (1.91). Paza boților rămâne pe cifre de cel mult ~5 h (Busola.pazaStare)
+  if (rez && Array.isArray(rez.program) && !rez.program.length) return null;
   // v101.165 (05.11, auditul Busolei 🔴 2): programul din rezumat (`program`) - pragul vechi alarma fals în fiecare seară la 23:02
   const prag = typeof Busola.pragVechime === "function" ? Busola.pragVechime(la, rez && rez.program) : Busola.PAZA_VECHI_MS;
   if (!(la > 0) || acum - la <= prag || anuntat === la) return null;
