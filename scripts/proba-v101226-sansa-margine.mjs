@@ -31,11 +31,19 @@ test("marginea cea mai apropiată, cu cifrele Tabloului", () => {
   assert.equal(sansaLaMargine(bot({ gridJos: P * 0.995, gridSus: P * 1.05 }), bare, PB, T).parte, "jos");
 });
 test("fără cifră când n-ar fi cinstită: bare vechi, istorie scurtă, preț afară din grid, date lipsă, calcul stricat", () => {
-  assert.equal(sansaLaMargine(bot(), bare, PB, T + 3 * ORA), null, "bare mai vechi de 2 ore");
+  assert.equal(sansaLaMargine(bot(), bare, PB, T + 4 * ORA), null, "bare mai vechi de 3 ore și jumătate");
   assert.equal(sansaLaMargine(bot(), bareDe(300, T), PB, T), null, "12 zile de istorie");
   assert.equal(sansaLaMargine(bot({ pretCurent: P * 1.01 }), bare, PB, T), null, "ieșit din grid");
   for (const x of [{ pretCurent: null }, { gridSus: null }, { gridJos: "x" }]) assert.equal(sansaLaMargine(bot(x), bare, PB, T), null);
   assert.equal(sansaLaMargine(bot(), null, PB, T), null); assert.equal(sansaLaMargine(bot(), bare, { pentruBot() { throw new Error("x"); } }, T), null);
+});
+/* v101.227: pe disc stau DOAR bare încheiate, iar GridCalcul.bare o mai taie pe ultima ⇒ vârsta normală ajunge la aproape 3 ore; limita de 2 ore din v101.226
+   tăcea cifrele o parte din fiecare oră (prins pe VPS, 16.12, NEAR: scris la 09:16, ultima bară citită încheiată la 08:00) */
+test("barele împrospătate o dată pe oră dau cifra tot timpul, oricare ar fi minutul împrospătării", () => {
+  const randuri = bare.map((b) => ({ time: b.t, open: String(b.o), high: String(b.h), low: String(b.l), close: String(b.c), volume: "1" })), citite = c.GridCalcul.bare(randuri);
+  assert.equal(citite.length, bare.length - 1, "ultima bară încheiată e tăiată la citire");
+  for (const m of [1, 16, 37, 59]) for (const dupa of [0, 30, 59, 70]) assert.ok(sansaLaMargine(bot(), citite, PB, T + (m + dupa) * 60000), `împrospătat la minutul ${m}, citit după ${dupa} min`);
+  assert.equal(sansaLaMargine(bot(), citite, PB, T + 3 * ORA), null, "împrospătarea oprită de ore bune ⇒ tace");
 });
 const mesajul = (b) => A.evalueaza(b, {}, {}, T).mesaje.find((m) => m.cheie === "p-margine");
 test("textul: cifrele intră în primul rând, sfatul rămâne pe al doilea, în limita de 160", () => {

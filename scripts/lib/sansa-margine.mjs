@@ -3,8 +3,9 @@
 // monedei, aflate în aceeași stare, nivelul aflat la aceeași distanță a fost atins în 1 h / 4 h. Sub 1% de margine: pe ansamblu ține
 // (abateri ≤ 4,4 puncte), dar în trei grupe mici a zis prea puțin (13–19 puncte) - cifrele și hotărârea lui: scripts/cercetare-v100409-marginea-aproape.mjs. Pur (fără rețea, fără disc); probă: scripts/proba-v101226-sansa-margine.mjs.
 const ORA = 3600000;
-/* ultima bară încheiată poate fi veche de cel mult atât (tura probabilităților le aduce o dată pe oră) */
-export const BARE_VECHI_MS = 2 * ORA;
+/* v101.227: cât de veche poate fi ultima bară citită. Tura probabilităților le aduce o dată pe oră, pe disc stau doar bare încheiate, iar GridCalcul.bare
+   o mai taie pe ultima ⇒ vârsta normală merge până spre 3 ore. Peste 3 ore și jumătate = împrospătarea s-a oprit ⇒ nicio cifră. */
+export const BARE_VECHI_MS = 3.5 * ORA;
 const nr = (v) => { if (v === null || v === undefined || v === "") return null; const x = Number(v); return Number.isFinite(x) ? x : null; };
 
 // bare = [{t,o,h,l,c}] de 1 h (t = începutul barei). null = nu se spune nicio cifră.
