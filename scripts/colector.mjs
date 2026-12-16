@@ -88,6 +88,7 @@ import { turaProbaGrid as turaProbaGridModul } from "./lib/proba-grid.mjs";   //
 import { turaCaderi as turaCaderiModul } from "./lib/tura-caderi.mjs";   // v101.168 (07.11): „📉 După o cădere mare (în probă)” - căderile de ieri pe Binance + urmărirea înainte (proba din 07.11)
 import { turaDirectie as turaDirectieModul } from "./lib/tura-directie.mjs";   // v101.169 (07.11): „🎯 Direcția pe 7 zile (în probă)” - primele 10 monede Pionex, M1 / M2, urmărirea la 7 zile (proba din 07.11)
 import { turaSectoare as turaSectoareModul } from "./lib/tura-sectoare.mjs";   // v101.105: topul pe sectoare + DVOL   // v101.103 (jurnalul verdictelor + corecția pentru teste multiple)   // v101.102 (contul întreg): risc agregat, stres, reconciliere, randament
+import { cuSansa, sansaLaMargine } from "./lib/sansa-margine.mjs";   // v101.226: șansa din mesajul de margine
 import { lipsaConfirmata } from "./lib/paza-boti.mjs";
 import * as S from "./lib/sanatate-colector.mjs";
 import { ponderiT212 } from "./lib/ponderi-t212.mjs";   /* v101.116 (auditul sever, 🔵7): ponderile pe aceeași monedă */   /* v101.116 (auditul sever): căderea pe parolă (S1), lista goală a boților (C3) */
@@ -104,7 +105,7 @@ import { alcatuieste as pentruBusola, intrariRetea, trimiteBusolei, cheiaBotilor
 /* v101.132 (20.10, el: „fa idei”): candidatul neconfirmat pleacă lângă regimul ținut, nu în locul lui */
 /* v101.207 (20.11, Radar v100.373): Tabloul - șansele marginii pe 1 h și 4 h în jurnalul de calibrare, registrul sfaturilor cu un sfat o dată pe bot și banii peste reper, motivul „aruncării de ban” păstrat */
 /* v101.208 (21.11, Radar v100.374): proba marginii (drumul boților închiși din KV, bilanțul în proba:margine, drumul rărit în drum:<bot>) + Consilierul: botul fără stop, afară din grid, pe minus = roșu */
-const VERSIUNE_COLECTOR = "v101.225";   /* v101.225 (15.12.2026, Busola 1.91): Busola măsoară doar la cerere ⇒ nota „n-a mai măsurat” tace */   /* v101.224 (14.12.2026, Radar v100.408): tura „Semnale aliniate” la 5 minute */   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
+const VERSIUNE_COLECTOR = "v101.226";   /* v101.226 (16.12.2026): mesajul „prețul e la X% de marginea…” spune și cât de des e atinsă în 1 h / 4 h (scripts/lib/sansa-margine.mjs) */   /* v101.225 (15.12.2026, Busola 1.91): Busola măsoară doar la cerere ⇒ nota „n-a mai măsurat” tace */   /* v101.224 (14.12.2026, Radar v100.408): tura „Semnale aliniate” la 5 minute */   /* v101.221 (05.12.2026, Radar v100.405, I-995, el: „5 fa”): registrul „toată lista” al listei „Pe ce aș porni” (data/toata-lista, barele din data/pionex-1h), lângă porn2 neatins */   /* v101.220 (04.12.2026, Radar v100.404): pachetul perechiEst tăiat după mărime (urmele boților închiși 72 h,
    Perechi.taie la 70% din plafonul de 256 KB) + acțiunile cu numele ≠ baza Pionex (ANT) învățate la pornire și în tura de clasament.
    05.12 (I-993, el: „fa tot”): pornirea perechilor doar dintr-o citire sigură (citit:false ⇒ nu de la zero; KV gol ⇒ copia de pe disc
    data/perechi-est-copie.json), alerta „peste plafon” o dată la 24 h, tura de perechi în sănătate, plasa scrierilor pe acțiune (SR.pasScrieri)
@@ -1161,7 +1162,13 @@ async function tura() {
     try { bilantNoteaza(meta().pandaContra || (meta().pandaContra = []), { bot: b, inainte: bilantInainte, dupa: stareAlerte[b.id] || {}, acum }); } catch (e) { jurnal("panda bilant", b.id, e.message); }
     // o alerta care n-a plecat (ntfy picat, fara internet) nu se trece ca trimisa:
     // starea ei revine la cea de dinainte, ca tura urmatoare s-o reincerce
-    for (const msg of r.mesaje) if (!(await trimiteAlerta(msg, b.id, msg.cheie))) {
+    for (const msg0 of r.mesaje) {
+      let msg = msg0;
+      // v101.226: cifrele se socotesc doar când mesajul de margine chiar pleacă, din barele de 1 h de pe disc (nicio cerere); orice necaz ⇒ mesajul de dinainte
+      if (msg.cheie === "p-margine" && msg.nivel !== "info") {
+        try { msg = cuSansa(msg, sansaLaMargine(b, GridCalcul.bare(JSON.parse(fs.readFileSync(fisOre(TabloBot.simboluri(b.baza, b.quote, b.simbolPionex).pionex), "utf8"))), Probabilitati, Date.now())); } catch (e) { jurnal("sansa margine", b.id, e.message); }
+      }
+      if (await trimiteAlerta(msg, b.id, msg.cheie)) continue;
       if (inainte[msg.cheie]) stareAlerte[b.id][msg.cheie] = inainte[msg.cheie]; else delete stareAlerte[b.id][msg.cheie];
     }
   }
