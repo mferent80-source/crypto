@@ -48,8 +48,16 @@ export const perechiDinCopie = (n) => ({ nivel: "atentie", titlu: "Estimările d
     "Aș verifica baza KV de pe " + UNDE.loc + ": o cheie pierdută poate să nu fie singura.") });
 export const serverRevenit = () => ({ nivel: "info", titlu: "Crypto Radar: serverul de pe " + UNDE.loc + " răspunde din nou", mesaj: "Colectorul citește iar boții; alertele merg din nou." });
 
-export const citireRea = (minute, eroare) => ({ nivel: "critic", titlu: "Crypto Radar nu mai poate citi botul",
-  mesaj: "De " + cate(minute, "minut", "minute") + " (" + scurt(eroare, 60) + ") alertele nu mai sunt de încredere până se rezolvă." });
+// v101.228 (24.12.2026, el: „fa si ideea”): cheia Pionex expirată (22.12 02:03 – 24.12 15:32) a sunat de 16 ori cu textul Pionex în engleză între
+// paranteze, fără pasul următor. Când Pionex spune „Apikey has expired”, titlul o spune pe românește și mesajul spune ce e de făcut
+// (doar drepturile de citire). Orice altă pană: mesajul de dinainte. Titlul păstrează „nu mai poate citi” (TabloExtra.alertaRezolvata).
+const CHEIE_EXPIRATA = /api[\s_-]?key\s+(has\s+)?expired/i;
+export const citireRea = (minute, eroare) => CHEIE_EXPIRATA.test(String(eroare || ""))
+  ? { nivel: "critic", titlu: "Crypto Radar nu mai poate citi botul: cheia Pionex a expirat",
+      mesaj: msg("De " + cate(minute, "minut", "minute") + " alertele boților nu mai sunt de încredere.",
+        "Aș pune în .dev.vars o cheie Pionex nouă (Enable reading, Bot reading) și aș reporni Radarul.") }
+  : { nivel: "critic", titlu: "Crypto Radar nu mai poate citi botul",
+      mesaj: "De " + cate(minute, "minut", "minute") + " (" + scurt(eroare, 60) + ") alertele nu mai sunt de încredere până se rezolvă." };
 export const citireDinNou = () => ({ nivel: "info", titlu: "Crypto Radar citește din nou botul", mesaj: "Alertele merg din nou." });
 // v101.116 (auditul sever, S1): serverul respinge colectorul pe PAROLĂ (AUTH_*), nu pe ritm - înainte trecea drept „limită”, în tăcere
 export const authRespins = (minute, cod) => ({ nivel: "critic", titlu: "Serverul Radarului respinge colectorul",

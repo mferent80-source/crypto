@@ -184,6 +184,7 @@ export function situatiiAlerte(pune) {
   co("pachetul perechiEst peste plafon", "mesajPrea", mesajPrea(verificaCorp("/api/istoric-bot?action=perechiEst", 300000)));   /* v101.220 (I-993 (2)) */
   co("estimările de perechi refăcute din copie", "perechiDinCopie", MC.perechiDinCopie(208));   /* v101.220 (I-993 (6)) */
   co("colectorul nu mai poate citi botul", "citireRea", MC.citireRea(12, "HTTP 502"));
+  co("cheia Pionex a expirat", "cheieExpirata", MC.citireRea(190, "Pionex bot API: Apikey has expired"));   /* v101.228 */
   // v101.166 (I-832, I-833): parola respinsă și cheia T212 (spre VPS), sănătatea colectorului (5xx pe rută, ture fără reușită 24 h)
   co("serverul de pe VPS respinge parola colectorului", "authRespins", MC.authRespins(5, "AUTH_INVALID"));
   co("Trading 212 nu mai răspunde (cheia)", "t212Rau", MC.t212Rau(12, 401, "Unauthorized"));
