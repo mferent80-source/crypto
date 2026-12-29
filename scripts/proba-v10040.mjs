@@ -74,7 +74,7 @@ await test("🟡 contrafactualul: tickerul REAL (LIGHTER -> LIT_USDT_PERP), cei 
   ];
   await turaContrafactual({ cereBoti: async () => lista, cereKlines: async (s) => { cerute.push(s); throw new Error("fara lumanari"); },
     simbol: async (m) => ({ LIGHTER: "LIT_USDT_PERP" })[m] || m + "_USDT_PERP", esuat: (id) => esuate.push(id),
-    gata: {}, GridCalcul: G, GridProba: null, JurnalTrade: JT, Contrafactual: CF, jurnal: () => {}, max: 5 });
+    gata: {}, GridCalcul: G, GridProba: null, JurnalTrade: JT, Contrafactual: CF, jurnal: () => {}, max: 5, acum: ACUM });   /* v100.409: ceasul probei, nu cel adevărat - de la sfârșitul lui decembrie botul din 22.09 ieșea „prea vechi” și proba pica singură */
   assert.deepEqual(cerute, ["CRV_USDT_PERP", "LIT_USDT_PERP"], "cel mai nou intai, tickerul real: " + cerute.join(","));
   assert.deepEqual(esuate.sort(), ["1", "2"]);
 });

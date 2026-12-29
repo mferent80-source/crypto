@@ -1,0 +1,600 @@
+{
+ "_nota": "v100.409 (29.12.2026): greșeli plantate dinadins în comanda de mână către botul de semnal - regulile (functions/_shared/semnal-comanda.js), ruta (functions/api/semnal-comanda.js) și blocul comenzii din pagină; fiecare trebuie prinsă de proba v100.409. Sunt ordine pe bani: fiecare pază are stricarea ei. Lista a fost refăcută după auditul din 29.12 (trei revizori): planul ținut pe server, poziția știută zero, două cereri deodată, redirect „manual”, ce îi spune pagina omului.",
+ "proba": "scripts/proba-v100409-semnal-comanda.mjs",
+ "mutatii": [
+  {
+   "nume": "ÎNCHIDE cu partea pe dos (long ⇒ buy)",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const actiune=b.directie===\"long\"?\"sell\":\"buy\";",
+   "pune": "const actiune=b.directie===\"long\"?\"buy\":\"sell\";"
+  },
+  {
+   "nume": "ÎNCHIDE lasă poziția de după nenulă",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "contracts:ci,pozitieDupa:\"0\"",
+   "pune": "contracts:ci,pozitieDupa:ci"
+  },
+  {
+   "nume": "ÎNCHIDE cu mărimea zero pleacă",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(ci===\"0\")return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "poziția necunoscută e luată drept zero",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const zero=b.inPozitie===false&&b.pozitie===0;",
+   "pune": "const zero=true;"
+  },
+  {
+   "nume": "poziția cu cantitatea necitită e luată drept zero",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const zero=b.inPozitie===false&&b.pozitie===0;",
+   "pune": "const zero=b.inPozitie===false;"
+  },
+  {
+   "nume": "ÎNCHIDE îngăduit fără poziție",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "o.inchide=are?true:\"Botul nu are poziție: nu e nimic de închis.\";",
+   "pune": "o.inchide=true;"
+  },
+  {
+   "nume": "SHORT fără minus la poziția de după",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "pozitieDupa:(comanda===\"short\"?\"-\":\"\")+c",
+   "pune": "pozitieDupa:c"
+  },
+  {
+   "nume": "LONG / SHORT cu acțiunea pe dos",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "actiune:comanda===\"long\"?\"buy\":\"sell\"",
+   "pune": "actiune:comanda===\"long\"?\"sell\":\"buy\""
+  },
+  {
+   "nume": "procentul fără plafon",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(p===null||p<PROCENT_MIN||p>PROCENT_MAX)",
+   "pune": "if(p===null||p<PROCENT_MIN)"
+  },
+  {
+   "nume": "procentul fără prag de jos",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(p===null||p<PROCENT_MIN||p>PROCENT_MAX)",
+   "pune": "if(p===null||p>PROCENT_MAX)"
+  },
+  {
+   "nume": "procentul primit și ca text / listă / true",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const p=typeof procent===\"number\"?nr(procent):null;",
+   "pune": "const p=nr(procent);"
+  },
+  {
+   "nume": "poziția neclară nu mai oprește",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(b.pozitieNeclara||(b.inPozitie&&b.directie!==\"long\"&&b.directie!==\"short\"))return tot(",
+   "pune": "if(false)return tot("
+  },
+  {
+   "nume": "botul oprit nu mai oprește",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(!b.ruleaza)return tot(baza+\" nu rulează.\");",
+   "pune": ""
+  },
+  {
+   "nume": "prețul lipsă nu mai oprește",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(!(nr(b.pretCurent)>0))return tot(\"Nu am prețul de acum al monedei.\");",
+   "pune": ""
+  },
+  {
+   "nume": "alt fel de bot trece drept semnal",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(!b||b.tip!==\"semnal\")return tot(\"Nu e un bot de semnal.\");",
+   "pune": "if(!b)return tot(\"Nu e un bot de semnal.\");"
+  },
+  {
+   "nume": "adresa: orice gazdă care conține pionex.com",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "u.hostname===\"www.pionex.com\"",
+   "pune": "u.hostname.includes(\"pionex.com\")"
+  },
+  {
+   "nume": "adresa: și http",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "return u.protocol===\"https:\"&&u.hostname",
+   "pune": "return u.hostname"
+  },
+  {
+   "nume": "adresa: orice cale",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "&&u.pathname.startsWith(\"/signal/api/\")",
+   "pune": ""
+  },
+  {
+   "nume": "adresa: orice port",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "&&u.port===\"\"",
+   "pune": ""
+  },
+  {
+   "nume": "moneda de cotare neverificată",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "||!/^[A-Z0-9]{2,10}$/.test(q)",
+   "pune": ""
+  },
+  {
+   "nume": "mesajul cu un câmp necunoscut pleacă",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(m.includes(\"{{\"))return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "mesajul fără câmpurile cunoscute pleacă",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "if(!sablon.includes(c))return {ok:false,motiv:\"Mesajul botului din Pionex nu are forma cunoscută.\"};",
+   "pune": ";"
+  },
+  {
+   "nume": "ora mesajului cu milisecunde",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": ".toISOString().replace(/\\.\\d{3}Z$/,\"Z\");",
+   "pune": ".toISOString();"
+  },
+  {
+   "nume": "mărimea rotunjită în sus, nu tăiată",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const u=Math.floor(x*1e6);",
+   "pune": "const u=Math.round(x*1e6);"
+  },
+  {
+   "nume": "mărimea = procent × preț",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "const c=num6(p/pret);",
+   "pune": "const c=num6(p*pret);"
+  },
+  {
+   "nume": "mărimea închiderii fără plafon de 100%",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "Math.min(PROCENT_MAX,Math.max(PROCENT_MIN,bani/(suma*lev)*100))",
+   "pune": "Math.max(PROCENT_MIN,bani/(suma*lev)*1000)"
+  },
+  {
+   "nume": "levierul uitat la mărimea închiderii",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "lev=nr(b.levier)||1;",
+   "pune": "lev=1;"
+  },
+  {
+   "nume": "forma poziției: două rânduri de portofoliu trec",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "pf.length!==1||",
+   "pune": ""
+  },
+  {
+   "nume": "forma poziției: cantitatea goală sau text trece",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "&&nr(v)!==null);",
+   "pune": ");"
+  },
+  {
+   "nume": "forma poziției: cantitatea din spații trece",
+   "fisier": "functions/_shared/semnal-comanda.js",
+   "cauta": "&&v.trim()!==\"\"",
+   "pune": ""
+  },
+  {
+   "nume": "comutatorul nu mai oprește trimiterea",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!pornit)return refuz(\"Comenzile de mână sunt oprite pe serverul ăsta.\",403,{pornit:false});",
+   "pune": ""
+  },
+  {
+   "nume": "comutatorul pornit din fabrică",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "const pornit=env.SEMNAL_COMENZI===\"1\";",
+   "pune": "const pornit=env.SEMNAL_COMENZI!==\"0\";"
+  },
+  {
+   "nume": "fără verificarea originii",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!sameOrigin(request))return refuz(\"Origin rejected\",403);",
+   "pune": ""
+  },
+  {
+   "nume": "fără parolă",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!auth.ok)return authErrorResponse(auth,H);",
+   "pune": ""
+  },
+  {
+   "nume": "proba de ecran atinge Pionex",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(env.__probaEcran)return refuz(",
+   "pune": "if(false)return refuz("
+  },
+  {
+   "nume": "refuzul rutei fără semnul «neplecat»",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "json({error,neplecat:true,...extra},s,h)",
+   "pune": "json({error,...extra},s,h)"
+  },
+  {
+   "nume": "„trimite” ia comanda din ce scrie pagina",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "cerut=pl;",
+   "pune": "cerut={...pl,comanda:c.comanda??pl.comanda,procent:c.procent??pl.procent};"
+  },
+  {
+   "nume": "același plan se trimite de două ori",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(pl&&pl.folosit)return json(",
+   "pune": "if(false)return json("
+  },
+  {
+   "nume": "planul nu e însemnat ca folosit",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "pl.folosit=true;",
+   "pune": ""
+  },
+  {
+   "nume": "planul încercat pe alt bot rămâne bun",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "{if(pl)planuri.delete(planId);return refuz(",
+   "pune": "{return refuz("
+  },
+  {
+   "nume": "planul sosit a doua oară e spus «nu a plecat»",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(pl&&pl.folosit)return json({nestiut:true,error:",
+   "pune": "if(pl&&pl.folosit)return json({neplecat:true,error:"
+  },
+  {
+   "nume": "planul nu expiră",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!pl||Date.now()>pl.pana||pl.botId!==botId)",
+   "pune": "if(!pl||pl.botId!==botId)"
+  },
+  {
+   "nume": "planul unui bot merge pe alt bot",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "||pl.botId!==botId){",
+   "pune": "){"
+  },
+  {
+   "nume": "planul ține zece minute",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "PLAN_MS=60000",
+   "pune": "PLAN_MS=600000"
+  },
+  {
+   "nume": "planul ține jumătate de minut",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "PLAN_MS=60000",
+   "pune": "PLAN_MS=30000"
+  },
+  {
+   "nume": "„plan” trimite",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(pas===\"plan\"){",
+   "pune": "if(false){"
+  },
+  {
+   "nume": "poziția schimbată nu mai oprește",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(plan.vazut!==cerut.vazut||(b.pozitie??null)!==cerut.pozitie)return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "cantitatea schimbată nu mai oprește",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "||(b.pozitie??null)!==cerut.pozitie)return",
+   "pune": ")return"
+  },
+  {
+   "nume": "poziția necunoscută nu e marcată în rută",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!formaCunoscuta(brut))b.pozitieNeclara=true;",
+   "pune": ""
+  },
+  {
+   "nume": "fără pauza de 5 s",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(t-(ultima.get(botId)||0)<PAUZA_MS)return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "comanda pe drum nu mai oprește",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if((inZbor.get(botId)||0)>t)return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "comanda pe drum nu expiră niciodată",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "inZbor.set(botId,t+TIMP_WEBHOOK_MS+5000)",
+   "pune": "inZbor.set(botId,Infinity)"
+  },
+  {
+   "nume": "fără nicio rezervare înaintea trimiterii",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "ultima.set(botId,t);inZbor.set(botId,t+TIMP_WEBHOOK_MS+5000);asteapta.set(botId,{vazut:dir,pana:t+ASTEAPTA_MS});",
+   "pune": ""
+  },
+  {
+   "nume": "așteptarea „încă nu se vede” nu mai oprește",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "else if(a&&dir===a.vazut)return refuz(",
+   "pune": "else if(false)return refuz("
+  },
+  {
+   "nume": "așteptarea nu se pune înaintea trimiterii",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "asteapta.set(botId,{vazut:dir,pana:t+ASTEAPTA_MS});",
+   "pune": ""
+  },
+  {
+   "nume": "așteptarea se ridică și după o comandă primită",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(refuzat)asteapta.delete(botId);",
+   "pune": "asteapta.delete(botId);"
+  },
+  {
+   "nume": "așteptarea nu se ridică după un refuz sigur",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(refuzat)asteapta.delete(botId);",
+   "pune": ""
+  },
+  {
+   "nume": "așteptarea ține și după ce poziția s-a schimbat",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "else if(a&&dir===a.vazut)return refuz(",
+   "pune": "else if(a)return refuz("
+  },
+  {
+   "nume": "așteptarea nu expiră după un minut",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(a&&t>=a.pana)asteapta.delete(botId);else if(",
+   "pune": "if("
+  },
+  {
+   "nume": "așteptarea se ridică la orice citire diferită (și la „plan”)",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "  const plan=planComanda(b,cerut.comanda,cerut.procent);",
+   "pune": "  {const a0=asteapta.get(botId);if(a0&&dir!==a0.vazut)asteapta.delete(botId)}const plan=planComanda(b,cerut.comanda,cerut.procent);"
+  },
+  {
+   "nume": "așteptarea de zece secunde în loc de un minut",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "ASTEAPTA_MS=60000",
+   "pune": "ASTEAPTA_MS=10000"
+  },
+  {
+   "nume": "așteptarea de zece minute",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "ASTEAPTA_MS=60000",
+   "pune": "ASTEAPTA_MS=600000"
+  },
+  {
+   "nume": "eroarea Pionex (5xx) e luată drept refuz",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(r.status>=500||r.status===408)return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "408 de la Pionex e luat drept refuz",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(r.status>=500||r.status===408)return",
+   "pune": "if(r.status>=500)return"
+  },
+  {
+   "nume": "200 cu „result: false” e spus «primit»",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "const refuzat=!r.ok||!!(o&&typeof o===\"object\"&&o.result===false);",
+   "pune": "const refuzat=!r.ok;"
+  },
+  {
+   "nume": "4xx / 3xx fără „result: false” e spus «primit»",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "const refuzat=!r.ok||!!(o&&typeof o===\"object\"&&o.result===false);",
+   "pune": "const refuzat=!!(o&&typeof o===\"object\"&&o.result===false);"
+  },
+  {
+   "nume": "fără răspuns e spus «trimis»",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "return json({nestiut:true,error:\"Pionex n-a răspuns la timp.",
+   "pune": "return json({trimis:true,error:\"Pionex n-a răspuns la timp."
+  },
+  {
+   "nume": "redirect „error” (workerd îl refuză)",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "body:m.mesaj,redirect:\"manual\"",
+   "pune": "body:m.mesaj,redirect:\"error\""
+  },
+  {
+   "nume": "webhook-ul urmează redirectări",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "body:m.mesaj,redirect:\"manual\"",
+   "pune": "body:m.mesaj,redirect:\"follow\""
+  },
+  {
+   "nume": "webhook-ul fără termen",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "fetch(cerere,{signal:AbortSignal.timeout(TIMP_WEBHOOK_MS)})",
+   "pune": "fetch(cerere)"
+  },
+  {
+   "nume": "adresa neverificată în rută",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "if(!adresaBuna(cfg.webhookUrl))return",
+   "pune": "if(false)return"
+  },
+  {
+   "nume": "orice fel de bot e luat drept bot de semnal",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "x&&x.buOrderType===\"smart_copy\"&&String(",
+   "pune": "x&&String("
+  },
+  {
+   "nume": "doar prima pagină a listei de boți",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "for(let i=0;i<10;i++){",
+   "pune": "for(let i=0;i<1;i++){"
+  },
+  {
+   "nume": "textul răspunsului Pionex ajunge în pagină",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "status:r.status,cod,plan:deAratat",
+   "pune": "status:r.status,cod,raspuns:brutTxt,plan:deAratat"
+  },
+  {
+   "nume": "codul Pionex ajunge nefiltrat în pagină",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "&&/^[A-Z0-9_]{1,40}$/.test(o.code)?o.code:null",
+   "pune": "?o.code:null"
+  },
+  {
+   "nume": "jurnalul scrie adresa webhook-ului",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "⇒ HTTP ${r.status}`);",
+   "pune": "⇒ HTTP ${r.status} ${cerere.url}`);"
+  },
+  {
+   "nume": "eroarea citirii Pionex ajunge nemascată",
+   "fisier": "functions/api/semnal-comanda.js",
+   "cauta": "return refuz(\"Nu am putut citi botul din Pionex acum. Încearcă din nou.\",",
+   "pune": "return refuz(String(e&&e.message),"
+  },
+  {
+   "nume": "pagina nu mai pune comanda în card",
+   "fisier": "public/app.js",
+   "cauta": "}tbCmdPune(csm,b)",
+   "pune": "}"
+  },
+  {
+   "nume": "pagina spune «primit» la orice răspuns",
+   "fisier": "public/app.js",
+   "cauta": "if(j.trimis===true)tbCmdStare(",
+   "pune": "if(true)tbCmdStare("
+  },
+  {
+   "nume": "pagina spune «refuzat» la orice ne-primit",
+   "fisier": "public/app.js",
+   "cauta": "else if(j.trimis===false)tbCmdStare(",
+   "pune": "else if(true)tbCmdStare("
+  },
+  {
+   "nume": "pagina spune «nu a plecat nimic» când nu știe",
+   "fisier": "public/app.js",
+   "cauta": "else if(j.neplecat===true||deAuth)tbCmdStare(",
+   "pune": "else if(true)tbCmdStare("
+  },
+  {
+   "nume": "pagina spune «nu a plecat nimic» când pică rețeaua",
+   "fisier": "public/app.js",
+   "cauta": "tbCmd.plan=null;tbCmdStare(escapeHtml(nuStiu+\" (\"+(e&&e.message||e)+\")\"),\"tbWarn\")",
+   "pune": "tbCmd.plan=null;tbCmdStare(escapeHtml(\"Nu a plecat nimic. (\"+(e&&e.message||e)+\")\"),\"bad\")"
+  },
+  {
+   "nume": "pagina: orice 429 e luat drept «nu a plecat»",
+   "fisier": "public/app.js",
+   "cauta": "&&/^(AUTH_|RATE_)/.test(String(j.error||\"\"))",
+   "pune": ""
+  },
+  {
+   "nume": "pagina: planul sosit pentru alt bot e arătat",
+   "fisier": "public/app.js",
+   "cauta": "if(tbCmd.botId!==bot||(j.plan&&String(j.plan.botId)!==bot)){",
+   "pune": "if(false){"
+  },
+  {
+   "nume": "pagina: planul pentru altă poziție sau altă comandă e arătat",
+   "fisier": "public/app.js",
+   "cauta": "if(p.comanda!==cmd||(p.vazut||null)!==(tbCmd.dir||null)){",
+   "pune": "if(false){"
+  },
+  {
+   "nume": "pagina: planul fără număr e arătat",
+   "fisier": "public/app.js",
+   "cauta": "if(!j.plan||typeof j.plan.planId!==\"string\"){",
+   "pune": "if(!j.plan){"
+  },
+  {
+   "nume": "pagina: trimiterea nu se oprește când botul s-a schimbat",
+   "fisier": "public/app.js",
+   "cauta": "if(p._botId!==tbCmd.botId){tbCmdGata(\"Botul din card s-a schimbat. Apasă din nou.\",\"tbWarn\");return}",
+   "pune": ""
+  },
+  {
+   "nume": "pagina: confirmarea nu expiră",
+   "fisier": "public/app.js",
+   "cauta": "if(!(Date.now()-p._la<55000)){",
+   "pune": "if(false){"
+  },
+  {
+   "nume": "pagina: trei apăsări trimit de trei ori",
+   "fisier": "public/app.js",
+   "cauta": "function tbCmdTrimite(){var p=tbCmd.plan;if(!p||tbCmd.ocupat)return;",
+   "pune": "function tbCmdTrimite(){var p=tbCmd.plan;if(!p)return;"
+  },
+  {
+   "nume": "pagina: un plan cerut peste altul în lucru",
+   "fisier": "public/app.js",
+   "cauta": "function tbCmdPlan(cmd){if(tbCmd.ocupat)return;",
+   "pune": "function tbCmdPlan(cmd){"
+  },
+  {
+   "nume": "pagina: confirmarea scrie partea pe dos",
+   "fisier": "public/app.js",
+   "cauta": "p.comanda===\"long\"?\"BUY · deschide LONG\":\"SELL · deschide SHORT\"}",
+   "pune": "p.comanda===\"long\"?\"SELL · deschide SHORT\":\"BUY · deschide LONG\"}"
+  },
+  {
+   "nume": "pagina: confirmarea scrie ordinul pe dos",
+   "fisier": "public/app.js",
+   "cauta": "p.actiune===\"buy\"?\"cumpără (buy)\":\"vinde (sell)\"",
+   "pune": "p.actiune===\"buy\"?\"vinde (sell)\":\"cumpără (buy)\""
+  },
+  {
+   "nume": "pagina: ÎNCHIDE scrie direcția pe dos",
+   "fisier": "public/app.js",
+   "cauta": "\"ÎNCHIDE \"+(p.vazut===\"long\"?\"LONG\":\"SHORT\")",
+   "pune": "\"ÎNCHIDE \"+(p.vazut===\"long\"?\"SHORT\":\"LONG\")"
+  },
+  {
+   "nume": "pagina: confirmarea rămâne după schimbarea poziției",
+   "fisier": "public/app.js",
+   "cauta": "else if(tbCmd.plan)tbCmdGata(\"Poziția botului s-a schimbat. Apasă din nou.\",\"tbWarn\")}",
+   "pune": "}"
+  },
+  {
+   "nume": "pagina: «Trimite» aprins cu comenzile oprite",
+   "fisier": "public/app.js",
+   "cauta": "data-act=\"trimite\"'+(j.pornit?'':' disabled')+'>Trimite: '",
+   "pune": "data-act=\"trimite\"'+'>Trimite: '"
+  },
+  {
+   "nume": "pagina: LONG / SHORT aprinse peste poziție",
+   "fisier": "public/app.js",
+   "cauta": "n.querySelector('[data-cmd=\"long\"]').disabled=!merge||are;",
+   "pune": "n.querySelector('[data-cmd=\"long\"]').disabled=!merge;"
+  },
+  {
+   "nume": "pagina: ÎNCHIDE aprins fără poziție",
+   "fisier": "public/app.js",
+   "cauta": "n.querySelector('[data-cmd=\"inchide\"]').disabled=!merge||!are;",
+   "pune": "n.querySelector('[data-cmd=\"inchide\"]').disabled=!merge;"
+  },
+  {
+   "nume": "pagina: eroarea planului pusă ca HTML",
+   "fisier": "public/app.js",
+   "cauta": "tbCmdStare(escapeHtml(tbCmdEroare(j)||\"Nu am putut pregăti comanda.\"),\"bad\");return}",
+   "pune": "tbCmdStare(tbCmdEroare(j)||\"Nu am putut pregăti comanda.\",\"bad\");return}"
+  },
+  {
+   "nume": "pagina renunță înaintea serverului",
+   "fisier": "public/app.js",
+   "cauta": "planId:p.planId},35000)",
+   "pune": "planId:p.planId})"
+  }
+ ]
+}

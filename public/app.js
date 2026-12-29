@@ -7949,6 +7949,70 @@ function tbActualizeazaBanda(){
 var pvStare={ws:null,simbol:null,pret:null,timeout:null,incercari:0,ultimMesaj:0,zi:null,ziInLucru:false,grafLa:0};
 /* v100.396 (I-958): registrul boților de semnal pe viu (colectorul îl urcă la fiecare tranzacție închisă) - o dată la 5 minute, cât e deschisă cartela */
 var tbSemnaleReg={v:undefined,la:0,inLucru:false};
+/* v100.409 (el, 29.12.2026: „FA BUTONUL IN RADAR”): comanda de mână către botul de semnal. Nodul trăiește în afara HTML-ului cardului (cardul se
+   redesenează la fiecare citire), ca o confirmare deschisă să nu dispară. Planul și trimiterea le face serverul (/api/semnal-comanda), care
+   recitește poziția din Pionex; pagina doar arată ce i s-a spus și cere confirmarea. Nicio comandă nu pleacă dintr-o singură apăsare. */
+var tbCmd={nod:null,botId:null,dir:undefined,plan:null,ocupat:false};
+function tbCmdNod(){if(tbCmd.nod)return tbCmd.nod;var d=document.createElement("div");d.className="bsmCmd";d.id="tbSemnalCmd";
+  d.innerHTML='<div class="bsmCmdCap"><h4>Comandă de mână</h4><span class="tbSub bsmCmdCum"></span></div>'
+    +'<div class="bsmCmdRand"><label class="bsmCmdPct" for="tbCmdPct">% din fondurile botului<input id="tbCmdPct" type="number" min="1" max="100" step="1" value="10" inputmode="numeric"></label>'
+    +'<button type="button" class="tbBtnLinie bsmBtn bsmBuy" data-cmd="long">BUY · deschide LONG</button>'
+    +'<button type="button" class="tbBtnLinie bsmBtn bsmSell" data-cmd="short">SELL · deschide SHORT</button>'
+    +'<button type="button" class="tbBtnLinie bsmBtn bsmInch" data-cmd="inchide">ÎNCHIDE poziția</button></div>'
+    +'<div class="bsmCmdStare" role="status" aria-live="polite"></div>';
+  d.addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("button"):null;if(!t||t.disabled)return;
+    if(t.dataset.cmd)tbCmdPlan(t.dataset.cmd);else if(t.dataset.act==="trimite")tbCmdTrimite();else if(t.dataset.act==="renunt")tbCmdGata("")});
+  tbCmd.nod=d;return d}
+function tbCmdStare(html,cls){var s=tbCmd.nod.querySelector(".bsmCmdStare");s.className="bsmCmdStare"+(cls?" "+cls:"");s.innerHTML=html}
+function tbCmdGata(text,cls){tbCmd.plan=null;tbCmdStare(text?escapeHtml(text):"",cls||"")}
+function tbCmdPune(csm,b){var n=tbCmdNod();if(n.parentNode!==csm)csm.insertBefore(n,csm.querySelector(".bsmReg,.bsmNota"));
+  var id=String(b&&b.id||""),dir=b&&b.pozitieNeclara?"neclar":(b&&b.directie)||null,merge=!!(b&&b.ruleaza)&&dir!=="neclar";
+  var cheie=id+"|"+dir+"|"+merge;if(tbCmd.cheie===cheie)return;
+  if(!tbCmd.ocupat){if(tbCmd.botId!==id)tbCmdGata("");else if(tbCmd.plan)tbCmdGata("Poziția botului s-a schimbat. Apasă din nou.","tbWarn")}
+  tbCmd.cheie=cheie;tbCmd.botId=id;tbCmd.dir=dir;
+  var are=dir==="long"||dir==="short";
+  n.querySelector('[data-cmd="long"]').disabled=!merge||are;n.querySelector('[data-cmd="short"]').disabled=!merge||are;n.querySelector('[data-cmd="inchide"]').disabled=!merge||!are;
+  n.querySelector("#tbCmdPct").disabled=!merge||are;
+  n.querySelector(".bsmCmdCum").textContent=!merge?(dir==="neclar"?"Poziția botului nu e limpede acum: nu trimit nimic.":"Botul nu rulează: nu e nimic de trimis.")
+    :are?"Botul are poziție "+(dir==="long"?"LONG":"SHORT")+": poți s-o închizi. Pentru partea cealaltă, închide întâi."
+    :"Botul nu are poziție: poți deschide LONG sau SHORT."}
+function tbCmdCere(corp,ms){return apiFetch("/api/semnal-comanda",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(corp),timeoutMs:ms||20000})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){j=j&&typeof j==="object"?j:{};j._status=r.status;return j})})}
+function tbCmdNume(p){return p.comanda==="inchide"?"ÎNCHIDE "+(p.vazut==="long"?"LONG":"SHORT"):p.comanda==="long"?"BUY · deschide LONG":"SELL · deschide SHORT"}
+function tbCmdEroare(j){var e=j&&typeof j.error==="string"?j.error:"";return e==="AUTH_INVALID"||e==="AUTH_REQUIRED"?"Parola aplicației e respinsă (vezi Setări).":e==="RATE_LIMITED"||e==="AUTH_RATE_LIMITED"?"Prea multe cereri într-un minut. Mai așteaptă puțin.":e}
+/* auditul 29.12: pagina cere un plan, îl arată și trimite DOAR numărul lui (planId) - comanda, procentul și poziția văzută stau pe server.
+   Planul e legat de botul și de poziția din card și ține sub un minut. */
+function tbCmdPlan(cmd){if(tbCmd.ocupat)return;var pct=Number(tbCmd.nod.querySelector("#tbCmdPct").value),bot=tbCmd.botId;tbCmd.ocupat=true;tbCmd.plan=null;tbCmdStare("Citesc poziția din Pionex…");
+  tbCmdCere({pas:"plan",botId:bot,comanda:cmd,procent:pct}).then(function(j){tbCmd.ocupat=false;
+    if(tbCmd.botId!==bot||(j.plan&&String(j.plan.botId)!==bot)){tbCmdGata("Botul din card s-a schimbat între timp. Apasă din nou.","tbWarn");return}
+    if(!j.plan||typeof j.plan.planId!=="string"){tbCmdStare(escapeHtml(tbCmdEroare(j)||"Nu am putut pregăti comanda."),"bad");return}
+    var p=j.plan,st=j.stare||{},ro=function(x){return String(x).replace(".",",")};
+    if(p.comanda!==cmd||(p.vazut||null)!==(tbCmd.dir||null)){tbCmdGata("Poziția botului s-a schimbat. Apasă din nou.","tbWarn");return}
+    tbCmd.plan=p;p._botId=bot;p._la=Date.now();p._moneda=String(st.moneda||"");
+    var rand=function(et,val){return '<div class="bsmCmdR"><span class="tbEt2">'+escapeHtml(et)+'</span><b>'+escapeHtml(val)+'</b></div>'};
+    var h='<div class="bsmCmdConf"><div class="bsmCmdTitlu">Trimiți către Pionex: <b>'+escapeHtml(tbCmdNume(p))+'</b> pe '+escapeHtml(p._moneda)+'</div><div class="bsmCmdGrila">'
+      +rand("Ordinul",p.actiune==="buy"?"cumpără (buy)":"vinde (sell)")
+      +rand("Mărimea",p.comanda==="inchide"?"toată poziția":ro(p.procent)+"% din fondurile botului")
+      +rand("Poziția de după",p.pozitieDupa==="0"?"zero (fără poziție)":p.comanda==="long"?"LONG":"SHORT")
+      +rand("Prețul de acum",st.pret!=null?ro(st.pret):"—")+'</div>'
+      +(j.pornit?'':'<p class="tbSub tbWarn bsmCmdOprit">Comenzile de mână sunt OPRITE pe serverul ăsta: aici vezi doar ce ar pleca.</p>')
+      +'<div class="bsmCmdRand"><button type="button" class="tbBtnLinie bsmBtn bsmTrimite" data-act="trimite"'+(j.pornit?'':' disabled')+'>Trimite: '+escapeHtml(tbCmdNume(p))+'</button>'
+      +'<button type="button" class="tbBtnLinie bsmBtn" data-act="renunt">Renunț</button></div></div>';
+    tbCmdStare(h)}).catch(function(e){tbCmd.ocupat=false;tbCmdStare(escapeHtml("Nu am putut pregăti comanda: "+(e&&e.message||e)),"bad")})}
+/* ce i se spune omului după „Trimite”: „refuzat” și „nu a plecat nimic” DOAR când o spune ruta (trimis:false / neplecat); orice alt răspuns
+   (proxy, server repornit la mijloc, corp rupt) înseamnă „nu știu” - comanda poate să fi intrat, iar omul nu trebuie împins să apese din nou. */
+function tbCmdTrimite(){var p=tbCmd.plan;if(!p||tbCmd.ocupat)return;if(p._botId!==tbCmd.botId){tbCmdGata("Botul din card s-a schimbat. Apasă din nou.","tbWarn");return}
+  if(!(Date.now()-p._la<55000)){tbCmdGata("Confirmarea a expirat. Apasă din nou.","tbWarn");return}
+  tbCmd.ocupat=true;var nume=tbCmdNume(p)+(p._moneda?" pe "+p._moneda:""),nuStiu="Nu știu dacă a ajuns comanda („"+nume+"”). Uită-te în Pionex înainte să apeși din nou.";
+  tbCmdStare("Trimit „"+escapeHtml(nume)+"”…");
+  tbCmdCere({pas:"trimite",botId:p._botId,planId:p.planId},35000).then(function(j){tbCmd.ocupat=false;tbCmd.plan=null;
+    var ora=new Date().toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit",second:"2-digit"}),deAuth=(j._status===401||j._status===429)&&/^(AUTH_|RATE_)/.test(String(j.error||""));
+    if(j.trimis===true)tbCmdStare(escapeHtml("Pionex a primit „"+nume+"” la "+ora+" (răspuns "+j.status+"). Poziția nouă apare aici la următoarea citire; verifică și în Pionex."),"good");
+    else if(j.trimis===false)tbCmdStare(escapeHtml("Pionex a refuzat „"+nume+"” (răspuns "+j.status+(j.cod?", "+j.cod:"")+"). Nu a intrat nimic."),"bad");
+    else if(j.nestiut===true&&j.error)tbCmdStare(escapeHtml(j.error),"tbWarn");
+    else if(j.neplecat===true||deAuth)tbCmdStare(escapeHtml((tbCmdEroare(j)||"Comanda nu a fost trimisă.")+" Nu a plecat nimic."),"bad");
+    else tbCmdStare(escapeHtml(nuStiu+" (răspuns "+j._status+")"),"tbWarn")
+  }).catch(function(e){tbCmd.ocupat=false;tbCmd.plan=null;tbCmdStare(escapeHtml(nuStiu+" ("+(e&&e.message||e)+")"),"tbWarn")})}
 function tbSemnaleRegAdu(){if(typeof tbSemnaleReg==="undefined"||!tbSemnaleReg||tbSemnaleReg.inLucru||Date.now()-tbSemnaleReg.la<5*60000)return;tbSemnaleReg.inLucru=true;getJSON("/api/istoric-bot?action=semnaleRegistru").then(function(j){tbSemnaleReg.v=j&&j.registru||null},function(){}).then(function(){tbSemnaleReg.la=Date.now();tbSemnaleReg.inLucru=false})}
 function pvOpreste(){
   if(pvStare.timeout){clearTimeout(pvStare.timeout);pvStare.timeout=null}
@@ -8143,7 +8207,7 @@ function renderTabloBot(){
      cardul lui (poziția, rezultatul, intrările, de când merge); ce ține de grid se ascunde din CSS (#tabloubot.tbSemnal), restul rămâne */
   var semnalTb=!!(b&&b.tip==="semnal"&&typeof BotSemnal!=="undefined");if(pnl&&pnl.classList)pnl.classList.toggle("tbSemnal",semnalTb);
   if(typeof tbFilaAplica==="function")try{tbFilaAplica()}catch(e){}   /* v100.391: fila se potrivește pe loc când botul trece pe semnal / grid (nu abia la tbCapAzi) */
-  var csm=$("tbSemnalCard");if(csm){if(csm.hidden!==!semnalTb)csm.hidden=!semnalTb;if(semnalTb){tbSemnaleRegAdu();var hsm=BotSemnal.cardHtml(b,escapeHtml,{acum:Date.now(),registru:typeof tbSemnaleReg!=="undefined"&&tbSemnaleReg?tbSemnaleReg.v:undefined});if(csm._h!==hsm){csm._h=hsm;csm.innerHTML=hsm}}}
+  var csm=$("tbSemnalCard");if(csm){if(csm.hidden!==!semnalTb)csm.hidden=!semnalTb;if(semnalTb){tbSemnaleRegAdu();var hsm=BotSemnal.cardHtml(b,escapeHtml,{acum:Date.now(),registru:typeof tbSemnaleReg!=="undefined"&&tbSemnaleReg?tbSemnaleReg.v:undefined});if(csm._h!==hsm){csm._h=hsm;csm.innerHTML=hsm}tbCmdPune(csm,b)}}
   var m=TabloBot.masoara({bot:brut,klinePerp:klinePentruMasura,
     pretSpot:pretSpotPentruMasura,istoric:ist,acum:Date.now(),
     pretPerpViu:(!eroareActiva&&b)?b.pretCurent:null});
